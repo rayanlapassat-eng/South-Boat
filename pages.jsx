@@ -880,7 +880,7 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
           const base = { padding: "10px 0", border: "1px solid transparent", borderRadius: 8, fontSize: 13, fontFamily: "inherit", textAlign: "center", transition: "all .15s" };
           let style;
           if (selected) style = { ...base, background: "var(--accent)", color: "var(--on-blue)", borderColor: "var(--accent)", cursor: "pointer", fontWeight: 600 };
-          else if (available) style = { ...base, background: "var(--accent-soft)", color: "var(--ink)", borderColor: "rgba(var(--accent-rgb),0.45)", cursor: "pointer" };
+          else if (available) style = { ...base, background: "var(--white)", color: "var(--ink)", border: "1.5px solid var(--accent)", cursor: "pointer", fontWeight: 600 };
           else style = { ...base, background: "var(--surface-2)", color: "var(--line-strong)", cursor: "not-allowed" };
           return (
             <button key={i} type="button" disabled={!available} onClick={() => onChange(iso, slots[iso])} style={style}>
@@ -890,7 +890,7 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
         })}
       </div>
       <div style={{ marginTop: 12, display: "flex", gap: 14, fontSize: 11, color: "var(--ink-muted)" }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--accent-soft)", border: "1px solid rgba(var(--accent-rgb),0.45)", display: "inline-block" }} />{t("Disponible", "Available")}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--white)", border: "1.5px solid var(--accent)", display: "inline-block" }} />{t("Disponible", "Available")}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--surface-2)", border: "1px solid var(--line-strong)", display: "inline-block" }} />{t("Indisponible", "Unavailable")}</span>
       </div>
       {loading && <p style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 10, marginBottom: 0 }}>{t("Chargement des disponibilités…", "Loading availability…")}</p>}
@@ -1335,7 +1335,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       t={t}
                     />
                     {data.date && (
-                      <div style={{ background: "var(--accent-soft)", border: "1px solid rgba(var(--accent-rgb),0.45)", borderLeft: "3px solid var(--ink)", padding: "12px 16px", borderRadius: 8, marginTop: 14, fontSize: 14, color: "var(--ink)" }}>
+                      <div style={{ background: "var(--surface)", border: "1px solid rgba(var(--accent-rgb),0.45)", borderLeft: "3px solid var(--accent)", padding: "12px 16px", borderRadius: 8, marginTop: 14, fontSize: 14, color: "var(--ink)" }}>
                         <strong>{t("Créneau sélectionné", "Selected slot")} :</strong>{" "}
                         {fmtLong(data.date, t.lang)}
                         {" · "}

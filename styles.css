@@ -1658,3 +1658,34 @@ a.nav-link { display: inline-flex; align-items: center; }
 .en-chip { background: var(--white); }
 .searchbar { background: var(--white); }
 .mobile-menu { background: var(--white); }
+
+/* ============================================================
+   POINTES DE BLEU (29/11/2026) — guider l'œil vers ce qui compte :
+   choix à faire, dates libres, liens d'action, débuts de section.
+   ============================================================ */
+/* Choix du parcours (créneau, options, itinéraire) : contour bleu → plein bleu une fois choisi */
+.seg-btn, .extra, .itinerary-item, .permit-toggle { background: var(--white); border: 1.5px solid rgba(var(--accent-rgb),0.6); }
+.seg-btn:hover, .extra:hover, .itinerary-item:hover, .permit-toggle:hover { border-color: var(--accent); box-shadow: 0 8px 18px -12px rgba(var(--accent-rgb),0.9); }
+.seg-btn.active, .extra.active, .itinerary-item.active { background: var(--accent); border-color: var(--accent); color: var(--on-blue); }
+.seg-btn.active strong, .seg-btn.active span, .extra.active .extra-label, .extra.active .extra-price,
+.itinerary-item.active strong, .itinerary-item.active span { color: var(--on-blue); }
+.extra.active .extra-check { background: var(--white); border-color: var(--white); color: var(--accent); }
+.extra-check { border-color: rgba(var(--accent-rgb),0.6); }
+.radio.active { background: var(--accent); color: var(--on-blue); }
+
+/* Flèches des liens d'action en bleu (dans les boutons bleus, elles suivent le texte) */
+.ico-arrow { color: var(--accent); }
+:is(.btn-primary, .en-btn-devis, .en-btn-light, .portail-cta, .en-tuile-devis, .mobile-univers, .chip.active) .ico-arrow { color: inherit; }
+
+/* Filet bleu devant chaque surtitre de section */
+.eyebrow::before { background: var(--accent); opacity: 1; height: 2px; }
+
+/* FAQ : le « + » en bleu */
+.faq-q .ico-plus { color: var(--accent); }
+
+/* Coordonnées : icônes dans une pastille bleue, comme les cartes */
+.contact-list li > svg { box-sizing: content-box; padding: 10px; border-radius: 12px; background: var(--accent); color: var(--on-blue); }
+
+/* Formulaires : le bouton d'envoi ne colle plus au dernier champ (page Contact),
+   même écart que le formulaire de devis Entretien. */
+.contact-form .form-grid + .btn { margin-top: 20px; }
