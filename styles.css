@@ -1290,7 +1290,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 }
 
 /* ============================================================
-   UNIVERS — South Boat Location (bleu) / South Boat Entretien (vert d'eau)
+   UNIVERS — South Boat Location (bleu) / South Boat Entretien (vert + sable)
    boot.jsx pose data-univers="location|entretien|portail" sur <html>.
    applyTheme() écrit --accent… en style en ligne sur <html> : les couleurs
    d'univers sont donc redéfinies sur <body>, dont tout le site hérite.
@@ -1298,17 +1298,37 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
    plus les deux pastilles .vers-… juste en dessous). <<<
    ============================================================ */
 body { --accent-clair: #7CC0EA; --navy-2: #0E3A5C; --accent-rgb: 58,141,222; }
+/* Entretien / Services — palette du client (29/11/2026) :
+   Deep Teal #0B3A37 (boutons principaux, pied de page, bandeau Forfaits, textes),
+   Balance Green #1E6C63 (liens, icônes, surtitres, survols),
+   Soft Sand #E2DECE (fond des pages ; les cartes restent blanches). */
 [data-univers="entretien"] body {
-  --accent: #0E8F82;
-  --accent-soft: rgba(14,143,130,0.12);
-  --accent-rgb: 14,143,130;
-  --accent-clair: #7FDCCB;
-  --navy: #0B3534;
-  --navy-2: #0F4F4A;
+  --accent: #1E6C63;
+  --accent-soft: rgba(30,108,99,0.12);
+  --accent-rgb: 30,108,99;
+  --accent-clair: #E2DECE;
+  --navy: #0B3A37;
+  --navy-2: #1E6C63;
 }
+/* Fond sable et textes Deep Teal : mode clair seulement (le mode sombre garde
+   ses fonds sombres). <html> reçoit aussi le sable pour les pages courtes. */
+html:not([data-theme="dark"])[data-univers="entretien"] { background: #E2DECE; }
+html:not([data-theme="dark"])[data-univers="entretien"] body {
+  --bg: #E2DECE;
+  --bg-soft: #EBE8DC;
+  --surface: #FFFFFF;
+  --surface-2: #EEEBE1;
+  --ink: #0B3A37;
+  --ink-soft: #3D5F5B;
+  --ink-muted: #546A67;
+  --line: rgba(11,58,55,0.10);
+  --line-strong: rgba(11,58,55,0.20);
+}
+html:not([data-theme="dark"])[data-univers="entretien"] .nav { background: rgba(226,222,206,0.88); }
+[data-univers="entretien"] .en-btn-light { color: var(--navy); }
 [data-theme="dark"][data-univers="entretien"] body { --accent: #3CC2AF; --accent-soft: rgba(60,194,175,0.18); }
 .vers-location  { --u: #3A8DDE; --u-rgb: 58,141,222; }
-.vers-entretien { --u: #0E8F82; --u-rgb: 14,143,130; }
+.vers-entretien { --u: #1E6C63; --u-rgb: 30,108,99; }
 
 /* Les liens internes sont de vrais <a href> (lisibles par Google) */
 a.btn, a.nav-link, a.logo, a.mobile-menu-link { text-decoration: none; }
@@ -1345,7 +1365,7 @@ a.nav-link { display: inline-flex; align-items: center; }
 /* Pied de page : une colonne par univers, pastille de couleur */
 .foot-col-location h5::before, .foot-col-entretien h5::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
 .foot-col-location h5::before { background: #5BAEDC; }
-.foot-col-entretien h5::before { background: #3CC2AF; }
+.foot-col-entretien h5::before { background: color-mix(in srgb, #1E6C63 55%, #fff); }
 .foot-brand a.logo { color: white; }
 
 /* Bandeau forfaits : suit la couleur de l'univers */
@@ -1388,7 +1408,7 @@ a.nav-link { display: inline-flex; align-items: center; }
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
   transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .25s, background .25s, box-shadow .35s; }
-.portail-carte.entretien { --u: #12A594; --u-rgb: 18,165,148; }
+.portail-carte.entretien { --u: #1E6C63; --u-rgb: 30,108,99; }
 .portail-carte::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--u); }
 .portail-carte:hover, .portail-carte:focus-visible { transform: translateY(-6px); border-color: rgba(var(--u-rgb), 0.9); background: linear-gradient(160deg, rgba(var(--u-rgb), 0.42), rgba(var(--u-rgb), 0.14)); box-shadow: 0 40px 70px -30px rgba(var(--u-rgb), 0.7); outline: none; }
 .portail-icone { width: 54px; height: 54px; margin-bottom: 22px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--u); color: #fff; box-shadow: 0 10px 24px -8px rgba(var(--u-rgb), 0.85); }
