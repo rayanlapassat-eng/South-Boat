@@ -417,14 +417,23 @@ function applyTheme(dark) {
     root.style.setProperty("--line", "rgba(255,255,255,0.09)");
     root.style.setProperty("--line-strong", "rgba(255,255,255,0.16)");
     root.style.setProperty("--navy", "#0A2540");
-    root.style.setProperty("--accent", "#8AA1B8");
-    root.style.setProperty("--accent-soft", "rgba(138,161,184,0.18)");
+    root.style.setProperty("--accent", "#5BAEDC");
+    root.style.setProperty("--accent-soft", "rgba(91,174,220,0.18)");
     root.style.setProperty("--btn-fg", "#FFFFFF");
   } else {
-    // Mode clair : les couleurs viennent de styles.css (:root + section UNIVERS),
-    // on retire donc les valeurs du mode sombre posées en ligne.
-    ["--bg", "--bg-soft", "--surface", "--surface-2", "--ink", "--ink-soft", "--ink-muted", "--line", "--line-strong", "--navy", "--accent", "--accent-soft", "--btn-fg"]
-      .forEach((k) => root.style.removeProperty(k));
+    root.style.setProperty("--bg", "#FBFCFD");
+    root.style.setProperty("--bg-soft", "#F2F7FB");
+    root.style.setProperty("--surface", "#FFFFFF");
+    root.style.setProperty("--surface-2", "#F4F8FB");
+    root.style.setProperty("--ink", "#0A2540");
+    root.style.setProperty("--ink-soft", "#3B5872");
+    root.style.setProperty("--ink-muted", "#7C92A8");
+    root.style.setProperty("--line", "rgba(10,37,64,0.08)");
+    root.style.setProperty("--line-strong", "rgba(10,37,64,0.16)");
+    root.style.setProperty("--navy", "#0A2540");
+    root.style.setProperty("--accent", "#3A8DDE");
+    root.style.setProperty("--accent-soft", "rgba(58,141,222,0.12)");
+    root.style.setProperty("--btn-fg", "#FFFFFF");
   }
 }
 

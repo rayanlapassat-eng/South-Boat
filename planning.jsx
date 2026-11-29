@@ -19,8 +19,8 @@ const SLOTS = [
 
 const STATUS_COLOR = {
   booked: "var(--navy)",
-  option: "var(--accent)",
-  maintenance: "var(--line-strong)",
+  option: "#5BAEDC",
+  maintenance: "#C9D5E2",
 };
 const STATUS_LABEL = {
   booked: "Réservé",
@@ -162,41 +162,41 @@ function PlanningPage({ setPage, initialDate }) {
     <main className="planning planning-v2">
       <style>{`
         .pc-grid { gap: 8px; }
-        .pc-dow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted); text-transform: uppercase; text-align: center; padding-bottom: 6px; }
+        .pc-dow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #6B7A8E; text-transform: uppercase; text-align: center; padding-bottom: 6px; }
         .pc-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; min-height: 76px; border-radius: 14px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .12s ease, box-shadow .18s ease; }
-        .pc-day:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(58,79,102,0.1); }
+        .pc-day:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(11,31,58,0.1); }
         .pc-day:disabled { cursor: not-allowed; }
-        .pc-day.today { box-shadow: 0 0 0 2px var(--navy, var(--ink)) inset; }
-        .pc-day.highlight { box-shadow: 0 0 0 3px var(--accent) inset, 0 6px 18px rgba(var(--accent-rgb),0.35); animation: pcPulse 1.6s ease-in-out 2; }
-        @keyframes pcPulse { 0%, 100% { box-shadow: 0 0 0 3px var(--accent) inset, 0 6px 18px rgba(var(--accent-rgb),0.35); } 50% { box-shadow: 0 0 0 4px var(--accent) inset, 0 10px 26px rgba(var(--accent-rgb),0.55); } }
-        .pc-day.today:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--navy, var(--ink)) inset, 0 6px 16px rgba(58,79,102,0.1); }
+        .pc-day.today { box-shadow: 0 0 0 2px var(--navy, #0B1F3A) inset; }
+        .pc-day.highlight { box-shadow: 0 0 0 3px #5BAEDC inset, 0 6px 18px rgba(91,174,220,0.35); animation: pcPulse 1.6s ease-in-out 2; }
+        @keyframes pcPulse { 0%, 100% { box-shadow: 0 0 0 3px #5BAEDC inset, 0 6px 18px rgba(91,174,220,0.35); } 50% { box-shadow: 0 0 0 4px #5BAEDC inset, 0 10px 26px rgba(91,174,220,0.55); } }
+        .pc-day.today:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--navy, #0B1F3A) inset, 0 6px 16px rgba(11,31,58,0.1); }
         .pc-day .pc-day-num { font-weight: 700; font-size: 19px; line-height: 1; }
         .pc-day .pc-day-state { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; display: inline-flex; align-items: center; gap: 4px; }
         .pc-day .pc-day-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; }
         .pc-day.past .pc-day-state::before { display: none; }
-        .pc-day.avail { background: var(--navy); border-color: var(--navy); color: var(--on-blue); }
-        .pc-day.partial { background: var(--ivory); border-color: rgba(0,0,0,0.28); color: var(--ink); }
-        .pc-day.booked { background: var(--u-beige); border-color: var(--u-beige); color: rgba(0,0,0,0.45); text-decoration: line-through; }
-        .pc-day.past { background: var(--surface-2); color: var(--line-strong); border-color: var(--line-strong); }
+        .pc-day.avail { background: #D9F0DE; color: #1B5E20; border-color: #BFE3C7; }
+        .pc-day.partial { background: #FFEBC7; color: #8A5A00; border-color: #F2D49A; }
+        .pc-day.booked { background: #F9CECE; color: #8A1F1F; border-color: #ECB1B1; }
+        .pc-day.past { background: #F4F6F9; color: #A8B2BD; border-color: #E5E9EF; }
         .pc-legend { margin-top: 18px; flex-wrap: wrap; }
         /* Slot picker modal */
-        .pc-modal-backdrop { position: fixed; inset: 0; background: rgba(58,79,102,0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: pc-fade .15s ease; }
+        .pc-modal-backdrop { position: fixed; inset: 0; background: rgba(11,31,58,0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: pc-fade .15s ease; }
         @keyframes pc-fade { from { opacity: 0; } to { opacity: 1; } }
-        .pc-modal { background: var(--white); border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(58,79,102,0.3); }
-        .pc-modal h3 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
-        .pc-modal .pc-modal-sub { margin: 0 0 18px; font-size: 13px; color: var(--ink-muted); }
+        .pc-modal { background: #fff; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .pc-modal h3 { margin: 0 0 6px; font-size: 18px; color: #0B1F3A; }
+        .pc-modal .pc-modal-sub { margin: 0 0 18px; font-size: 13px; color: #6B7A8E; }
         .pc-modal-slots { display: flex; flex-direction: column; gap: 10px; }
-        .pc-modal-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line-strong); cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .1s ease; }
+        .pc-modal-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid #E5E9EF; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .1s ease; }
         .pc-modal-slot:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-1px); }
         .pc-modal-slot:disabled { cursor: not-allowed; opacity: 0.7; }
-        .pc-modal-slot.avail { background: var(--navy); border-color: var(--navy); color: var(--on-blue); }
-        .pc-modal-slot.booked { background: var(--u-beige); border-color: var(--u-beige); color: rgba(0,0,0,0.45); text-decoration: line-through; }
+        .pc-modal-slot.avail { background: #D4F0DA; color: #1B5E20; border-color: #B5DFBD; }
+        .pc-modal-slot.booked { background: #F8C9C9; color: #8A1F1F; border-color: #E9A8A8; }
         .pc-modal-slot .ms-left { text-align: left; }
         .pc-modal-slot .ms-name { font-weight: 700; font-size: 14px; }
         .pc-modal-slot .ms-hours { font-size: 11px; opacity: 0.8; }
         .pc-modal-slot .ms-state { font-size: 12px; font-weight: 600; }
-        .pc-modal-close { margin-top: 16px; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--ivory); color: var(--ink-muted); font-weight: 500; cursor: pointer; font-family: inherit; }
-        .pc-modal-close:hover { background: var(--surface-2); }
+        .pc-modal-close { margin-top: 16px; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #E5E9EF; background: #fff; color: #6B7A8E; font-weight: 500; cursor: pointer; font-family: inherit; }
+        .pc-modal-close:hover { background: #F8F9FB; }
         @media (max-width: 720px) {
           .planning-calendar { padding: 0 10px !important; }
           .pc-grid { padding: 8px !important; gap: 3px !important; grid-auto-rows: 52px !important; border-radius: 12px; }
@@ -224,7 +224,7 @@ function PlanningPage({ setPage, initialDate }) {
         <div>
           <p className="eyebrow">Disponibilités</p>
           <h1>Repérez les dates libres en un coup d'œil</h1>
-          <p className="lead">Les jours en bleu sont disponibles à la réservation. Cliquez sur une date pour réserver instantanément.</p>
+          <p className="lead">Les jours en vert sont disponibles à la réservation. Cliquez sur une date pour réserver instantanément.</p>
         </div>
 
         <div className="planning-stats">
