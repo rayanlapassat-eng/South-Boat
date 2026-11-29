@@ -96,6 +96,10 @@ function HomePage({ setPage, query, setQuery }) {
               fetchpriority="high" decoding="async" />
           </picture>
           <div className="hero-overlay hero-overlay-grad" />
+          {/* Logo du client posé sur la photo, à droite du bateau, comme sur le
+              portail. Décoratif : le logo de la barre de navigation porte déjà
+              le nom pour les lecteurs d'écran. */}
+          <div className="hero-logo" aria-hidden="true"><span className="logo-img" /></div>
         </div>
         <div className="hero-content">
           <div className="hero-eyebrow">

@@ -125,6 +125,27 @@ p { margin: 0; color: var(--ink-soft); }
     linear-gradient(100deg, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.32) 30%, rgba(0,0,0,0.05) 56%, rgba(0,0,0,0) 72%),
     linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.38) 100%);
 }
+/* Logo blanc posé sur la photo, juste à droite du bateau, à sa hauteur.
+   La photo est en « cover » sur tout l'écran (largeur rendue = max(100vw,
+   177,78vh), hauteur = max(100vh, 56,25vw)) et centrée ; le bateau y occupe
+   45,75 % → 58,5 % de la largeur et son centre est à 52,44 % de la hauteur
+   (mesuré sur l'image). On en déduit sa position à l'écran pour que le logo le
+   suive quel que soit le format de la fenêtre. Il est centré entre l'arrière
+   du bateau (50vw + 8,5 % de la largeur rendue) et le bord droit de l'écran,
+   pour garder la même distance des deux côtés. Fixe comme la photo, il est
+   découpé avec elle par le clip-path de .hero-bg. */
+.hero-logo {
+  position: fixed; z-index: 2; pointer-events: none;
+  left: calc(75vw + 0.0425 * max(100vw, 177.78vh));
+  top: calc(50vh + 0.0244 * max(100vh, 56.25vw));
+  transform: translate(-50%, -50%);
+  color: var(--white);
+  filter: drop-shadow(0 4px 24px rgba(58,79,102,0.45));
+}
+.hero-logo .logo-img { height: clamp(110px, 12.5vw, 184px); }
+/* En dessous, le titre et le texte occupent la largeur : le logo de la barre
+   de navigation suffit. */
+@media (max-width: 899px) { .hero-logo { display: none; } }
 .hero-content { position: relative; max-width: 1280px; margin: 0 auto; width: 100%; padding-top: 40px; flex: 1; }
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(243,239,230,0.14); backdrop-filter: blur(10px); border: 1px solid rgba(243,239,230,0.18); border-radius: 999px; color: var(--white); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
 .hero-eyebrow .dot { width: 6px; height: 6px; background: var(--accent-clair); border-radius: 50%; box-shadow: 0 0 0 4px rgba(var(--beige-rgb),0.3); }
