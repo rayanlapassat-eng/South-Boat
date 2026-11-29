@@ -1,8 +1,8 @@
 var{useState,useMemo}=React;const FIREWORKS=[{date:"2026-07-04",city:"Cannes",event:"Festival d'Art Pyrotechnique",event_en:"Pyrotechnic Art Festival",time:"22h00",place:"Baie de Cannes",place_en:"Bay of Cannes"},{date:"2026-07-13",city:"Antibes",event:"Fête nationale",event_en:"Bastille Day",time:"22h00",place:"Entre le Fort Carré et la Siesta",place_en:"Between Fort Carré and La Siesta"},{date:"2026-07-14",city:"Juan-les-Pins",event:"Fête nationale",event_en:"Bastille Day",time:"23h00",place:"Baie de Juan-les-Pins",place_en:"Bay of Juan-les-Pins"},{date:"2026-07-14",city:"Cannes",event:"Festival d'Art Pyrotechnique",event_en:"Pyrotechnic Art Festival",time:"23h00",place:"Baie de Cannes",place_en:"Bay of Cannes"},{date:"2026-07-22",city:"Cannes",event:"Festival d'Art Pyrotechnique",event_en:"Pyrotechnic Art Festival",time:"22h00",place:"Baie de Cannes",place_en:"Bay of Cannes"},{date:"2026-08-04",city:"Cannes",event:"Festival d'Art Pyrotechnique",event_en:"Pyrotechnic Art Festival",time:"22h00",place:"Baie de Cannes",place_en:"Bay of Cannes"},{date:"2026-08-06",city:"Juan-les-Pins",event:"Festival Pyromélodique",event_en:"Pyromelodic Festival",time:"22h00",place:"Baie de Juan-les-Pins",place_en:"Bay of Juan-les-Pins"},{date:"2026-08-13",city:"Juan-les-Pins",event:"Festival Pyromélodique",event_en:"Pyromelodic Festival",time:"22h00",place:"Baie de Juan-les-Pins",place_en:"Bay of Juan-les-Pins"},{date:"2026-08-15",city:"Cannes",event:"Festival d'Art Pyrotechnique",event_en:"Pyrotechnic Art Festival",time:"22h00",place:"Baie de Cannes",place_en:"Bay of Cannes"},{date:"2026-08-20",city:"Juan-les-Pins",event:"Festival Pyromélodique",event_en:"Pyromelodic Festival",time:"22h00",place:"Baie de Juan-les-Pins",place_en:"Bay of Juan-les-Pins"},{date:"2026-08-24",city:"Antibes",event:"Festival Pyromélodique de clôture",event_en:"Closing Pyromelodic Festival",time:"22h00",place:"Route du bord de mer",place_en:"Seafront road"},{date:"2026-08-24",city:"Cannes",event:"Festival d'Art Pyrotechnique (finale)",event_en:"Pyrotechnic Art Festival (finale)",time:"22h00",place:"Baie de Cannes",place_en:"Bay of Cannes"},{date:"2026-07-15",city:"Golfe-Juan",event:"Feu d'artifice",event_en:"Fireworks display",time:"22h15",place:"Baie de Golfe-Juan",place_en:"Bay of Golfe-Juan"},{date:"2026-08-16",city:"Golfe-Juan",event:"Feu d'artifice",event_en:"Fireworks display",time:"22h15",place:"Baie de Golfe-Juan",place_en:"Bay of Golfe-Juan"}];const fwLocale=lang=>lang==="en"?"en-GB":"fr-FR";const fwFmtDate=(iso,lang)=>{const d=new Date(iso+"T12:00:00");return d.toLocaleDateString(fwLocale(lang),{weekday:"long",day:"numeric",month:"long",year:"numeric"});};const fwFmtShortDate=(iso,lang)=>{const d=new Date(iso+"T12:00:00");return{day:d.getDate(),month:d.toLocaleDateString(fwLocale(lang),{month:"short"}).replace(".",""),weekday:d.toLocaleDateString(fwLocale(lang),{weekday:"short"}).replace(".","")};};function FireworksPage({setPage}){const t=window.useT();const[cityFilter,setCityFilter]=useState("all");const[selected,setSelected]=useState(null);const videoFond=window.useVideoFond();const[videoPrete,setVideoPrete]=useState(false);window.useJsonLd("ld-video-feux",window.ficheVideo({nom:"Feux d'artifice de la Côte d'Azur vus depuis la mer",description:"Spectacle pyrotechnique filmé depuis un bateau au mouillage dans la baie, au large de Cannes. Sorties en bateau les soirs de feux d'artifice avec South Boat.",fichier:"videos/feux-artifice-mer.mp4",vignette:"images/drone/feux-artifice-poster-video.jpg",duree:"PT9S"}));const evName=f=>t(f.event,f.event_en||f.event);const plName=f=>t(f.place,f.place_en||f.place);const cities=useMemo(()=>{const set=new Set(FIREWORKS.map(f=>f.city));return["all",...Array.from(set)];},[]);const todayISO=new Date().toISOString().slice(0,10);const upcoming=useMemo(()=>{return FIREWORKS.filter(f=>f.date>=todayISO).filter(f=>cityFilter==="all"||f.city===cityFilter).slice().sort((a,b)=>a.date.localeCompare(b.date));},[cityFilter,todayISO]);const stats=useMemo(()=>{const future=FIREWORKS.filter(f=>f.date>=todayISO);return{total:future.length,cities:new Set(future.map(f=>f.city)).size};},[todayISO]);return React.createElement("main",{className:"planning planning-v2"},React.createElement("style",null,`
         .fw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-        .fw-card { display: flex; gap: 14px; align-items: stretch; padding: 16px; border-radius: 8px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(10,37,64,0.08)); box-shadow: 0 1px 2px rgba(11,31,58,0.04); transition: transform .15s ease, box-shadow .18s ease; }
+        .fw-card { display: flex; gap: 14px; align-items: stretch; padding: 16px; border-radius: 5px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(10,37,64,0.08)); box-shadow: 0 1px 2px rgba(11,31,58,0.04); transition: transform .15s ease, box-shadow .18s ease; }
         .fw-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(11,31,58,0.1); }
-        .fw-date { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; border-radius: 6px; background: linear-gradient(160deg, #0A2540 0%, #163E68 100%); color: #fff; text-align: center; }
+        .fw-date { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; border-radius: 4px; background: linear-gradient(160deg, #0A2540 0%, #163E68 100%); color: #fff; text-align: center; }
         .fw-date .fw-d-weekday { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
         .fw-date .fw-d-day { font-size: 26px; font-weight: 800; line-height: 1; }
         .fw-date .fw-d-month { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
@@ -15,14 +15,14 @@ var{useState,useMemo}=React;const FIREWORKS=[{date:"2026-07-04",city:"Cannes",ev
 
         .fw-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 40px; margin-bottom: 18px; }
         .fw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .fw-chip { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line, rgba(10,37,64,0.12)); background: transparent; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-soft, #3B5872); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+        .fw-chip { padding: 7px 14px; border-radius: 4px; border: 1px solid var(--line, rgba(10,37,64,0.12)); background: transparent; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-soft, #3B5872); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
         .fw-chip:hover { border-color: var(--ink, #0A2540); color: var(--ink, #0A2540); }
         .fw-chip.active { background: var(--navy, #0A2540); color: #fff; border-color: var(--navy, #0A2540); }
 
-        .fw-empty { padding: 36px 20px; text-align: center; color: var(--ink-muted, #7C92A8); border: 1px dashed var(--line, rgba(10,37,64,0.12)); border-radius: 7px; }
+        .fw-empty { padding: 36px 20px; text-align: center; color: var(--ink-muted, #7C92A8); border: 1px dashed var(--line, rgba(10,37,64,0.12)); border-radius: 4px; }
 
         .fw-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 36px; }
-        .fw-price-card { position: relative; padding: 22px 22px 20px; border-radius: 9px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(10,37,64,0.10)); box-shadow: 0 1px 2px rgba(11,31,58,0.04); display: flex; flex-direction: column; gap: 10px; }
+        .fw-price-card { position: relative; padding: 22px 22px 20px; border-radius: 5px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(10,37,64,0.10)); box-shadow: 0 1px 2px rgba(11,31,58,0.04); display: flex; flex-direction: column; gap: 10px; }
         .fw-price-card.featured { background: linear-gradient(160deg, #0A2540 0%, #163E68 100%); color: #fff; border-color: transparent; }
         .fw-price-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: #5BAEDC; }
         .fw-price-card.featured .fw-price-eyebrow { color: #9CD0F0; }
@@ -41,30 +41,30 @@ var{useState,useMemo}=React;const FIREWORKS=[{date:"2026-07-04",city:"Cannes",ev
 
         .fw-modal-backdrop { position: fixed; inset: 0; background: rgba(11,31,58,0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: fw-fade .15s ease; }
         @keyframes fw-fade { from { opacity: 0 } to { opacity: 1 } }
-        .fw-modal { background: #fff; border-radius: 9px; padding: 24px; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
+        .fw-modal { background: #fff; border-radius: 5px; padding: 24px; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
         .fw-modal-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: #5BAEDC; margin-bottom: 4px; }
         .fw-modal-title { margin: 0 0 4px; font-size: 18px; color: #0B1F3A; line-height: 1.25; }
         .fw-modal-date { margin: 0 0 16px; font-size: 13px; color: #6B7A8E; }
         .fw-modal-slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-        .fw-modal-hours { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; padding: 12px 14px; background: #F4F8FB; border-radius: 6px; }
+        .fw-modal-hours { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; padding: 12px 14px; background: #F4F8FB; border-radius: 4px; }
         .fw-modal-hours-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
         .fw-modal-hours-row .fmh-label { color: #5b6b7a; font-weight: 500; }
         .fw-modal-hours-row .fmh-val { color: #0A2540; font-weight: 700; }
-        .fw-modal-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 6px; border: 1px solid #E5E9EF; cursor: pointer; font-family: inherit; background: #fff; text-align: left; transition: filter .15s ease, transform .1s ease, border-color .15s ease; }
+        .fw-modal-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 4px; border: 1px solid #E5E9EF; cursor: pointer; font-family: inherit; background: #fff; text-align: left; transition: filter .15s ease, transform .1s ease, border-color .15s ease; }
         .fw-modal-slot:hover { border-color: #0B1F3A; transform: translateY(-1px); }
         .fw-modal-slot.active { background: #0A2540; color: #fff; border-color: #0A2540; }
         .fw-modal-slot .fms-name { font-weight: 700; font-size: 14px; }
         .fw-modal-slot .fms-hours { font-size: 11.5px; opacity: 0.75; }
-        .fw-modal-contact { margin-top: 6px; padding: 14px; background: #F4F8FB; border-radius: 6px; }
+        .fw-modal-contact { margin-top: 6px; padding: 14px; background: #F4F8FB; border-radius: 4px; }
         .fw-modal-contact-head { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6b7a; margin-bottom: 10px; }
         .fw-modal-phones { display: flex; flex-direction: column; gap: 8px; }
-        .fw-modal-phone { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border-radius: 6px; border: 1px solid #E5E9EF; text-decoration: none; color: #0A2540; font-weight: 600; }
+        .fw-modal-phone { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border-radius: 4px; border: 1px solid #E5E9EF; text-decoration: none; color: #0A2540; font-weight: 600; }
         .fw-modal-phone:hover { border-color: #0A2540; }
         .fw-modal-phone svg { color: #5BAEDC; flex-shrink: 0; }
         .fw-modal-phone .fmp-name { font-size: 12.5px; color: #6B7A8E; font-weight: 500; }
         .fw-modal-phone .fmp-num { font-size: 14.5px; }
-        .fw-modal-note { margin-top: 12px; padding: 10px 12px; background: #FFF8E6; border: 1px solid #F2D49A; border-radius: 6px; font-size: 12.5px; color: #8A5A00; line-height: 1.45; }
-        .fw-modal-close { margin-top: 14px; width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #E5E9EF; background: #fff; color: #6B7A8E; font-weight: 500; cursor: pointer; font-family: inherit; font-size: 13px; }
+        .fw-modal-note { margin-top: 12px; padding: 10px 12px; background: #FFF8E6; border: 1px solid #F2D49A; border-radius: 4px; font-size: 12.5px; color: #8A5A00; line-height: 1.45; }
+        .fw-modal-close { margin-top: 14px; width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #E5E9EF; background: #fff; color: #6B7A8E; font-weight: 500; cursor: pointer; font-family: inherit; font-size: 13px; }
         .fw-modal-close:hover { background: #F8F9FB; }
 
         @media (max-width: 480px) {

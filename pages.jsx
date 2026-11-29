@@ -113,7 +113,7 @@ function HomePage({ setPage, query, setQuery }) {
                "The open sea, made simple — a curated selection of family boats for hire departing from Mandelieu, with or without a skipper, toward the Estérel, Cannes and the Lérins islands.")}
           </p>
           <div className="hero-cta-row">
-            <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 10 }}>
+            <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 6 }}>
               {t("Découvrir nos bateaux", "Discover our boats")} <Icon name="arrow" size={16} />
             </button>
           </div>
@@ -599,13 +599,13 @@ function DetailPage({ id, setPage }) {
           </div>
         </div>
 
-        <aside className="booking-card" style={{ backgroundColor: "rgb(255, 255, 255)", borderRadius: "10px" }}>
+        <aside className="booking-card" style={{ backgroundColor: "rgb(255, 255, 255)", borderRadius: "6px" }}>
           <div className="bk-price">
             <span style={{ fontSize: 13, color: "var(--muted, #5b6b7a)", display: "block", marginBottom: 2 }}>{t("À partir de", "From")}</span>
             <strong>{fmtPrice(boat.priceHalfDay || boat.price)}</strong>
           </div>
           {(boat.priceHalfDay || boat.deposit || boat.preAuth || (boat.options && boat.options.length)) && (
-            <div className="bk-tariffs" style={{ marginTop: 14, padding: "12px 14px", background: "var(--surface-2, #f4f8fb)", borderRadius: 7, fontSize: 13 }}>
+            <div className="bk-tariffs" style={{ marginTop: 14, padding: "12px 14px", background: "var(--surface-2, #f4f8fb)", borderRadius: 4, fontSize: 13 }}>
               <h4 style={{ margin: "0 0 8px", fontSize: 13, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--muted, #5b6b7a)" }}>{t("Tarifs", "Pricing")}</h4>
               {boat.price && (
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
@@ -646,10 +646,10 @@ function DetailPage({ id, setPage }) {
             </div>
           )}
 
-          <button className="btn btn-primary btn-block" onClick={() => setPage({ name: "booking", id: boat.id })} style={{ borderRadius: "10px", marginTop: 14 }}>
+          <button className="btn btn-primary btn-block" onClick={() => setPage({ name: "booking", id: boat.id })} style={{ borderRadius: "6px", marginTop: 14 }}>
             {t("Réserver ce bateau", "Book this boat")}
           </button>
-          <button className="btn btn-outline btn-block" onClick={() => setPage({ name: "contact" })} style={{ backgroundColor: "rgb(244, 248, 251)", borderRadius: "10px" }}>
+          <button className="btn btn-outline btn-block" onClick={() => setPage({ name: "contact" })} style={{ backgroundColor: "rgb(244, 248, 251)", borderRadius: "6px" }}>
             {t("Contacter un conseiller", "Contact an advisor")}
           </button>
           <ul className="bk-list">
@@ -862,10 +862,10 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
     setView({ y: view.y + Math.floor(m / 12), m: ((m % 12) + 12) % 12 });
   };
 
-  const btnNav = { padding: "6px 12px", border: "1px solid #d4dae0", borderRadius: 6, background: "#fff", cursor: "pointer", fontFamily: "inherit", fontSize: 14 };
+  const btnNav = { padding: "6px 12px", border: "1px solid #d4dae0", borderRadius: 4, background: "#fff", cursor: "pointer", fontFamily: "inherit", fontSize: 14 };
 
   return (
-    <div style={{ border: "1px solid #e5e7eb", borderRadius: 7, padding: 16, background: "#fff" }}>
+    <div style={{ border: "1px solid #e5e7eb", borderRadius: 4, padding: 16, background: "#fff" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
         <button type="button" onClick={() => navMonth(-1)} style={btnNav} aria-label={t("Mois précédent", "Previous month")}>‹</button>
         <strong style={{ textTransform: "capitalize", fontSize: 15 }}>{monthName}</strong>
@@ -881,7 +881,7 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
           const isPast = d < today;
           const available = !!slots[iso] && !isPast;
           const selected = value === iso;
-          const base = { padding: "10px 0", border: "1px solid transparent", borderRadius: 6, fontSize: 13, fontFamily: "inherit", textAlign: "center", transition: "all .15s" };
+          const base = { padding: "10px 0", border: "1px solid transparent", borderRadius: 4, fontSize: 13, fontFamily: "inherit", textAlign: "center", transition: "all .15s" };
           let style;
           if (selected) style = { ...base, background: "#0a2540", color: "#fff", borderColor: "#0a2540", cursor: "pointer", fontWeight: 600 };
           else if (available) style = { ...base, background: "#f0f7ff", color: "#0a2540", borderColor: "#cfe2f5", cursor: "pointer" };
@@ -1339,7 +1339,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       t={t}
                     />
                     {data.date && (
-                      <div style={{ background: "#f0f7ff", border: "1px solid #cfe2f5", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 6, marginTop: 14, fontSize: 14, color: "#0a2540" }}>
+                      <div style={{ background: "#f0f7ff", border: "1px solid #cfe2f5", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 4, marginTop: 14, fontSize: 14, color: "#0a2540" }}>
                         <strong>{t("Créneau sélectionné", "Selected slot")} :</strong>{" "}
                         {fmtLong(data.date, t.lang)}
                         {" · "}
@@ -1352,7 +1352,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     )}
                   </>
                 ) : (
-                  <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 6, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
+                  <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 4, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
                     {t("Choisissez d'abord le type de créneau (et l'horaire pour une demi-journée) pour afficher les dates disponibles.", "First select the slot type (and time for a half day) to view available dates.")}
                   </div>
                 )}
@@ -1408,7 +1408,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   }}><Icon name="plus" size={14} /></button>
                 </div>
               </div>
-              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "10px 14px", borderRadius: 4, margin: "12px 0", color: "#3b4a5a", fontSize: 13 }}>
+              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "10px 14px", borderRadius: 2, margin: "12px 0", color: "#3b4a5a", fontSize: 13 }}>
                 {t(`Les enfants sont sous la responsabilité des adultes. Capacité maximale du bateau : ${boat.capacity} personnes.`, `Children are under the responsibility of accompanying adults. Boat maximum capacity: ${boat.capacity} people.`)}
               </div>
 
@@ -1464,7 +1464,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {data.crew === "without" && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #a83232", padding: "10px 14px", borderRadius: 4, color: "#7a1f1f", marginTop: 12, fontSize: 13 }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #a83232", padding: "10px 14px", borderRadius: 2, color: "#7a1f1f", marginTop: 12, fontSize: 13 }}>
                   {t("Un permis bateau valable est obligatoire. Seul le titulaire du permis sera habilité à conduire le bateau.", "A valid boating license is mandatory. Only the license holder will be allowed to operate the boat.")}
                 </div>
               )}
@@ -1478,7 +1478,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 <div className="recap-row" style={{ alignItems: "center" }}>
                   <span>{t("Bateau", "Boat")}</span>
                   <strong style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <img src={window.photoTaille(boat.images[0], 400)} alt={boat.name} loading="lazy" decoding="async" style={{ width: 56, height: 40, objectFit: "cover", borderRadius: 6 }} />
+                    <img src={window.photoTaille(boat.images[0], 400)} alt={boat.name} loading="lazy" decoding="async" style={{ width: 56, height: 40, objectFit: "cover", borderRadius: 4 }} />
                     {boat.name} <span className="muted" style={{ fontWeight: 400 }}>· {boat.port}</span>
                   </strong>
                 </div>
@@ -1561,7 +1561,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {withSkipper ? (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "10px 14px", borderRadius: 4, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "10px 14px", borderRadius: 2, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
                   {t("Réservation avec skipper : aucun permis bateau ne vous est demandé, c'est notre capitaine qui pilote.", "Booking with a skipper: no boating license is required from you — our captain is at the helm.")}
                 </div>
               ) : (
@@ -1625,7 +1625,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 <>Before paying the deposit, we proceed with a <strong>bank pre-authorization of {fmtPrice(preAuth)}</strong> via our partner Swikly.
                 No amount is charged — it is simply a card hold acting as a security deposit.</>)}
               </p>
-              <div className="pay-card" style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 22, marginTop: 18, background: "var(--surface-2, #f4f8fb)" }}>
+              <div className="pay-card" style={{ border: "1px solid #e5e7eb", borderRadius: 5, padding: 22, marginTop: 18, background: "var(--surface-2, #f4f8fb)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
                   <Icon name="shield" size={20} />
                   <h3 style={{ margin: 0 }}>{t("Caution Swikly", "Swikly security deposit")}</h3>
@@ -1646,7 +1646,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 </a>
               </div>
               {data.preAuthDone && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 4, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 2, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
                   {t("Pré-autorisation effectuée avec succès. Vous pouvez passer au paiement de l'acompte.", "Pre-authorization successful. You can now proceed to the deposit payment.")}
                 </div>
               )}
@@ -1660,7 +1660,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 {t("Montant à régler", "Amount to pay")} : <strong style={{ color: "var(--ink)" }}>{fmtPrice(deposit)}</strong>. {t("Sélectionnez le moyen de paiement de votre choix.", "Choose your preferred payment method.")}
               </p>
 
-              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "12px 14px", borderRadius: 4, marginTop: 8, marginBottom: 22, fontSize: 13, color: "#3b4a5a" }}>
+              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "12px 14px", borderRadius: 2, marginTop: 8, marginBottom: 22, fontSize: 13, color: "#3b4a5a" }}>
                 {t("Paiement 100 % sécurisé via Mollie. Choisissez votre moyen de paiement.", "100% secure payment via Mollie. Choose your payment method.")}
               </div>
 
@@ -1682,7 +1682,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       title={!enabled ? t("Bientôt disponible", "Coming soon") : undefined}
                       style={{
                         border: active ? "1.5px solid var(--ink, #0a2540)" : "1px solid #e5e7eb",
-                        borderRadius: 6,
+                        borderRadius: 4,
                         padding: "16px 18px",
                         background: active ? "#f7f9fb" : "#fff",
                         textAlign: "left",
@@ -1712,7 +1712,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {data.paymentMethod && data.paymentMethod !== "virement" && (
-                <div style={{ border: "1px solid #e5e7eb", borderRadius: 6, padding: 22, marginTop: 22, background: "#fff" }}>
+                <div style={{ border: "1px solid #e5e7eb", borderRadius: 4, padding: 22, marginTop: 22, background: "#fff" }}>
                   <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, #5b6b7a)", marginBottom: 8 }}>
                     {t("Récapitulatif", "Summary")}
                   </div>
@@ -1722,7 +1722,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   </div>
 
                   {mollieError && (
-                    <div style={{ background: "#fef3f2", border: "1px solid #fecdca", color: "#b42318", borderRadius: 6, padding: "10px 12px", fontSize: 13, marginBottom: 14 }}>
+                    <div style={{ background: "#fef3f2", border: "1px solid #fecdca", color: "#b42318", borderRadius: 4, padding: "10px 12px", fontSize: 13, marginBottom: 14 }}>
                       {mollieError}
                     </div>
                   )}
@@ -1732,7 +1732,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       {t("Vérification du paiement en cours…", "Verifying payment…")}
                     </div>
                   ) : data.paymentDone ? (
-                    <div style={{ background: "#ecfdf3", border: "1px solid #a6f4c5", color: "#067647", borderRadius: 6, padding: "12px 14px", fontSize: 14, fontWeight: 600, textAlign: "center" }}>
+                    <div style={{ background: "#ecfdf3", border: "1px solid #a6f4c5", color: "#067647", borderRadius: 4, padding: "12px 14px", fontSize: 14, fontWeight: 600, textAlign: "center" }}>
                       {t("Paiement confirmé", "Payment confirmed")} ✓
                     </div>
                   ) : (
@@ -1753,7 +1753,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               )}
 
               {data.paymentMethod === "virement" && (
-                <div style={{ border: "1px solid #e5e7eb", borderRadius: 6, padding: 22, marginTop: 22, background: "#fff" }}>
+                <div style={{ border: "1px solid #e5e7eb", borderRadius: 4, padding: 22, marginTop: 22, background: "#fff" }}>
                   <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, #5b6b7a)", marginBottom: 12 }}>
                     {t("Coordonnées bancaires", "Bank details")}
                   </div>
@@ -1761,7 +1761,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     {t(<>Effectuez un virement de <strong>{fmtPrice(deposit)}</strong> sur notre compte. Votre réservation sera confirmée dès réception du virement (2 à 3 jours ouvrés).</>,
                        <>Send a bank transfer of <strong>{fmtPrice(deposit)}</strong> to our account. Your booking will be confirmed once the transfer is received (2 to 3 business days).</>)}
                   </p>
-                  <div style={{ background: "#fafbfc", padding: "16px 18px", borderRadius: 6, fontSize: 13, border: "1px solid #eef1f4", display: "grid", gap: 10 }}>
+                  <div style={{ background: "#fafbfc", padding: "16px 18px", borderRadius: 4, fontSize: 13, border: "1px solid #eef1f4", display: "grid", gap: 10 }}>
                     {[
                       [t("Bénéficiaire", "Account holder"), "South Boat", false],
                       [t("Adresse", "Address"), "4 Rue des Grillons, 06130 Grasse, France", false],
@@ -1805,7 +1805,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                           gap: 12,
                           border: "1px dashed " + (data.transferProof ? "#1a5a32" : "#cbd5e0"),
                           background: data.transferProof ? "#f0f8f3" : "#fafbfc",
-                          borderRadius: 6,
+                          borderRadius: 4,
                           padding: "14px 16px",
                           cursor: "pointer",
                           fontSize: 13,
@@ -1848,7 +1848,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               )}
 
               {data.paymentDone && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 4, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 2, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
                   {data.paymentMethod === "virement"
                     ? t("Virement enregistré. Vous recevrez votre confirmation de réservation dès réception du virement (2 à 3 jours ouvrés).", "Transfer registered. You will receive your booking confirmation as soon as the transfer is received (2 to 3 business days).")
                     : t("Paiement enregistré avec succès. Vous pouvez valider votre réservation.", "Payment registered successfully. You can now confirm your booking.")}
@@ -1863,7 +1863,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               <h2>{t("Réservation confirmée", "Booking confirmed")}</h2>
               <p className="lead">{t("Un email de confirmation a été envoyé à", "A confirmation email has been sent to")} <strong>{data.billing.email || t("votre adresse", "your address")}</strong>.</p>
 
-              <div style={{ background: "#fdf2f2", border: "1px solid #f1c6c6", borderLeft: "4px solid #a83232", padding: "14px 18px", borderRadius: 6, margin: "20px 0", color: "#5a1a1a", fontSize: 14, lineHeight: 1.55 }}>
+              <div style={{ background: "#fdf2f2", border: "1px solid #f1c6c6", borderLeft: "4px solid #a83232", padding: "14px 18px", borderRadius: 4, margin: "20px 0", color: "#5a1a1a", fontSize: 14, lineHeight: 1.55 }}>
                 <strong style={{ display: "block", marginBottom: 6 }}>{t("Important", "Important")}</strong>
                 <p style={{ margin: 0 }}>
                   {withSkipper
@@ -2545,7 +2545,7 @@ function CapSudArticlePage({ id, setPage }) {
         </div>
         <div className="article-foot">
           <button className="btn btn-outline" onClick={() => setPage({ name: "capsud" })}>← {t("Tous les articles", "All articles")}</button>
-          <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 10 }}>
+          <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 6 }}>
             {t("Réserver un bateau", "Book a boat")} <Icon name="arrow" size={16} />
           </button>
         </div>
@@ -2637,7 +2637,7 @@ function ItineraryPage({ id, setPage }) {
       ]} />
 
       <section style={{ maxWidth: 920, margin: "0 auto", padding: "20px 24px 48px" }}>
-        <div style={{ borderRadius: 7, overflow: "hidden", marginBottom: 28, aspectRatio: "16/9", background: "#eef1f5" }}>
+        <div style={{ borderRadius: 4, overflow: "hidden", marginBottom: 28, aspectRatio: "16/9", background: "#eef1f5" }}>
           {detail.hero && <img src={detail.hero.startsWith("http") ? detail.hero : asset(detail.hero)} alt={t("Itinéraire en bateau " + itName(it, t) + " depuis Mandelieu sur la Côte d'Azur", "Boat itinerary " + itName(it, t) + " from Mandelieu on the French Riviera")} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
         </div>
 
@@ -2647,12 +2647,12 @@ function ItineraryPage({ id, setPage }) {
         {(detail.duration_fr || detail.distance_fr) && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, margin: "14px 0 0" }}>
             {detail.duration_fr && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderRadius: 6, padding: "6px 12px" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderRadius: 4, padding: "6px 12px" }}>
                 <Icon name="cal" size={14} /> {t(detail.duration_fr, detail.duration_en)}
               </span>
             )}
             {detail.distance_fr && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderRadius: 6, padding: "6px 12px" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderRadius: 4, padding: "6px 12px" }}>
                 <Icon name="pin" size={14} /> {t(detail.distance_fr, detail.distance_en)}
               </span>
             )}
@@ -2670,12 +2670,12 @@ function ItineraryPage({ id, setPage }) {
           ))}
         </div>
 
-        <div style={{ background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderLeft: "3px solid var(--accent, #3a8dde)", padding: "16px 18px", borderRadius: 6, margin: "28px 0", color: "var(--ink-soft)", fontSize: 14 }}>
+        <div style={{ background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderLeft: "3px solid var(--accent, #3a8dde)", padding: "16px 18px", borderRadius: 4, margin: "28px 0", color: "var(--ink-soft)", fontSize: 14 }}>
           {t("Bon à savoir : l'itinéraire exact est adapté à la météo, à la mer et à vos envies. Avec un skipper, profitez pleinement du paysage ; sans skipper, un permis bateau est requis.", "Good to know: the exact route is adapted to the weather, the sea and your wishes. With a skipper, simply enjoy the scenery; without a skipper, a boating license is required.")}
         </div>
 
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
-          <button className="btn btn-primary" onClick={() => setPage({ name: "booking", id: 1 })} style={{ borderRadius: 10 }}>
+          <button className="btn btn-primary" onClick={() => setPage({ name: "booking", id: 1 })} style={{ borderRadius: 6 }}>
             {t("Réserver cette sortie", "Book this trip")} <Icon name="arrow" size={16} />
           </button>
           <button className="btn btn-outline" onClick={() => setPage({ name: "catalog" })}>
@@ -3082,7 +3082,7 @@ function Footer() {
           </a>
           <p>{t("Location et entretien de bateaux", "Boat rental and maintenance")}<br />{t("à Mandelieu, sur la Côte d'Azur.", "in Mandelieu, on the French Riviera.")}</p>
           <div className="foot-socials" style={{ marginTop: 12, display: "flex", gap: 10 }}>
-            <a href="https://www.instagram.com/south_boat_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram South Boat" style={{ color: "inherit", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 6, border: "1px solid var(--line)" }}>
+            <a href="https://www.instagram.com/south_boat_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram South Boat" style={{ color: "inherit", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 4, border: "1px solid var(--line)" }}>
               <Icon name="instagram" size={18} />
             </a>
           </div>

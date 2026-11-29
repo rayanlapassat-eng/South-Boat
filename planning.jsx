@@ -163,7 +163,7 @@ function PlanningPage({ setPage, initialDate }) {
       <style>{`
         .pc-grid { gap: 8px; }
         .pc-dow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #6B7A8E; text-transform: uppercase; text-align: center; padding-bottom: 6px; }
-        .pc-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; min-height: 76px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .12s ease, box-shadow .18s ease; }
+        .pc-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; min-height: 76px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .12s ease, box-shadow .18s ease; }
         .pc-day:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(11,31,58,0.1); }
         .pc-day:disabled { cursor: not-allowed; }
         .pc-day.today { box-shadow: 0 0 0 2px var(--navy, #0B1F3A) inset; }
@@ -182,11 +182,11 @@ function PlanningPage({ setPage, initialDate }) {
         /* Slot picker modal */
         .pc-modal-backdrop { position: fixed; inset: 0; background: rgba(11,31,58,0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: pc-fade .15s ease; }
         @keyframes pc-fade { from { opacity: 0; } to { opacity: 1; } }
-        .pc-modal { background: #fff; border-radius: 8px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .pc-modal { background: #fff; border-radius: 5px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
         .pc-modal h3 { margin: 0 0 6px; font-size: 18px; color: #0B1F3A; }
         .pc-modal .pc-modal-sub { margin: 0 0 18px; font-size: 13px; color: #6B7A8E; }
         .pc-modal-slots { display: flex; flex-direction: column; gap: 10px; }
-        .pc-modal-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 6px; border: 1px solid #E5E9EF; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .1s ease; }
+        .pc-modal-slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 4px; border: 1px solid #E5E9EF; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .1s ease; }
         .pc-modal-slot:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-1px); }
         .pc-modal-slot:disabled { cursor: not-allowed; opacity: 0.7; }
         .pc-modal-slot.avail { background: #D4F0DA; color: #1B5E20; border-color: #B5DFBD; }
@@ -195,12 +195,12 @@ function PlanningPage({ setPage, initialDate }) {
         .pc-modal-slot .ms-name { font-weight: 700; font-size: 14px; }
         .pc-modal-slot .ms-hours { font-size: 11px; opacity: 0.8; }
         .pc-modal-slot .ms-state { font-size: 12px; font-weight: 600; }
-        .pc-modal-close { margin-top: 16px; width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #E5E9EF; background: #fff; color: #6B7A8E; font-weight: 500; cursor: pointer; font-family: inherit; }
+        .pc-modal-close { margin-top: 16px; width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #E5E9EF; background: #fff; color: #6B7A8E; font-weight: 500; cursor: pointer; font-family: inherit; }
         .pc-modal-close:hover { background: #F8F9FB; }
         @media (max-width: 720px) {
           .planning-calendar { padding: 0 10px !important; }
-          .pc-grid { padding: 8px !important; gap: 3px !important; grid-auto-rows: 52px !important; border-radius: 6px; }
-          .pc-day { padding: 4px 2px; min-height: 0; border-radius: 6px; gap: 2px; }
+          .pc-grid { padding: 8px !important; gap: 3px !important; grid-auto-rows: 52px !important; border-radius: 4px; }
+          .pc-day { padding: 4px 2px; min-height: 0; border-radius: 4px; gap: 2px; }
           .pc-day .pc-day-num { font-size: 13px; }
           .pc-day .pc-day-state { font-size: 8px; letter-spacing: 0.02em; gap: 2px; }
           .pc-day .pc-day-state::before { width: 4px; height: 4px; }
@@ -209,7 +209,7 @@ function PlanningPage({ setPage, initialDate }) {
         @media (max-width: 480px) {
           .planning-calendar { padding: 0 6px !important; }
           .pc-grid { padding: 6px !important; gap: 2px !important; grid-auto-rows: 46px !important; }
-          .pc-day { padding: 2px 1px; border-radius: 6px; gap: 1px; }
+          .pc-day { padding: 2px 1px; border-radius: 4px; gap: 1px; }
           .pc-day .pc-day-num { font-size: 12px; }
           .pc-day .pc-day-state { font-size: 7px; gap: 1px; }
           .pc-day .pc-day-state::before { width: 3px; height: 3px; }
