@@ -3,8 +3,8 @@
      réservés aux textes (noir sur fond clair, blanc sur bleu ou sur photo). */
   --deep: #3A4F66;   /* Deep Ocean  — bleu de l'univers Entretien */
   --dusty: #6D869E;  /* Dusty Blue  — bleu de l'univers Location */
-  --taupe: #B7B1A6;  /* Soft Taupe  — beige de l'univers Entretien */
-  --sand: #D8C6A6;   /* Sandy Beige — beige de l'univers Location */
+  --taupe: #B7B1A6;  /* Soft Taupe  — plus utilisé (trop gris sur l'ivoire, cf. UNIVERS) */
+  --sand: #D8C6A6;   /* Sandy Beige — beige des deux univers */
   --ivory: #F3EFE6;  /* Warm Ivory  — fond des deux univers */
   --black: #000000;
   --white: #FFFFFF;
@@ -1290,21 +1290,19 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 /* ============================================================
    UNIVERS — charte client (mail du 29/11/2026), fond Warm Ivory partout :
    Location  = Dusty Blue #6D869E + Sandy Beige #D8C6A6  (valeurs de :root)
-   Entretien = Deep Ocean #3A4F66 + Soft Taupe  #B7B1A6  (ci-dessous)
+   Entretien = Deep Ocean #3A4F66 + Sandy Beige #D8C6A6  (ci-dessous)
+   Le Soft Taupe #B7B1A6 a été retiré le 29/11/2026 : gris froid, il ternit
+   tout ce qu'il touche sur le fond ivoire (cartes, pastilles du menu).
    boot.jsx pose data-univers="location|entretien|portail" sur <html> ; toutes
    les variables (--surface, --navy, --accent…) dérivent de --u-blue / --u-beige.
    >>> Pour changer le code couleur d'un univers, c'est ICI et dans :root. <<<
    ============================================================ */
 [data-univers="entretien"] {
   --u-blue: var(--deep); --u-blue-rgb: 58,79,102;
-  --u-beige: var(--taupe); --beige-rgb: 183,177,166;
+  --u-beige: var(--sand); --beige-rgb: 216,198,166;
   --on-blue: var(--white);       /* texte sur Deep Ocean : blanc (8,4:1) */
-  /* Grandes surfaces : Sandy Beige léger, pas le taupe. Le taupe (gris froid)
-     mélangé à l'ivoire (chaud) donne un gris terne ; il reste pour les petits
-     éléments (pastilles, filets). Demande du 29/11/2026. */
-  --surface: color-mix(in srgb, var(--sand) 42%, var(--ivory));
 }
-[data-theme="dark"][data-univers="entretien"] body { --accent: var(--taupe); --accent-soft: rgba(183,177,166,0.18); }
+[data-theme="dark"][data-univers="entretien"] body { --accent: var(--sand); --accent-soft: rgba(216,198,166,0.18); }
 .vers-location  { --u: var(--dusty); --u-rgb: 109,134,158; }
 .vers-entretien { --u: var(--deep); --u-rgb: 58,79,102; }
 
@@ -1343,7 +1341,7 @@ a.nav-link { display: inline-flex; align-items: center; }
 /* Pied de page : une colonne par univers, pastille de couleur */
 .foot-col-location h5::before, .foot-col-entretien h5::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
 .foot-col-location h5::before { background: var(--sand); }
-.foot-col-entretien h5::before { background: var(--taupe); }
+.foot-col-entretien h5::before { background: var(--deep); }
 .foot-brand a.logo { color: var(--white); }
 
 /* Bandeau forfaits : suit la couleur de l'univers */
@@ -1386,7 +1384,7 @@ a.nav-link { display: inline-flex; align-items: center; }
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 30px 60px -30px rgba(58,79,102,0.6);
   transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .25s, background .25s, box-shadow .35s; }
-.portail-carte.entretien { --u: var(--deep); --u-rgb: 58,79,102; --u2: var(--taupe); }
+.portail-carte.entretien { --u: var(--deep); --u-rgb: 58,79,102; --u2: var(--sand); }
 .portail-carte::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--u2); }
 .portail-carte:hover, .portail-carte:focus-visible { transform: translateY(-6px); border-color: rgba(var(--u-rgb), 0.9); background: linear-gradient(160deg, rgba(var(--u-rgb), 0.42), rgba(var(--u-rgb), 0.14)); box-shadow: 0 40px 70px -30px rgba(var(--u-rgb), 0.7); outline: none; }
 .portail-icone { width: 54px; height: 54px; margin-bottom: 22px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--u); color: var(--white); box-shadow: 0 10px 24px -8px rgba(var(--u-rgb), 0.85); }
