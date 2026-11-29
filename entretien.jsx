@@ -209,9 +209,6 @@ function EnNiveaux({ onDevis }) {
             return (
             <article className="en-level" key={n.niveau}>
               <div className="en-level-top">
-                <span className="en-level-bars" aria-hidden="true">
-                  {niveaux.map((x) => <i key={x.niveau} className={x.niveau <= n.niveau ? "on" : ""} />)}
-                </span>
                 <span className="en-level-tag">{t("Niveau", "Level")} {n.niveau} · {t(n.passes, n.passes_en)}</span>
               </div>
               <h3>{t(n.titre, n.titre_en)}</h3>

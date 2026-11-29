@@ -254,8 +254,8 @@ function App() {
             value={tweaks.radius}
             onChange={(v) => setTweak("radius", v)}
             options={[
-              { value: 6, label: "Net" },
-              { value: 16, label: "Doux" },
+              { value: 4, label: "Net" },
+              { value: 10, label: "Doux" },
               { value: 999, label: "Rond" },
             ]}
           />
