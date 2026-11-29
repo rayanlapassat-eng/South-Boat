@@ -120,7 +120,7 @@ function HomePage({ setPage, query, setQuery }) {
       </section>
 
       <section className="section">
-        <div className="section-head" style={{ color: "rgb(58, 141, 222)", borderRadius: "0px", fontFamily: "-apple-system" }}>
+        <div className="section-head" style={{ color: "var(--ink)", borderRadius: "0px", fontFamily: "-apple-system" }}>
           <div>
             <p className="eyebrow">{t("Notre flotte", "Our fleet")}</p>
             <h2>{t("Sélection du moment", "Current selection")}</h2>
@@ -595,14 +595,14 @@ function DetailPage({ id, setPage }) {
           </div>
         </div>
 
-        <aside className="booking-card" style={{ backgroundColor: "rgb(255, 255, 255)", borderRadius: "20px" }}>
+        <aside className="booking-card" style={{ borderRadius: "20px" }}>
           <div className="bk-price">
-            <span style={{ fontSize: 13, color: "var(--muted, #5b6b7a)", display: "block", marginBottom: 2 }}>{t("À partir de", "From")}</span>
+            <span style={{ fontSize: 13, color: "var(--muted, var(--ink-muted))", display: "block", marginBottom: 2 }}>{t("À partir de", "From")}</span>
             <strong>{fmtPrice(boat.priceHalfDay || boat.price)}</strong>
           </div>
           {(boat.priceHalfDay || boat.deposit || boat.preAuth || (boat.options && boat.options.length)) && (
-            <div className="bk-tariffs" style={{ marginTop: 14, padding: "12px 14px", background: "var(--surface-2, #f4f8fb)", borderRadius: 14, fontSize: 13 }}>
-              <h4 style={{ margin: "0 0 8px", fontSize: 13, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--muted, #5b6b7a)" }}>{t("Tarifs", "Pricing")}</h4>
+            <div className="bk-tariffs" style={{ marginTop: 14, padding: "12px 14px", background: "var(--surface-2, var(--surface-2))", borderRadius: 14, fontSize: 13 }}>
+              <h4 style={{ margin: "0 0 8px", fontSize: 13, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--muted, var(--ink-muted))" }}>{t("Tarifs", "Pricing")}</h4>
               {boat.price && (
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
                   <span>{t("Journée", "Full day")}</span><strong>{fmtPrice(boat.price)}</strong>
@@ -625,8 +625,8 @@ function DetailPage({ id, setPage }) {
               )}
               {boat.options && boat.options.length > 0 && (
                 <>
-                  <div style={{ height: 1, background: "rgba(10,37,64,0.08)", margin: "8px 0" }} />
-                  <div style={{ fontSize: 12, color: "var(--muted, #5b6b7a)", marginBottom: 4 }}>{t("Options", "Add-ons")}</div>
+                  <div style={{ height: 1, background: "rgba(58,79,102,0.08)", margin: "8px 0" }} />
+                  <div style={{ fontSize: 12, color: "var(--muted, var(--ink-muted))", marginBottom: 4 }}>{t("Options", "Add-ons")}</div>
                   {boat.options.map((o) => (
                     <div key={o.id} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
                       <span>{t(o.label, o.label_en || o.label)}</span>
@@ -635,8 +635,8 @@ function DetailPage({ id, setPage }) {
                   ))}
                 </>
               )}
-              <div style={{ height: 1, background: "rgba(10,37,64,0.08)", margin: "8px 0" }} />
-              <div style={{ fontSize: 12, color: "var(--muted, #5b6b7a)", fontStyle: "italic" }}>
+              <div style={{ height: 1, background: "rgba(58,79,102,0.08)", margin: "8px 0" }} />
+              <div style={{ fontSize: 12, color: "var(--muted, var(--ink-muted))", fontStyle: "italic" }}>
                 {t("Carburant à la charge du client.", "Fuel at the client's expense.")}
               </div>
             </div>
@@ -645,7 +645,7 @@ function DetailPage({ id, setPage }) {
           <button className="btn btn-primary btn-block" onClick={() => setPage({ name: "booking", id: boat.id })} style={{ borderRadius: "20px", marginTop: 14 }}>
             {t("Réserver ce bateau", "Book this boat")}
           </button>
-          <button className="btn btn-outline btn-block" onClick={() => setPage({ name: "contact" })} style={{ backgroundColor: "rgb(244, 248, 251)", borderRadius: "20px" }}>
+          <button className="btn btn-outline btn-block" onClick={() => setPage({ name: "contact" })} style={{ backgroundColor: "var(--surface-2)", borderRadius: "20px" }}>
             {t("Contacter un conseiller", "Contact an advisor")}
           </button>
           <ul className="bk-list">
@@ -731,12 +731,12 @@ function PayLogo({ brand }) {
       <span style={wrap}>
         <svg viewBox="0 0 38 24" width="38" height="24" aria-hidden="true">
           <rect x="0.5" y="0.5" width="37" height="23" rx="3.5" fill="#fff" stroke="#d4dae0" />
-          <path d="M19 5l-7 3.5v1h14v-1L19 5z" fill="#1a5a32"/>
-          <rect x="13" y="11" width="1.5" height="6" fill="#1a5a32"/>
-          <rect x="17" y="11" width="1.5" height="6" fill="#1a5a32"/>
-          <rect x="21" y="11" width="1.5" height="6" fill="#1a5a32"/>
-          <rect x="25" y="11" width="1.5" height="6" fill="#1a5a32"/>
-          <rect x="12" y="18" width="14" height="1.2" fill="#1a5a32"/>
+          <path d="M19 5l-7 3.5v1h14v-1L19 5z" fill="var(--accent)"/>
+          <rect x="13" y="11" width="1.5" height="6" fill="var(--accent)"/>
+          <rect x="17" y="11" width="1.5" height="6" fill="var(--accent)"/>
+          <rect x="21" y="11" width="1.5" height="6" fill="var(--accent)"/>
+          <rect x="25" y="11" width="1.5" height="6" fill="var(--accent)"/>
+          <rect x="12" y="18" width="14" height="1.2" fill="var(--accent)"/>
         </svg>
       </span>
     );
@@ -858,16 +858,16 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
     setView({ y: view.y + Math.floor(m / 12), m: ((m % 12) + 12) % 12 });
   };
 
-  const btnNav = { padding: "6px 12px", border: "1px solid #d4dae0", borderRadius: 8, background: "#fff", cursor: "pointer", fontFamily: "inherit", fontSize: 14 };
+  const btnNav = { padding: "6px 12px", border: "1px solid var(--line-strong)", borderRadius: 8, background: "var(--white)", cursor: "pointer", fontFamily: "inherit", fontSize: 14 };
 
   return (
-    <div style={{ border: "1px solid #e5e7eb", borderRadius: 14, padding: 16, background: "#fff" }}>
+    <div style={{ border: "1px solid var(--line-strong)", borderRadius: 14, padding: 16, background: "var(--white)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
         <button type="button" onClick={() => navMonth(-1)} style={btnNav} aria-label={t("Mois précédent", "Previous month")}>‹</button>
         <strong style={{ textTransform: "capitalize", fontSize: 15 }}>{monthName}</strong>
         <button type="button" onClick={() => navMonth(1)} style={btnNav} aria-label={t("Mois suivant", "Next month")}>›</button>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, fontSize: 11, color: "#5b6b7a", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, fontSize: 11, color: "var(--ink-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>
         {dayNames.map((d, i) => <div key={i} style={{ textAlign: "center", padding: 4 }}>{d}</div>)}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
@@ -879,9 +879,9 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
           const selected = value === iso;
           const base = { padding: "10px 0", border: "1px solid transparent", borderRadius: 8, fontSize: 13, fontFamily: "inherit", textAlign: "center", transition: "all .15s" };
           let style;
-          if (selected) style = { ...base, background: "#0a2540", color: "#fff", borderColor: "#0a2540", cursor: "pointer", fontWeight: 600 };
-          else if (available) style = { ...base, background: "#f0f7ff", color: "#0a2540", borderColor: "#cfe2f5", cursor: "pointer" };
-          else style = { ...base, background: "#fafbfc", color: "#b0bcc8", cursor: "not-allowed" };
+          if (selected) style = { ...base, background: "var(--accent)", color: "var(--on-blue)", borderColor: "var(--accent)", cursor: "pointer", fontWeight: 600 };
+          else if (available) style = { ...base, background: "var(--accent-soft)", color: "var(--ink)", borderColor: "rgba(var(--accent-rgb),0.45)", cursor: "pointer" };
+          else style = { ...base, background: "var(--surface-2)", color: "var(--line-strong)", cursor: "not-allowed" };
           return (
             <button key={i} type="button" disabled={!available} onClick={() => onChange(iso, slots[iso])} style={style}>
               {d.getDate()}
@@ -889,12 +889,12 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
           );
         })}
       </div>
-      <div style={{ marginTop: 12, display: "flex", gap: 14, fontSize: 11, color: "#5b6b7a" }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#f0f7ff", border: "1px solid #cfe2f5", display: "inline-block" }} />{t("Disponible", "Available")}</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#fafbfc", border: "1px solid #e5e7eb", display: "inline-block" }} />{t("Indisponible", "Unavailable")}</span>
+      <div style={{ marginTop: 12, display: "flex", gap: 14, fontSize: 11, color: "var(--ink-muted)" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--accent-soft)", border: "1px solid rgba(var(--accent-rgb),0.45)", display: "inline-block" }} />{t("Disponible", "Available")}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--surface-2)", border: "1px solid var(--line-strong)", display: "inline-block" }} />{t("Indisponible", "Unavailable")}</span>
       </div>
-      {loading && <p style={{ fontSize: 12, color: "#5b6b7a", marginTop: 10, marginBottom: 0 }}>{t("Chargement des disponibilités…", "Loading availability…")}</p>}
-      {error && <p style={{ fontSize: 12, color: "#a83232", marginTop: 10, marginBottom: 0 }}>{error}</p>}
+      {loading && <p style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 10, marginBottom: 0 }}>{t("Chargement des disponibilités…", "Loading availability…")}</p>}
+      {error && <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)", marginTop: 10, marginBottom: 0 }}>{error}</p>}
     </div>
   );
 }
@@ -1335,7 +1335,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       t={t}
                     />
                     {data.date && (
-                      <div style={{ background: "#f0f7ff", border: "1px solid #cfe2f5", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 8, marginTop: 14, fontSize: 14, color: "#0a2540" }}>
+                      <div style={{ background: "var(--accent-soft)", border: "1px solid rgba(var(--accent-rgb),0.45)", borderLeft: "3px solid var(--ink)", padding: "12px 16px", borderRadius: 8, marginTop: 14, fontSize: 14, color: "var(--ink)" }}>
                         <strong>{t("Créneau sélectionné", "Selected slot")} :</strong>{" "}
                         {fmtLong(data.date, t.lang)}
                         {" · "}
@@ -1348,7 +1348,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     )}
                   </>
                 ) : (
-                  <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 8, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
+                  <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--ink)", padding: "12px 16px", borderRadius: 8, marginTop: 16, color: "var(--ink-soft)", fontSize: 13 }}>
                     {t("Choisissez d'abord le type de créneau (et l'horaire pour une demi-journée) pour afficher les dates disponibles.", "First select the slot type (and time for a half day) to view available dates.")}
                   </div>
                 )}
@@ -1377,7 +1377,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       <span className="extra-check"><Icon name="check" size={12} /></span>
                       <span className="extra-label">
                         {t(x.label, enLabelMap[x.id] || x.label)}
-                        {note && <span style={{ display: "block", fontSize: 12, color: "#6b7280", marginTop: 2 }}>{note}</span>}
+                        {note && <span style={{ display: "block", fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>{note}</span>}
                       </span>
                       <span className="extra-price">{priceLabel}</span>
                     </label>
@@ -1404,7 +1404,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   }}><Icon name="plus" size={14} /></button>
                 </div>
               </div>
-              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "10px 14px", borderRadius: 4, margin: "12px 0", color: "#3b4a5a", fontSize: 13 }}>
+              <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--ink)", padding: "10px 14px", borderRadius: 4, margin: "12px 0", color: "var(--ink-soft)", fontSize: 13 }}>
                 {t(`Les enfants sont sous la responsabilité des adultes. Capacité maximale du bateau : ${boat.capacity} personnes.`, `Children are under the responsibility of accompanying adults. Boat maximum capacity: ${boat.capacity} people.`)}
               </div>
 
@@ -1460,7 +1460,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {data.crew === "without" && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #a83232", padding: "10px 14px", borderRadius: 4, color: "#7a1f1f", marginTop: 12, fontSize: 13 }}>
+                <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--ink)", padding: "10px 14px", borderRadius: 4, color: "var(--ink)", marginTop: 12, fontSize: 13 }}>
                   {t("Un permis bateau valable est obligatoire. Seul le titulaire du permis sera habilité à conduire le bateau.", "A valid boating license is mandatory. Only the license holder will be allowed to operate the boat.")}
                 </div>
               )}
@@ -1502,9 +1502,9 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 <div className="recap-row" style={{ borderTop: "1px solid var(--line)", marginTop: 6, paddingTop: 12, fontSize: 13 }}>
                   <span>{t("Caution", "Security deposit")}</span>
                   {withSkipper ? (
-                    <strong style={{ color: "#1a5a32" }}>{t("Aucune (skipper à bord)", "None (skipper on board)")}</strong>
+                    <strong style={{ color: "var(--ink)" }}>{t("Aucune (skipper à bord)", "None (skipper on board)")}</strong>
                   ) : (
-                    <strong>{fmtPrice(preAuth)} <span style={{ fontWeight: 400, color: "var(--muted, #5b6b7a)" }}>{t("· empreinte CB, non débitée", "· card hold, not charged")}</span></strong>
+                    <strong>{fmtPrice(preAuth)} <span style={{ fontWeight: 400, color: "var(--muted, var(--ink-muted))" }}>{t("· empreinte CB, non débitée", "· card hold, not charged")}</span></strong>
                   )}
                 </div>
               </div>
@@ -1519,45 +1519,45 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 <label className="field">
                   <span>{t("Prénom", "First name")}</span>
                   <input data-fkey="billing.firstName" type="text" value={data.billing.firstName} onChange={(e) => setBilling("firstName", e.target.value)} />
-                  {fieldErrors["billing.firstName"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.firstName"], "Required")}</small>}
+                  {fieldErrors["billing.firstName"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.firstName"], "Required")}</small>}
                 </label>
                 <label className="field">
                   <span>{t("Nom", "Last name")}</span>
                   <input data-fkey="billing.lastName" type="text" value={data.billing.lastName} onChange={(e) => setBilling("lastName", e.target.value)} />
-                  {fieldErrors["billing.lastName"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.lastName"], "Required")}</small>}
+                  {fieldErrors["billing.lastName"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.lastName"], "Required")}</small>}
                 </label>
                 <label className="field">
                   <span>{t("Date de naissance", "Date of birth")}</span>
                   <input data-fkey="billing.birthdate" type="date" value={data.billing.birthdate} onChange={(e) => setBilling("birthdate", e.target.value)} />
-                  <small style={{ color: "var(--muted, #5b6b7a)" }}>{t("Minimum 20 ans.", "Minimum age: 20.")}</small>
-                  {fieldErrors["billing.birthdate"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.birthdate"], "Required")}</small>}
+                  <small style={{ color: "var(--muted, var(--ink-muted))" }}>{t("Minimum 20 ans.", "Minimum age: 20.")}</small>
+                  {fieldErrors["billing.birthdate"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.birthdate"], "Required")}</small>}
                 </label>
                 <label className="field">
                   <span>{t("Email", "Email")}</span>
                   <input data-fkey="billing.email" type="email" value={data.billing.email} onChange={(e) => setBilling("email", e.target.value)} />
-                  {fieldErrors["billing.email"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.email"], fieldErrors["billing.email"] === "Email invalide" ? "Invalid email" : "Required")}</small>}
+                  {fieldErrors["billing.email"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.email"], fieldErrors["billing.email"] === "Email invalide" ? "Invalid email" : "Required")}</small>}
                 </label>
                 <label className="field">
                   <span>{t("Téléphone", "Phone")}</span>
                   <input data-fkey="billing.phone" type="tel" value={data.billing.phone} onChange={(e) => setBilling("phone", e.target.value)} />
-                  {fieldErrors["billing.phone"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.phone"], "Required")}</small>}
+                  {fieldErrors["billing.phone"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.phone"], "Required")}</small>}
                 </label>
                 <label className="field full">
                   <span>{t("Adresse postale", "Postal address")}</span>
                   <input data-fkey="billing.address" type="text" value={data.billing.address} onChange={(e) => setBilling("address", e.target.value)} />
-                  {fieldErrors["billing.address"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.address"], "Required")}</small>}
+                  {fieldErrors["billing.address"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.address"], "Required")}</small>}
                 </label>
                 {!withSkipper && !data.permitDifferent && (
                   <label className="field full">
                     <span>{t("Numéro de permis bateau", "Boating license number")} {data.crew === "without" ? t("(obligatoire)", "(required)") : t("(si applicable)", "(if applicable)")}</span>
                     <input data-fkey="billing.permitNumber" type="text" value={data.billing.permitNumber || ""} onChange={(e) => setBilling("permitNumber", e.target.value)} />
-                    {fieldErrors["billing.permitNumber"] && <small style={{ color: "#c00" }}>{t(fieldErrors["billing.permitNumber"], "Required")}</small>}
+                    {fieldErrors["billing.permitNumber"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["billing.permitNumber"], "Required")}</small>}
                   </label>
                 )}
               </div>
 
               {withSkipper ? (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "10px 14px", borderRadius: 4, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
+                <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--accent)", padding: "10px 14px", borderRadius: 4, marginTop: 16, color: "var(--ink-soft)", fontSize: 13 }}>
                   {t("Réservation avec skipper : aucun permis bateau ne vous est demandé, c'est notre capitaine qui pilote.", "Booking with a skipper: no boating license is required from you — our captain is at the helm.")}
                 </div>
               ) : (
@@ -1574,37 +1574,37 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     <label className="field">
                       <span>{t("Prénom", "First name")}</span>
                       <input data-fkey="permit.firstName" type="text" value={data.permit.firstName} onChange={(e) => setPermit("firstName", e.target.value)} />
-                      {fieldErrors["permit.firstName"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.firstName"], "Required")}</small>}
+                      {fieldErrors["permit.firstName"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.firstName"], "Required")}</small>}
                     </label>
                     <label className="field">
                       <span>{t("Nom", "Last name")}</span>
                       <input data-fkey="permit.lastName" type="text" value={data.permit.lastName} onChange={(e) => setPermit("lastName", e.target.value)} />
-                      {fieldErrors["permit.lastName"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.lastName"], "Required")}</small>}
+                      {fieldErrors["permit.lastName"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.lastName"], "Required")}</small>}
                     </label>
                     <label className="field">
                       <span>{t("Date de naissance", "Date of birth")}</span>
                       <input data-fkey="permit.birthdate" type="date" value={data.permit.birthdate} onChange={(e) => setPermit("birthdate", e.target.value)} />
-                      {fieldErrors["permit.birthdate"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.birthdate"], "Required")}</small>}
+                      {fieldErrors["permit.birthdate"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.birthdate"], "Required")}</small>}
                     </label>
                     <label className="field">
                       <span>{t("Email", "Email")}</span>
                       <input data-fkey="permit.email" type="email" value={data.permit.email} onChange={(e) => setPermit("email", e.target.value)} />
-                      {fieldErrors["permit.email"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.email"], fieldErrors["permit.email"] === "Email invalide" ? "Invalid email" : "Required")}</small>}
+                      {fieldErrors["permit.email"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.email"], fieldErrors["permit.email"] === "Email invalide" ? "Invalid email" : "Required")}</small>}
                     </label>
                     <label className="field">
                       <span>{t("Téléphone", "Phone")}</span>
                       <input data-fkey="permit.phone" type="tel" value={data.permit.phone} onChange={(e) => setPermit("phone", e.target.value)} />
-                      {fieldErrors["permit.phone"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.phone"], "Required")}</small>}
+                      {fieldErrors["permit.phone"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.phone"], "Required")}</small>}
                     </label>
                     <label className="field full">
                       <span>{t("Adresse", "Address")}</span>
                       <input data-fkey="permit.address" type="text" value={data.permit.address} onChange={(e) => setPermit("address", e.target.value)} />
-                      {fieldErrors["permit.address"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.address"], "Required")}</small>}
+                      {fieldErrors["permit.address"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.address"], "Required")}</small>}
                     </label>
                     <label className="field full">
                       <span>{t("Numéro de permis bateau", "Boating license number")}</span>
                       <input data-fkey="permit.permitNumber" type="text" value={data.permit.permitNumber} onChange={(e) => setPermit("permitNumber", e.target.value)} />
-                      {fieldErrors["permit.permitNumber"] && <small style={{ color: "#c00" }}>{t(fieldErrors["permit.permitNumber"], "Required")}</small>}
+                      {fieldErrors["permit.permitNumber"] && <small style={{ color: "var(--ink)", fontWeight: 600 }}>{t(fieldErrors["permit.permitNumber"], "Required")}</small>}
                     </label>
                   </div>
                 </>
@@ -1621,7 +1621,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 <>Before paying the deposit, we proceed with a <strong>bank pre-authorization of {fmtPrice(preAuth)}</strong> via our partner Swikly.
                 No amount is charged — it is simply a card hold acting as a security deposit.</>)}
               </p>
-              <div className="pay-card" style={{ border: "1px solid #e5e7eb", borderRadius: 16, padding: 22, marginTop: 18, background: "var(--surface-2, #f4f8fb)" }}>
+              <div className="pay-card" style={{ border: "1px solid var(--line-strong)", borderRadius: 16, padding: 22, marginTop: 18, background: "var(--surface-2, var(--surface-2))" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
                   <Icon name="shield" size={20} />
                   <h3 style={{ margin: 0 }}>{t("Caution Swikly", "Swikly security deposit")}</h3>
@@ -1642,7 +1642,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 </a>
               </div>
               {data.preAuthDone && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 4, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
+                <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--accent)", padding: "14px 16px", borderRadius: 4, marginTop: 18, fontSize: 14, color: "var(--ink)" }}>
                   {t("Pré-autorisation effectuée avec succès. Vous pouvez passer au paiement de l'acompte.", "Pre-authorization successful. You can now proceed to the deposit payment.")}
                 </div>
               )}
@@ -1652,11 +1652,11 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
           {step === 6 && (
             <section className="step-card">
               <h2>{t("Paiement de l'acompte", "Deposit payment")}</h2>
-              <p className="lead" style={{ color: "var(--muted, #5b6b7a)" }}>
+              <p className="lead" style={{ color: "var(--muted, var(--ink-muted))" }}>
                 {t("Montant à régler", "Amount to pay")} : <strong style={{ color: "var(--ink)" }}>{fmtPrice(deposit)}</strong>. {t("Sélectionnez le moyen de paiement de votre choix.", "Choose your preferred payment method.")}
               </p>
 
-              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "12px 14px", borderRadius: 4, marginTop: 8, marginBottom: 22, fontSize: 13, color: "#3b4a5a" }}>
+              <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--accent)", padding: "12px 14px", borderRadius: 4, marginTop: 8, marginBottom: 22, fontSize: 13, color: "var(--ink-soft)" }}>
                 {t("Paiement 100 % sécurisé via Mollie. Choisissez votre moyen de paiement.", "100% secure payment via Mollie. Choose your payment method.")}
               </div>
 
@@ -1677,15 +1677,15 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       onClick={() => enabled && setData((d) => ({ ...d, paymentMethod: m.id }))}
                       title={!enabled ? t("Bientôt disponible", "Coming soon") : undefined}
                       style={{
-                        border: active ? "1.5px solid var(--ink, #0a2540)" : "1px solid #e5e7eb",
+                        border: active ? "1.5px solid var(--ink, var(--ink))" : "1px solid var(--line-strong)",
                         borderRadius: 10,
                         padding: "16px 18px",
-                        background: active ? "#f7f9fb" : "#fff",
+                        background: active ? "var(--surface-2)" : "var(--ivory)",
                         textAlign: "left",
                         cursor: enabled ? "pointer" : "not-allowed",
                         fontSize: 14,
                         fontWeight: active ? 600 : 500,
-                        color: "var(--ink, #0a2540)",
+                        color: "var(--ink, var(--ink))",
                         opacity: enabled ? 1 : 0.45,
                         transition: "border-color .15s, background .15s",
                         display: "flex",
@@ -1699,7 +1699,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       </span>
                       <span style={{
                         width: 16, height: 16, borderRadius: "50%",
-                        border: active ? "5px solid var(--ink, #0a2540)" : "1.5px solid #cbd5e0",
+                        border: active ? "5px solid var(--ink, var(--ink))" : "1.5px solid var(--line-strong)",
                         flexShrink: 0,
                       }} />
                     </button>
@@ -1708,8 +1708,8 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {data.paymentMethod && data.paymentMethod !== "virement" && (
-                <div style={{ border: "1px solid #e5e7eb", borderRadius: 10, padding: 22, marginTop: 22, background: "#fff" }}>
-                  <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, #5b6b7a)", marginBottom: 8 }}>
+                <div style={{ border: "1px solid var(--line-strong)", borderRadius: 10, padding: 22, marginTop: 22, background: "var(--ivory)" }}>
+                  <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, var(--ink-muted))", marginBottom: 8 }}>
                     {t("Récapitulatif", "Summary")}
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
@@ -1718,17 +1718,17 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   </div>
 
                   {mollieError && (
-                    <div style={{ background: "#fef3f2", border: "1px solid #fecdca", color: "#b42318", borderRadius: 8, padding: "10px 12px", fontSize: 13, marginBottom: 14 }}>
+                    <div style={{ background: "var(--surface)", border: "1px solid var(--sand)", color: "var(--ink)", borderRadius: 8, padding: "10px 12px", fontSize: 13, marginBottom: 14 }}>
                       {mollieError}
                     </div>
                   )}
 
                   {mollieReturn === "checking" ? (
-                    <div style={{ textAlign: "center", padding: "10px 0", fontSize: 14, color: "var(--muted, #5b6b7a)" }}>
+                    <div style={{ textAlign: "center", padding: "10px 0", fontSize: 14, color: "var(--muted, var(--ink-muted))" }}>
                       {t("Vérification du paiement en cours…", "Verifying payment…")}
                     </div>
                   ) : data.paymentDone ? (
-                    <div style={{ background: "#ecfdf3", border: "1px solid #a6f4c5", color: "#067647", borderRadius: 8, padding: "12px 14px", fontSize: 14, fontWeight: 600, textAlign: "center" }}>
+                    <div style={{ background: "var(--surface)", border: "1px solid var(--accent)", color: "var(--ink)", borderRadius: 8, padding: "12px 14px", fontSize: 14, fontWeight: 600, textAlign: "center" }}>
                       {t("Paiement confirmé", "Payment confirmed")} ✓
                     </div>
                   ) : (
@@ -1740,7 +1740,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                         onClick={startMolliePayment}>
                         {molliePaying ? t("Redirection en cours…", "Redirecting…") : t("Payer maintenant", "Pay now")}
                       </button>
-                      <p style={{ fontSize: 12, color: "var(--muted, #5b6b7a)", marginTop: 10, marginBottom: 0, textAlign: "center" }}>
+                      <p style={{ fontSize: 12, color: "var(--muted, var(--ink-muted))", marginTop: 10, marginBottom: 0, textAlign: "center" }}>
                         {t("Vous serez redirigé vers la page de paiement sécurisée Mollie.", "You will be redirected to Mollie's secure payment page.")}
                       </p>
                     </>
@@ -1749,15 +1749,15 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               )}
 
               {data.paymentMethod === "virement" && (
-                <div style={{ border: "1px solid #e5e7eb", borderRadius: 10, padding: 22, marginTop: 22, background: "#fff" }}>
-                  <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, #5b6b7a)", marginBottom: 12 }}>
+                <div style={{ border: "1px solid var(--line-strong)", borderRadius: 10, padding: 22, marginTop: 22, background: "var(--ivory)" }}>
+                  <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, var(--ink-muted))", marginBottom: 12 }}>
                     {t("Coordonnées bancaires", "Bank details")}
                   </div>
-                  <p style={{ fontSize: 14, marginTop: 0, marginBottom: 16, color: "#3b4a5a" }}>
+                  <p style={{ fontSize: 14, marginTop: 0, marginBottom: 16, color: "var(--ink-soft)" }}>
                     {t(<>Effectuez un virement de <strong>{fmtPrice(deposit)}</strong> sur notre compte. Votre réservation sera confirmée dès réception du virement (2 à 3 jours ouvrés).</>,
                        <>Send a bank transfer of <strong>{fmtPrice(deposit)}</strong> to our account. Your booking will be confirmed once the transfer is received (2 to 3 business days).</>)}
                   </p>
-                  <div style={{ background: "#fafbfc", padding: "16px 18px", borderRadius: 8, fontSize: 13, border: "1px solid #eef1f4", display: "grid", gap: 10 }}>
+                  <div style={{ background: "var(--surface-2)", padding: "16px 18px", borderRadius: 8, fontSize: 13, border: "1px solid var(--surface-2)", display: "grid", gap: 10 }}>
                     {[
                       [t("Bénéficiaire", "Account holder"), "South Boat", false],
                       [t("Adresse", "Address"), "4 Rue des Grillons, 06130 Grasse, France", false],
@@ -1767,12 +1767,12 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       [t("Référence", "Reference"), `RESA-${boat.name.toUpperCase()}-${(data.date || "").replace(/-/g, "")}`, true],
                     ].map(([k, v, mono], i) => (
                       <div key={i} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                        <span style={{ color: "var(--muted, #5b6b7a)", fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.4 }}>{k}</span>
+                        <span style={{ color: "var(--muted, var(--ink-muted))", fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.4 }}>{k}</span>
                         <strong style={{ fontFamily: mono ? "ui-monospace, monospace" : "inherit", wordBreak: "break-all", fontSize: 13 }}>{v}</strong>
                       </div>
                     ))}
                   </div>
-                  <p style={{ fontSize: 11.5, color: "var(--muted, #5b6b7a)", marginTop: 10, marginBottom: 0, lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 11.5, color: "var(--muted, var(--ink-muted))", marginTop: 10, marginBottom: 0, lineHeight: 1.5 }}>
                     {t(<>Pour un virement SWIFT international, la banque émettrice peut demander le BIC partenaire : <strong>TRWIBEB3XXX</strong>.</>,
                        <>For an international SWIFT transfer, the sending bank may request the partner BIC: <strong>TRWIBEB3XXX</strong>.</>)}
                   </p>
@@ -1784,11 +1784,11 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   </button>
 
                   {data.paymentDone && (
-                    <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid #eef1f4" }}>
-                      <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, #5b6b7a)", marginBottom: 10 }}>
+                    <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--surface-2)" }}>
+                      <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 0.6, color: "var(--muted, var(--ink-muted))", marginBottom: 10 }}>
                         {t("Preuve de virement (obligatoire)", "Proof of transfer (required)")}
                       </div>
-                      <p style={{ fontSize: 13, color: "#3b4a5a", marginTop: 0, marginBottom: 12 }}>
+                      <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 0, marginBottom: 12 }}>
                         {t("Joignez une capture d'écran ou un PDF de votre virement pour finaliser votre réservation.",
                            "Attach a screenshot or PDF of your transfer to finalize your booking.")}
                       </p>
@@ -1799,8 +1799,8 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                           alignItems: "center",
                           justifyContent: "space-between",
                           gap: 12,
-                          border: "1px dashed " + (data.transferProof ? "#1a5a32" : "#cbd5e0"),
-                          background: data.transferProof ? "#f0f8f3" : "#fafbfc",
+                          border: "1px dashed " + (data.transferProof ? "var(--accent)" : "var(--line-strong)"),
+                          background: data.transferProof ? "rgba(var(--accent-rgb),0.12)" : "var(--surface-2)",
                           borderRadius: 10,
                           padding: "14px 16px",
                           cursor: "pointer",
@@ -1818,7 +1818,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                           <button
                             type="button"
                             onClick={(e) => { e.preventDefault(); setData((d) => ({ ...d, transferProof: null })); }}
-                            style={{ background: "none", border: "none", color: "var(--muted, #5b6b7a)", cursor: "pointer", fontSize: 13, padding: 4 }}>
+                            style={{ background: "none", border: "none", color: "var(--muted, var(--ink-muted))", cursor: "pointer", fontSize: 13, padding: 4 }}>
                             {t("Retirer", "Remove")}
                           </button>
                         )}
@@ -1834,7 +1834,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                         }}
                       />
                       {data.transferProof && (
-                        <p style={{ fontSize: 12, color: "var(--muted, #5b6b7a)", marginTop: 8, marginBottom: 0 }}>
+                        <p style={{ fontSize: 12, color: "var(--muted, var(--ink-muted))", marginTop: 8, marginBottom: 0 }}>
                           {t("Fichier prêt à être joint à votre confirmation.", "File ready to be attached to your confirmation.")}
                         </p>
                       )}
@@ -1844,7 +1844,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               )}
 
               {data.paymentDone && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 4, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
+                <div style={{ background: "var(--surface-2)", border: "1px solid var(--line-strong)", borderLeft: "3px solid var(--accent)", padding: "14px 16px", borderRadius: 4, marginTop: 18, fontSize: 14, color: "var(--ink)" }}>
                   {data.paymentMethod === "virement"
                     ? t("Virement enregistré. Vous recevrez votre confirmation de réservation dès réception du virement (2 à 3 jours ouvrés).", "Transfer registered. You will receive your booking confirmation as soon as the transfer is received (2 to 3 business days).")
                     : t("Paiement enregistré avec succès. Vous pouvez valider votre réservation.", "Payment registered successfully. You can now confirm your booking.")}
@@ -1859,7 +1859,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               <h2>{t("Réservation confirmée", "Booking confirmed")}</h2>
               <p className="lead">{t("Un email de confirmation a été envoyé à", "A confirmation email has been sent to")} <strong>{data.billing.email || t("votre adresse", "your address")}</strong>.</p>
 
-              <div style={{ background: "#fdf2f2", border: "1px solid #f1c6c6", borderLeft: "4px solid #a83232", padding: "14px 18px", borderRadius: 6, margin: "20px 0", color: "#5a1a1a", fontSize: 14, lineHeight: 1.55 }}>
+              <div style={{ background: "var(--surface)", border: "1px solid var(--sand)", borderLeft: "4px solid var(--ink)", padding: "14px 18px", borderRadius: 6, margin: "20px 0", color: "var(--ink)", fontSize: 14, lineHeight: 1.55 }}>
                 <strong style={{ display: "block", marginBottom: 6 }}>{t("Important", "Important")}</strong>
                 <p style={{ margin: 0 }}>
                   {withSkipper
@@ -1942,8 +1942,8 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       : (step === 3 ? t("Réserver", "Book") : step === 4 ? (withSkipper ? t("Aller au paiement", "Go to payment") : t("Aller à la caution", "Go to deposit hold")) : step === 5 ? t("Aller au paiement", "Go to payment") : step === 6 ? t("Valider la réservation", "Confirm booking") : t("Continuer", "Continue"))} <Icon name="arrow" size={16} />
                   </button>
                 </div>
-                {errorMsg && <p style={{ color: "#c00", margin: 0, textAlign: "right" }}>{errorMsg}</p>}
-                {bookingError && <p style={{ color: "#c00", margin: 0, textAlign: "right", fontSize: 12 }}>Cal.com : {bookingError}</p>}
+                {errorMsg && <p style={{ color: "var(--ink)", fontWeight: 600, margin: 0, textAlign: "right" }}>{errorMsg}</p>}
+                {bookingError && <p style={{ color: "var(--ink)", fontWeight: 600, margin: 0, textAlign: "right", fontSize: 12 }}>Cal.com : {bookingError}</p>}
               </div>
             );
           })()}
@@ -2138,7 +2138,7 @@ function AboutPage({ setPage }) {
         </div>
 
         <div className="ab-contact-quick" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--line)" }}>
-          <span style={{ fontSize: 14, color: "var(--muted, #6b7280)", marginRight: 4 }}>{t("Nous joindre directement", "Reach us directly")} :</span>
+          <span style={{ fontSize: 14, color: "var(--muted, var(--ink-muted))", marginRight: 4 }}>{t("Nous joindre directement", "Reach us directly")} :</span>
           <a href="tel:+33634491621" className="btn btn-outline" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 }}>
             <Icon name="phone" size={16} /> Maxim · 06 34 49 16 21
           </a>
@@ -2385,12 +2385,12 @@ function CapSudListPage({ setPage }) {
       <section className="section departure">
         <div
           className="departure-card"
-          style={{ gridTemplateColumns: "1fr", background: "var(--navy)", border: "none", color: "white" }}
+          style={{ gridTemplateColumns: "1fr", background: "var(--navy)", border: "none", color: "var(--on-blue)" }}
         >
           <div className="departure-text">
-            <p className="eyebrow" style={{ color: "rgba(255,255,255,0.7)" }}>{t("Lettre du large", "Sea newsletter")}</p>
-            <h2 style={{ color: "white" }}>{t("Recevez Cap Sud dans votre boîte mail", "Get Cap Sud in your inbox")}</h2>
-            <p className="lead" style={{ color: "rgba(255,255,255,0.85)" }}>
+            <p className="eyebrow" style={{ color: "rgba(243,239,230,0.7)" }}>{t("Lettre du large", "Sea newsletter")}</p>
+            <h2 style={{ color: "var(--white)" }}>{t("Recevez Cap Sud dans votre boîte mail", "Get Cap Sud in your inbox")}</h2>
+            <p className="lead" style={{ color: "rgba(243,239,230,0.85)" }}>
               {t("Un récit, un itinéraire et une astuce de skipper, une fois par mois. Pas de spam, juste de la mer.",
                  "One story, one itinerary and one skipper's tip, once a month. No spam — just the sea.")}
             </p>
@@ -2403,9 +2403,9 @@ function CapSudListPage({ setPage }) {
                 type="email"
                 placeholder={t("votre@email.fr", "your@email.com")}
                 required
-                style={{ flex: "1 1 220px", padding: "13px 18px", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "var(--radius)", fontSize: 14, background: "rgba(255,255,255,0.08)", color: "white" }}
+                style={{ flex: "1 1 220px", padding: "13px 18px", border: "1px solid rgba(243,239,230,0.2)", borderRadius: "var(--radius)", fontSize: 14, background: "rgba(243,239,230,0.08)", color: "var(--white)" }}
               />
-              <button className="btn" type="submit" style={{ background: "white", color: "var(--navy)" }}>{t("S'inscrire", "Subscribe")}</button>
+              <button className="btn" type="submit" style={{ background: "var(--ivory)", color: "var(--ink)" }}>{t("S'inscrire", "Subscribe")}</button>
             </form>
           </div>
         </div>
@@ -2633,7 +2633,7 @@ function ItineraryPage({ id, setPage }) {
       ]} />
 
       <section style={{ maxWidth: 920, margin: "0 auto", padding: "20px 24px 48px" }}>
-        <div style={{ borderRadius: 14, overflow: "hidden", marginBottom: 28, aspectRatio: "16/9", background: "#eef1f5" }}>
+        <div style={{ borderRadius: 14, overflow: "hidden", marginBottom: 28, aspectRatio: "16/9", background: "var(--surface-2)" }}>
           {detail.hero && <img src={detail.hero.startsWith("http") ? detail.hero : asset(detail.hero)} alt={t("Itinéraire en bateau " + itName(it, t) + " depuis Mandelieu sur la Côte d'Azur", "Boat itinerary " + itName(it, t) + " from Mandelieu on the French Riviera")} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
         </div>
 
@@ -2643,12 +2643,12 @@ function ItineraryPage({ id, setPage }) {
         {(detail.duration_fr || detail.distance_fr) && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, margin: "14px 0 0" }}>
             {detail.duration_fr && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderRadius: 999, padding: "6px 12px" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, var(--surface-2))", border: "1px solid var(--line)", borderRadius: 999, padding: "6px 12px" }}>
                 <Icon name="cal" size={14} /> {t(detail.duration_fr, detail.duration_en)}
               </span>
             )}
             {detail.distance_fr && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderRadius: 999, padding: "6px 12px" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-soft)", background: "var(--surface-2, var(--surface-2))", border: "1px solid var(--line)", borderRadius: 999, padding: "6px 12px" }}>
                 <Icon name="pin" size={14} /> {t(detail.distance_fr, detail.distance_en)}
               </span>
             )}
@@ -2666,7 +2666,7 @@ function ItineraryPage({ id, setPage }) {
           ))}
         </div>
 
-        <div style={{ background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderLeft: "3px solid var(--accent, #3a8dde)", padding: "16px 18px", borderRadius: 8, margin: "28px 0", color: "var(--ink-soft)", fontSize: 14 }}>
+        <div style={{ background: "var(--surface-2, var(--surface-2))", border: "1px solid var(--line)", borderLeft: "3px solid var(--accent, var(--accent))", padding: "16px 18px", borderRadius: 8, margin: "28px 0", color: "var(--ink-soft)", fontSize: 14 }}>
           {t("Bon à savoir : l'itinéraire exact est adapté à la météo, à la mer et à vos envies. Avec un skipper, profitez pleinement du paysage ; sans skipper, un permis bateau est requis.", "Good to know: the exact route is adapted to the weather, the sea and your wishes. With a skipper, simply enjoy the scenery; without a skipper, a boating license is required.")}
         </div>
 
@@ -3074,12 +3074,7 @@ function Footer() {
       <div className="foot-inner">
         <div className="foot-brand">
           <a className="logo" {...lien({ name: "accueil" })}>
-            <span className="logo-mark">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 17l9-12 9 12M5 17h14l-2 4H7z" />
-              </svg>
-            </span>
-            <span className="logo-text">South Boat<sup>°</sup></span>
+            <Logo />
           </a>
           <p>{t("Location et entretien de bateaux", "Boat rental and maintenance")}<br />{t("à Mandelieu, sur la Côte d'Azur.", "in Mandelieu, on the French Riviera.")}</p>
           <div className="foot-socials" style={{ marginTop: 12, display: "flex", gap: 10 }}>

@@ -91,7 +91,7 @@ function PortailPage({ setPage }) {
 
       <div className="portail-centre">
         <div className="portail-logo logo">
-          <Logo taille={30} />
+          <Logo />
         </div>
         {/* Titre retiré de l'affichage à la demande du client, mais conservé
             pour Google et les lecteurs d'écran (seul h1 de la page). */}

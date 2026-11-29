@@ -67,7 +67,7 @@ function App() {
   }, [universPage]);
   useEffect(() => {
     document.documentElement.setAttribute("data-univers", univers);
-    const couleur = { location: "#3a8dde", entretien: "#0e8f82", portail: "#0a2540" }[univers];
+    const couleur = { location: "#6d869e", entretien: "#3a4f66", portail: "#3a4f66" }[univers];
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && couleur) meta.setAttribute("content", couleur);
   }, [univers]);

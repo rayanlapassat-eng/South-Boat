@@ -417,43 +417,29 @@ function applyTheme(dark) {
     root.style.setProperty("--line", "rgba(255,255,255,0.09)");
     root.style.setProperty("--line-strong", "rgba(255,255,255,0.16)");
     root.style.setProperty("--navy", "#0A2540");
-    root.style.setProperty("--accent", "#5BAEDC");
-    root.style.setProperty("--accent-soft", "rgba(91,174,220,0.18)");
+    root.style.setProperty("--accent", "#8AA1B8");
+    root.style.setProperty("--accent-soft", "rgba(138,161,184,0.18)");
     root.style.setProperty("--btn-fg", "#FFFFFF");
   } else {
-    root.style.setProperty("--bg", "#FBFCFD");
-    root.style.setProperty("--bg-soft", "#F2F7FB");
-    root.style.setProperty("--surface", "#FFFFFF");
-    root.style.setProperty("--surface-2", "#F4F8FB");
-    root.style.setProperty("--ink", "#0A2540");
-    root.style.setProperty("--ink-soft", "#3B5872");
-    root.style.setProperty("--ink-muted", "#7C92A8");
-    root.style.setProperty("--line", "rgba(10,37,64,0.08)");
-    root.style.setProperty("--line-strong", "rgba(10,37,64,0.16)");
-    root.style.setProperty("--navy", "#0A2540");
-    root.style.setProperty("--accent", "#3A8DDE");
-    root.style.setProperty("--accent-soft", "rgba(58,141,222,0.12)");
-    root.style.setProperty("--btn-fg", "#FFFFFF");
+    // Mode clair : les couleurs viennent de styles.css (:root + section UNIVERS),
+    // on retire donc les valeurs du mode sombre posées en ligne.
+    ["--bg", "--bg-soft", "--surface", "--surface-2", "--ink", "--ink-soft", "--ink-muted", "--line", "--line-strong", "--navy", "--accent", "--accent-soft", "--btn-fg"]
+      .forEach((k) => root.style.removeProperty(k));
   }
 }
 
 // ============ NAV ============
-// Le logo South Boat (pictogramme voile + nom), avec en dessous le nom de
-// l'univers en cours (« Location » / « Services ») dans sa couleur.
-function Logo({ univers, taille = 22 }) {
+// Le logo du client (images/logo-south-boat.png, fond transparent), suivi du
+// nom de l'univers en cours (« Location » / « Services ») dans sa couleur.
+// Le PNG sert de masque CSS (.logo-img) : le logo prend la couleur du texte
+// autour (couleur de l'univers dans le menu, blanc sur le portail et le pied).
+function Logo({ univers }) {
   const t = window.useT();
   return (
     <>
-      <span className="logo-mark">
-        <svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 17l9-12 9 12M5 17h14l-2 4H7z" />
-        </svg>
-      </span>
-      <span className="logo-words">
-        <span className="logo-text">South Boat<sup>°</sup></span>
-        {univers === "location" && <span className="logo-univers">{t("Location", "Rental")}</span>}
-        {univers === "entretien" && <span className="logo-univers">{t("Services", "Services")}</span>}
-      </span>
+      <span className="logo-img" role="img" aria-label="South Boat" />
+      {univers === "location" && <span className="logo-univers">{t("Location", "Rental")}</span>}
+      {univers === "entretien" && <span className="logo-univers">{t("Services", "Services")}</span>}
     </>
   );
 }
