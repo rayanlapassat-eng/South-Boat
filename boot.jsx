@@ -36,11 +36,35 @@ function App() {
   const [page, setPageRaw] = useState(() => window.pathToPage(window.location.pathname, window.location.search));
 
   const setPage = (next) => {
-    setPageRaw(next);
-    const path = window.pageToPath(next);
-    if (path !== window.location.pathname + window.location.search) {
-      window.history.pushState(next, "", path);
+    const appliquer = () => {
+      setPageRaw(next);
+      const path = window.pageToPath(next);
+      if (path !== window.location.pathname + window.location.search) {
+        window.history.pushState(next, "", path);
+      }
+    };
+    // Portail → Location ou Services : fondu doux entre les deux pages (View
+    // Transitions, animation dans styles.css « TRANSITION PORTAIL »). Sans prise
+    // en charge du navigateur, ou avec « réduire les animations », on change
+    // de page directement.
+    const depuisPortail = window.__pageCourante && window.__pageCourante.name === "accueil";
+    const versUnivers = ["location", "entretien"].includes(window.universDePage(next.name));
+    const doux = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (depuisPortail && versUnivers && doux && document.startViewTransition) {
+      const racine = document.documentElement;
+      racine.classList.add("vt-univers");
+      const transition = document.startViewTransition(async () => {
+        ReactDOM.flushSync(appliquer);
+        // Laisse à la photo du haut le temps de s'afficher (au plus 300 ms).
+        const photo = document.querySelector("main img");
+        if (photo && photo.decode) {
+          await Promise.race([photo.decode().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+        }
+      });
+      transition.finished.finally(() => racine.classList.remove("vt-univers"));
+      return;
     }
+    appliquer();
   };
 
   useEffect(() => {

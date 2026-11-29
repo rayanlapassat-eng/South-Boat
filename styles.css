@@ -1591,3 +1591,16 @@ a.nav-link { display: inline-flex; align-items: center; }
 /* Formulaires : le bouton d'envoi ne colle plus au dernier champ (page Contact),
    même écart que le formulaire de devis Entretien. */
 .contact-form .form-grid + .btn { margin-top: 20px; }
+
+/* ============================================================
+   TRANSITION PORTAIL → Location / Services (boot.jsx, setPage)
+   Le portail s'efface en avançant légèrement, la nouvelle page apparaît
+   en fondu en remontant un peu. Rien avec « réduire les animations ».
+   ============================================================ */
+html.vt-univers::view-transition-old(root) { animation: vt-portail-sortie .45s cubic-bezier(.4,0,.2,1) both; }
+html.vt-univers::view-transition-new(root) { animation: vt-univers-entree .6s cubic-bezier(.2,.8,.2,1) .08s both; }
+@keyframes vt-portail-sortie { to { opacity: 0; transform: scale(1.04); } }
+@keyframes vt-univers-entree { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  html.vt-univers::view-transition-old(root), html.vt-univers::view-transition-new(root) { animation: none; }
+}
