@@ -1301,7 +1301,7 @@ body { --accent-clair: #7CC0EA; --navy-2: #0E3A5C; --accent-rgb: 58,141,222; }
 /* Entretien / Services — palette du client (29/11/2026) :
    Deep Teal #0B3A37 (boutons principaux, pied de page, bandeau Forfaits, textes),
    Balance Green #1E6C63 (liens, icônes, surtitres, survols),
-   fond des pages #F3EFE6 (les cartes restent blanches). */
+   fond des pages #FAF9F6 (les cartes restent blanches). */
 [data-univers="entretien"] body {
   --accent: #1E6C63;
   --accent-soft: rgba(30,108,99,0.12);
@@ -1312,19 +1312,19 @@ body { --accent-clair: #7CC0EA; --navy-2: #0E3A5C; --accent-rgb: 58,141,222; }
 }
 /* Fond ivoire et textes Deep Teal : mode clair seulement (le mode sombre garde
    ses fonds sombres). <html> reçoit aussi l'ivoire pour les pages courtes. */
-html:not([data-theme="dark"])[data-univers="entretien"] { background: #F3EFE6; }
+html:not([data-theme="dark"])[data-univers="entretien"] { background: #FAF9F6; }
 html:not([data-theme="dark"])[data-univers="entretien"] body {
-  --bg: #F3EFE6;
-  --bg-soft: #EDE8DC;
+  --bg: #FAF9F6;
+  --bg-soft: #F3F1EB;
   --surface: #FFFFFF;
-  --surface-2: #EBE6D9;
+  --surface-2: #F0EDE5;
   --ink: #0B3A37;
   --ink-soft: #3D5F5B;
   --ink-muted: #546A67;
   --line: rgba(11,58,55,0.10);
   --line-strong: rgba(11,58,55,0.20);
 }
-html:not([data-theme="dark"])[data-univers="entretien"] .nav { background: rgba(243,239,230,0.88); }
+html:not([data-theme="dark"])[data-univers="entretien"] .nav { background: rgba(250,249,246,0.88); }
 [data-univers="entretien"] .en-btn-light { color: var(--navy); }
 [data-theme="dark"][data-univers="entretien"] body { --accent: #3CC2AF; --accent-soft: rgba(60,194,175,0.18); }
 .vers-location  { --u: #3A8DDE; --u-rgb: 58,141,222; }
