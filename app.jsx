@@ -385,7 +385,8 @@ const Icon = ({ name, size = 18 }) => {
     moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
     wave: <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 6c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />,
     // Univers & prestations d'entretien
-    voile: <path d="M3 17l9-12 9 12M5 17h14l-2 4H7z" />,
+    // Bateau à moteur vu de profil, sur l'eau (univers Location, favicon)
+    bateau: <><path d="M2 10.5h15.5L22 8.5c-1 3.2-3.2 5.5-6.5 6H4.5z" /><path d="M6.5 10.5 8 7.5h4.5l2.5 3" /><path d="M1.5 18c1.25 0 1.75-1 3-1s1.75 1 3 1 1.75-1 3-1 1.75 1 3 1 1.75-1 3-1 1.75 1 3 1 1.75-1 3-1" /></>,
     goutte: <><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.32 0z" /><path d="M8.5 14.5a3.5 3.5 0 0 0 3.5 3.5" /></>,
     brillance: <><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></>,
     carene: <><path d="M2 9h20l-3 8H5z" /><path d="M7 9V6h7l3 3" /><path d="M2 21c2-1.3 4-1.3 6 0s4 1.3 6 0 4-1.3 6 0" /></>,

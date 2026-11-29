@@ -20,7 +20,7 @@ function PortailPage({ setPage }) {
     {
       id: "location",
       page: { name: "home" },
-      icone: "voile",
+      icone: "bateau",
       nom: t("Location", "Rental"),
       resume: t("Sorties en mer, avec ou sans skipper", "Boat trips, with or without a skipper"),
       accroche: t(

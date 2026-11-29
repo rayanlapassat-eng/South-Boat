@@ -1399,7 +1399,7 @@ a.nav-link { display: inline-flex; align-items: center; }
 .portail-sous { margin-top: 4px; color: rgba(255,255,255,0.82); font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; }
 
 .portail-choix { width: 100%; margin-top: 44px; display: grid; grid-template-columns: repeat(2, minmax(0, 370px)); justify-content: center; gap: 22px; }
-.portail-carte { --u: #3A8DDE; --u-rgb: 58,141,222; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 30px 30px 26px; border-radius: 8px; color: #fff; text-decoration: none;
+.portail-carte { --u: #3A8DDE; --u-rgb: 58,141,222; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 30px 30px 26px; border-radius: 16px; color: #fff; text-decoration: none;
   background: linear-gradient(160deg, rgba(255,255,255,0.17), rgba(255,255,255,0.05));
   border: 1px solid rgba(255,255,255,0.24);
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -1408,11 +1408,11 @@ a.nav-link { display: inline-flex; align-items: center; }
 .portail-carte.entretien { --u: #1E6C63; --u-rgb: 30,108,99; }
 .portail-carte::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--u); }
 .portail-carte:hover, .portail-carte:focus-visible { transform: translateY(-6px); border-color: rgba(var(--u-rgb), 0.9); background: linear-gradient(160deg, rgba(var(--u-rgb), 0.42), rgba(var(--u-rgb), 0.14)); box-shadow: 0 40px 70px -30px rgba(var(--u-rgb), 0.7); outline: none; }
-.portail-icone { width: 54px; height: 54px; margin-bottom: 22px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; background: var(--u); color: #fff; box-shadow: 0 10px 24px -8px rgba(var(--u-rgb), 0.85); }
+.portail-icone { width: 54px; height: 54px; margin-bottom: 22px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--u); color: #fff; box-shadow: 0 10px 24px -8px rgba(var(--u-rgb), 0.85); }
 .portail-marque { font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,255,255,0.72); }
 .portail-nom { margin: 4px 0 12px; font-family: 'Fraunces', serif; font-size: 42px; font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; }
 .portail-accroche { margin-bottom: 24px; font-size: 14.5px; line-height: 1.55; color: rgba(255,255,255,0.85); }
-.portail-cta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 4px; background: #fff; color: #0A2540; font-size: 14px; font-weight: 600; transition: background .25s, color .25s, gap .25s; }
+.portail-cta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: #fff; color: #0A2540; font-size: 14px; font-weight: 600; transition: background .25s, color .25s, gap .25s; }
 .portail-carte:hover .portail-cta, .portail-carte:focus-visible .portail-cta { background: var(--u); color: #fff; gap: 12px; }
 
 .portail-pied { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 24px 24px; font-size: 13px; color: rgba(255,255,255,0.78); }
@@ -1444,8 +1444,8 @@ a.nav-link { display: inline-flex; align-items: center; }
   .portail-logo .logo-img { height: 96px; }
   .portail-sous { font-size: 11px; letter-spacing: 0.14em; }
   .portail-choix { grid-template-columns: minmax(0, 440px); gap: 14px; margin-top: 26px; }
-  .portail-carte { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 16px; padding: 18px 16px 18px 18px; border-radius: 7px; }
-  .portail-icone { grid-row: 1 / span 3; width: 50px; height: 50px; border-radius: 5px; margin: 0; }
+  .portail-carte { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 16px; padding: 18px 16px 18px 18px; border-radius: 14px; }
+  .portail-icone { grid-row: 1 / span 3; width: 50px; height: 50px; border-radius: 12px; margin: 0; }
   .portail-marque { grid-column: 2; font-size: 10px; }
   .portail-nom { grid-column: 2; font-size: 30px; margin: 2px 0 4px; }
   .portail-resume { display: block; grid-column: 2; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,0.82); }
