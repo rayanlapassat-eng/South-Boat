@@ -163,7 +163,7 @@ function PlanningPage({ setPage, initialDate }) {
       <style>{`
         .pc-grid { gap: 8px; }
         .pc-dow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #6B7A8E; text-transform: uppercase; text-align: center; padding-bottom: 6px; }
-        .pc-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; min-height: 76px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .12s ease, box-shadow .18s ease; }
+        .pc-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; min-height: 76px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: filter .15s ease, transform .12s ease, box-shadow .18s ease; }
         .pc-day:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(11,31,58,0.1); }
         .pc-day:disabled { cursor: not-allowed; }
         .pc-day.today { box-shadow: 0 0 0 2px var(--navy, #0B1F3A) inset; }
@@ -199,8 +199,8 @@ function PlanningPage({ setPage, initialDate }) {
         .pc-modal-close:hover { background: #F8F9FB; }
         @media (max-width: 720px) {
           .planning-calendar { padding: 0 10px !important; }
-          .pc-grid { padding: 8px !important; gap: 3px !important; grid-auto-rows: 52px !important; border-radius: 4px; }
-          .pc-day { padding: 4px 2px; min-height: 0; border-radius: 4px; gap: 2px; }
+          .pc-grid { padding: 8px !important; gap: 3px !important; grid-auto-rows: 52px !important; border-radius: 14px; }
+          .pc-day { padding: 4px 2px; min-height: 0; border-radius: 8px; gap: 2px; }
           .pc-day .pc-day-num { font-size: 13px; }
           .pc-day .pc-day-state { font-size: 8px; letter-spacing: 0.02em; gap: 2px; }
           .pc-day .pc-day-state::before { width: 4px; height: 4px; }
@@ -209,7 +209,7 @@ function PlanningPage({ setPage, initialDate }) {
         @media (max-width: 480px) {
           .planning-calendar { padding: 0 6px !important; }
           .pc-grid { padding: 6px !important; gap: 2px !important; grid-auto-rows: 46px !important; }
-          .pc-day { padding: 2px 1px; border-radius: 4px; gap: 1px; }
+          .pc-day { padding: 2px 1px; border-radius: 7px; gap: 1px; }
           .pc-day .pc-day-num { font-size: 12px; }
           .pc-day .pc-day-state { font-size: 7px; gap: 1px; }
           .pc-day .pc-day-state::before { width: 3px; height: 3px; }

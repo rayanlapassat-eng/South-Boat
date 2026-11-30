@@ -128,7 +128,7 @@ p { margin: 0; color: var(--ink-soft); }
    de navigation suffit. */
 @media (max-width: 899px) { .hero-logo { display: none; } }
 .hero-content { position: relative; max-width: 1280px; margin: 0 auto; width: 100%; padding-top: 40px; flex: 1; }
-.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(255,255,255,0.14); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.18); border-radius: 4px; color: white; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(255,255,255,0.14); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; color: white; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
 .hero-eyebrow .dot { width: 6px; height: 6px; background: #5BAEDC; border-radius: 50%; box-shadow: 0 0 0 4px rgba(91,174,220,0.3); }
 /* Le titre porte déjà un <br/> : il tient en deux lignes voulues. La largeur
    maxi doit donc laisser passer la plus longue des deux, « à Mandelieu-la-Napoule »,
@@ -458,7 +458,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .contact-grid { max-width: 1280px; margin: 0 auto; padding: 80px 32px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: start; }
 .contact-info h1 { margin: 12px 0 20px; }
 .contact-list { list-style: none; padding: 0; margin: 36px 0 0; display: flex; flex-direction: column; gap: 16px; }
-.contact-list li { display: flex; align-items: center; gap: 16px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.contact-list li { display: flex; align-items: center; gap: 16px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .contact-list svg { color: var(--accent); flex-shrink: 0; }
 .contact-list li.brand-whatsapp svg { color: #25D366; }
 .contact-list li.brand-instagram svg { color: #E1306C; }
@@ -996,12 +996,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .planning-calendar { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .pc-grid {
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
 }
 .pc-dow { text-align: center; font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; padding: 4px 0; }
 .pc-grid { grid-auto-rows: 96px; }
 .pc-cell {
-  min-height: 0; border-radius: 4px; border: 1px solid var(--line);
+  min-height: 0; border-radius: 12px; border: 1px solid var(--line);
   background: var(--surface-2); display: flex; flex-direction: column; justify-content: space-between;
   padding: 10px; font-family: inherit; cursor: pointer; transition: transform .12s, box-shadow .12s, background .15s;
   align-items: stretch; text-align: left; color: var(--ink); overflow: hidden;
@@ -1038,7 +1038,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   .planning-toolbar.v2 .today-btn { font-size: 13px; padding: 8px 12px; }
   .planning-calendar { padding: 0 18px; }
   .pc-grid { padding: 12px; gap: 6px; grid-auto-rows: 64px; }
-  .pc-cell { padding: 6px; border-radius: 4px; min-height: 0; }
+  .pc-cell { padding: 6px; border-radius: 8px; min-height: 0; }
   .pc-cell .pc-day-num { font-size: 13px; }
   .pc-cell .pc-day-state { font-size: 9px; }
   .planning-v2 .planning-cta { margin: 24px 18px 0; padding: 20px; }
