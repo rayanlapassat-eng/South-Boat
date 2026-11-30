@@ -14,7 +14,7 @@
   --btn-fg: #FFFFFF;
   --radius: 999px;
   --r-card: 7px;
-  --r-input: 5px;
+  --r-input: 12px;
 }
 
 * { box-sizing: border-box; }
@@ -370,7 +370,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .field.full { grid-column: 1 / -1; }
 .field span { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-soft); }
 .field input, .field select, .field textarea { padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--r-input); background: var(--surface); color: var(--ink); outline: none; transition: border .15s; }
-.field textarea { border-radius: 7px; }
+.field textarea { border-radius: 14px; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
 .field textarea { resize: vertical; font-family: inherit; }
 
@@ -464,7 +464,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .contact-list li.brand-instagram svg { color: #E1306C; }
 .contact-list strong { display: block; font-size: 15px; color: var(--ink); font-weight: 500; }
 .contact-list span { font-size: 13px; color: var(--ink-soft); }
-.contact-form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 36px; }
+.contact-form { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 36px; }
 .sent { text-align: center; padding: 40px 20px; }
 
 /* ===== FOOTER ===== */
@@ -1310,8 +1310,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
    ============================================================ */
 body { --accent-clair: #7CC0EA; --navy-2: #0E3A5C; --accent-rgb: 58,141,222; }
 /* Entretien / Services — palette du client (29/11/2026) :
-   un seul vert #07737A partout (boutons, pied de page, bandeau Forfaits, titres,
-   liens, icônes ; remplace le Deep Teal #0B3A37 et le Balance Green #1E6C63
+   un seul vert #07737A partout (boutons, pied de page, bandeau Forfaits,
+   liens, icônes, logo ; textes en noir ; remplace le Deep Teal #0B3A37 et le Balance Green #1E6C63
    le 30/11/2026), avec une nuance plus foncée #05585E pour les dégradés,
    fond des pages #FAF9F6 (les cartes restent blanches). */
 [data-univers="entretien"] body {
@@ -1322,7 +1322,7 @@ body { --accent-clair: #7CC0EA; --navy-2: #0E3A5C; --accent-rgb: 58,141,222; }
   --navy: #07737A;
   --navy-2: #05585E;
 }
-/* Fond ivoire et textes verts : mode clair seulement (le mode sombre garde
+/* Fond ivoire et textes noirs : mode clair seulement (le mode sombre garde
    ses fonds sombres). <html> reçoit aussi l'ivoire pour les pages courtes. */
 html:not([data-theme="dark"])[data-univers="entretien"] { background: #FAF9F6; }
 html:not([data-theme="dark"])[data-univers="entretien"] body {
@@ -1330,14 +1330,16 @@ html:not([data-theme="dark"])[data-univers="entretien"] body {
   --bg-soft: #F3F1EB;
   --surface: #FFFFFF;
   --surface-2: #F0EDE5;
-  --ink: #07737A;
-  --ink-soft: #3D5F5B;
-  --ink-muted: #546A67;
+  --ink: #111111;
+  --ink-soft: #3A3A3A;
+  --ink-muted: #5E5E5E;
   --line: rgba(7,115,122,0.12);
   --line-strong: rgba(7,115,122,0.24);
 }
 html:not([data-theme="dark"])[data-univers="entretien"] .nav { background: rgba(250,249,246,0.88); }
 [data-univers="entretien"] .en-btn-light { color: var(--navy); }
+/* Textes en noir (30/11/2026), mais le logo du menu garde le vert. */
+html:not([data-theme="dark"])[data-univers="entretien"] .nav .logo { color: var(--navy); }
 /* Pied de page sur le vert #07737A (plus clair que l'ancien) : textes blancs
    plus opaques pour rester lisibles. */
 [data-univers="entretien"] .foot-cols a, [data-univers="entretien"] .foot-brand p { color: rgba(255,255,255,0.9); }
