@@ -113,7 +113,7 @@ function HomePage({ setPage, query, setQuery }) {
                "The open sea, made simple — a curated selection of family boats for hire departing from Mandelieu, with or without a skipper, toward the Estérel, Cannes and the Lérins islands.")}
           </p>
           <div className="hero-cta-row">
-            <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 6 }}>
+            <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 999 }}>
               {t("Découvrir nos bateaux", "Discover our boats")} <Icon name="arrow" size={16} />
             </button>
           </div>
@@ -646,10 +646,10 @@ function DetailPage({ id, setPage }) {
             </div>
           )}
 
-          <button className="btn btn-primary btn-block" onClick={() => setPage({ name: "booking", id: boat.id })} style={{ borderRadius: "6px", marginTop: 14 }}>
+          <button className="btn btn-primary btn-block" onClick={() => setPage({ name: "booking", id: boat.id })} style={{ borderRadius: 999, marginTop: 14 }}>
             {t("Réserver ce bateau", "Book this boat")}
           </button>
-          <button className="btn btn-outline btn-block" onClick={() => setPage({ name: "contact" })} style={{ backgroundColor: "rgb(244, 248, 251)", borderRadius: "6px" }}>
+          <button className="btn btn-outline btn-block" onClick={() => setPage({ name: "contact" })} style={{ backgroundColor: "rgb(244, 248, 251)", borderRadius: 999 }}>
             {t("Contacter un conseiller", "Contact an advisor")}
           </button>
           <ul className="bk-list">
@@ -2545,7 +2545,7 @@ function CapSudArticlePage({ id, setPage }) {
         </div>
         <div className="article-foot">
           <button className="btn btn-outline" onClick={() => setPage({ name: "capsud" })}>← {t("Tous les articles", "All articles")}</button>
-          <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 6 }}>
+          <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 999 }}>
             {t("Réserver un bateau", "Book a boat")} <Icon name="arrow" size={16} />
           </button>
         </div>
@@ -2675,7 +2675,7 @@ function ItineraryPage({ id, setPage }) {
         </div>
 
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
-          <button className="btn btn-primary" onClick={() => setPage({ name: "booking", id: 1 })} style={{ borderRadius: 6 }}>
+          <button className="btn btn-primary" onClick={() => setPage({ name: "booking", id: 1 })} style={{ borderRadius: 999 }}>
             {t("Réserver cette sortie", "Book this trip")} <Icon name="arrow" size={16} />
           </button>
           <button className="btn btn-outline" onClick={() => setPage({ name: "catalog" })}>
@@ -3082,7 +3082,7 @@ function Footer() {
           </a>
           <p>{t("Location et entretien de bateaux", "Boat rental and maintenance")}<br />{t("à Mandelieu, sur la Côte d'Azur.", "in Mandelieu, on the French Riviera.")}</p>
           <div className="foot-socials" style={{ marginTop: 12, display: "flex", gap: 10 }}>
-            <a href="https://www.instagram.com/south_boat_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram South Boat" style={{ color: "inherit", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 4, border: "1px solid var(--line)" }}>
+            <a href="https://www.instagram.com/south_boat_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram South Boat" style={{ color: "inherit", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 999, border: "1px solid var(--line)" }}>
               <Icon name="instagram" size={18} />
             </a>
           </div>
@@ -3105,7 +3105,7 @@ function Footer() {
             <a {...lien({ name: "entretien", ancre: "devis" })}>{t("Demander un devis", "Request a quote")}</a>
           </div>
           <div>
-            <h5>{t("Maison", "House")}</h5>
+            <h5>{t("Accueil", "Home")}</h5>
             <a {...lien({ name: "accueil" })}>{t("Accueil", "Home")}</a>
             <a {...lien({ name: "about" })}>{t("À propos", "About")}</a>
             <a {...lien({ name: "contact" })}>{t("Contact", "Contact")}</a>

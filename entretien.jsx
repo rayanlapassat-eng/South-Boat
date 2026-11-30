@@ -536,21 +536,33 @@ function EntretienPage({ setPage }) {
             "We work with eco-friendly products, chosen to respect the marine environment, from well-known boating brands."
           )}</p>
         </div>
+        {/* Bandeau qui défile en continu : la liste est écrite deux fois à la
+            suite (la copie est masquée aux lecteurs d'écran) pour boucler sans
+            à-coup. Pause au survol ; avec « réduire les animations », la liste
+            s'affiche simplement, sans défilement (styles.css). */}
         {partenaires.length > 0 && (
-          <ul className="en-partenaires-grille" aria-label={t("Nos marques partenaires", "Our partner brands")}>
-            {partenaires.map((m) => (
-              <li key={m.nom} className="en-partenaire">
-                {/* Sans logo, le nom s'affiche en grand à la place du logo. */}
-                <span className={"en-partenaire-logo" + (m.logo ? "" : " sans-logo")}>
-                  {m.logo
-                    ? <img src={asset(m.logo)} alt="" loading="lazy" decoding="async" />
-                    : <strong>{m.nom}</strong>}
-                </span>
-                {m.logo && <strong className="en-partenaire-nom">{m.nom}</strong>}
-                {m.precision && <span className="en-partenaire-precision">{t(m.precision, m.precision_en || m.precision)}</span>}
-              </li>
-            ))}
-          </ul>
+          <div className="en-partenaires-defile">
+            <div className="en-partenaires-piste">
+              {[0, 1].map((copie) => (
+                <ul key={copie} className="en-partenaires-grille"
+                  aria-label={copie === 0 ? t("Nos marques partenaires", "Our partner brands") : undefined}
+                  aria-hidden={copie === 1 ? "true" : undefined}>
+                  {partenaires.map((m) => (
+                    <li key={m.nom} className="en-partenaire">
+                      {/* Sans logo, le nom s'affiche en grand à la place du logo. */}
+                      <span className={"en-partenaire-logo" + (m.logo ? "" : " sans-logo")}>
+                        {m.logo
+                          ? <img src={asset(m.logo)} alt="" loading="lazy" decoding="async" />
+                          : <strong>{m.nom}</strong>}
+                      </span>
+                      {m.logo && <strong className="en-partenaire-nom">{m.nom}</strong>}
+                      {m.precision && <span className="en-partenaire-precision">{t(m.precision, m.precision_en || m.precision)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         )}
       </section>
 

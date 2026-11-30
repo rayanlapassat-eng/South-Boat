@@ -99,7 +99,7 @@ function FireworksPage({ setPage }) {
 
         .fw-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 40px; margin-bottom: 18px; }
         .fw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .fw-chip { padding: 7px 14px; border-radius: 4px; border: 1px solid var(--line, rgba(10,37,64,0.12)); background: transparent; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-soft, #3B5872); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+        .fw-chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line, rgba(10,37,64,0.12)); background: transparent; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-soft, #3B5872); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
         .fw-chip:hover { border-color: var(--ink, #0A2540); color: var(--ink, #0A2540); }
         .fw-chip.active { background: var(--navy, #0A2540); color: #fff; border-color: var(--navy, #0A2540); }
 

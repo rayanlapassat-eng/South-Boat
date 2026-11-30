@@ -5,7 +5,7 @@ var { useState, useEffect, useMemo, useRef } = React;
 
 // ============ TWEAKS DEFAULTS ============
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "radius": 6,
+  "radius": 999,
   "darkMode": false
 } /*EDITMODE-END*/;
 
@@ -536,7 +536,7 @@ function Nav({ page, setPage, univers }) {
             <span className="lang-sep">|</span>
             <span className={t.lang === "en" ? "lang-on" : "lang-off"}>EN</span>
           </button>
-          <a className="btn btn-primary nav-cta" {...lienInterne(cta.page, aller)} style={{ borderRadius: "6px" }}>
+          <a className="btn btn-primary nav-cta" {...lienInterne(cta.page, aller)} style={{ borderRadius: "999px" }}>
             {cta.label}
           </a>
           <button className="hamburger-btn" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu" aria-expanded={mobileOpen}>
@@ -584,7 +584,7 @@ function SearchBar({ query, setQuery, onSubmit, compact }) {
   const today = new Date().toISOString().slice(0, 10);
   const tmrw = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   return (
-    <form className={"searchbar" + (compact ? " compact" : "")} onSubmit={(e) => {e.preventDefault();onSubmit && onSubmit();}} style={{ borderRadius: "5px" }}>
+    <form className={"searchbar" + (compact ? " compact" : "")} onSubmit={(e) => {e.preventDefault();onSubmit && onSubmit();}} style={{ borderRadius: "15px" }}>
       <div className="search-field">
         <Icon name="cal" />
         <div className="search-col">
@@ -610,7 +610,7 @@ function SearchBar({ query, setQuery, onSubmit, compact }) {
           </select>
         </div>
       </div>
-      <button className="btn btn-primary search-btn" type="submit" style={{ borderRadius: "6px" }}>
+      <button className="btn btn-primary search-btn" type="submit" style={{ borderRadius: "999px" }}>
         <Icon name="search" size={18} />
         <span>Rechercher</span>
       </button>
