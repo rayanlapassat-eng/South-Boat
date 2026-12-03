@@ -1,6 +1,6 @@
 /* global React, Icon, Logo, asset, lienInterne */
 /* ============================================================
-   portail.jsx — Page d'accueil « / » : le portail South Boat.
+   portail.jsx : Page d'accueil « / » : le portail South Boat.
    Deux grands boutons mènent aux deux univers du site :
    - South Boat Location  → /location-bateau  (réservations, catalogue…)
    - South Boat Entretien → /entretien-bateau (prestations, devis…)
@@ -32,7 +32,7 @@ function PortailPage({ setPage }) {
     {
       id: "entretien",
       page: { name: "entretien" },
-      icone: "brillance",
+      icone: "outil",
       nom: t("Services", "Services"),
       resume: t("Nettoyage, lustrage, antifouling", "Cleaning, polishing, antifouling"),
       accroche: t(

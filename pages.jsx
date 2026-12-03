@@ -8,7 +8,7 @@ const FAQ_ITEMS = [
     q_fr: "Faut-il le permis bateau pour louer chez South Boat ?",
     q_en: "Do I need a boating license to rent with South Boat?",
     a_fr: "Sans skipper, un permis bateau côtier en cours de validité est obligatoire : seul le titulaire du permis pourra conduire le bateau. Avec skipper, aucun permis n'est nécessaire, c'est notre capitaine qui pilote.",
-    a_en: "Without a skipper, a valid coastal boating license is required: only the license holder may operate the boat. With a skipper, no license is needed — our captain handles the helm.",
+    a_en: "Without a skipper, a valid coastal boating license is required: only the license holder may operate the boat. With a skipper, no license is needed: our captain handles the helm.",
   },
   {
     q_fr: "Quel est le prix d'une location de bateau à Mandelieu ?",
@@ -40,37 +40,205 @@ const FAQ_ITEMS = [
     a_fr: "L'annulation est gratuite jusqu'à 7 jours avant le départ. Entre 7 et 3 jours, 50 % de l'acompte est retenu ; à moins de 3 jours, l'acompte n'est pas remboursable.",
     a_en: "Cancellation is free up to 7 days before departure. Between 7 and 3 days, 50% of the deposit is retained; under 3 days, the deposit is non-refundable.",
   },
+  {
+    q_fr: "Le carburant est-il compris dans le prix ?",
+    q_en: "Is fuel included in the price?",
+    a_fr: "Non. Le bateau part avec le plein et le carburant consommé pendant la sortie reste à la charge du client, comme le prévoient nos conditions générales de vente.",
+    a_en: "No. The boat leaves with a full tank, and the fuel used during the trip is paid by the client, as set out in our terms and conditions.",
+  },
+  {
+    q_fr: "Y a-t-il une caution ?",
+    q_en: "Is there a security deposit?",
+    a_fr: "Sans skipper, oui : une empreinte bancaire de 1 500 € via notre partenaire Swikly. Aucun montant n'est débité, et l'empreinte est libérée après la location si aucun dommage n'est constaté. Avec skipper, aucune caution n'est demandée.",
+    a_en: "Without a skipper, yes: a €1,500 card hold through our partner Swikly. Nothing is charged, and the hold is released after the rental if no damage is found. With a skipper, no deposit is required.",
+  },
+  {
+    q_fr: "Que se passe-t-il s'il fait mauvais ?",
+    q_en: "What happens if the weather is bad?",
+    a_fr: "Si nous annulons la sortie avant le départ pour une raison de sécurité (vent fort, mer agitée, alerte météo), vous choisissez selon les disponibilités entre un report à une autre date, un avoir valable douze mois ou le remboursement des sommes versées.",
+    a_en: "If we cancel before departure for safety reasons (strong wind, rough sea, weather warning), you choose, depending on availability, between moving to another date, a credit valid for twelve months, or a refund of what you paid.",
+  },
 ];
+
+// Tarifs du skipper (identiques au tunnel de réservation, voir BookingPage).
+const SKIPPER_DEMI = 150;
+const SKIPPER_JOUR = 200;
+
+// Photos « À bord » de l'accueil Location : des photos du client, avec une
+// légende qui décrit vraiment l'image (lue par Google et les lecteurs d'écran).
+const PHOTOS_BORD = [
+  { src: "images/mochi/interieur-bateau-mochi-location.jpg", fr: "Le Mochi à quai : banquette arrière, échelle de bain et moteur de 150 chevaux.", en: "The Mochi at the dock: rear bench, swim ladder and 150 hp engine." },
+  { src: "images/mochi/cockpit-bateau-location-mandelieu.jpg", fr: "Le poste de pilotage, à l'ombre du bimini.", en: "The helm station, shaded by the bimini." },
+  { src: "images/mochi/coucher-soleil-bateau-esterel.jpg", fr: "Fin de journée face au soleil couchant sur l'Estérel.", en: "End of the day, facing the sunset over the Estérel." },
+  { src: "images/mochi/bateau-mer-cote-azur.jpg", fr: "Au mouillage au pied des collines boisées de la côte.", en: "At anchor below the wooded coastal hills." },
+];
+
+// ============ AVIS CLIENTS ============
+// Bloc prêt à l'emploi, VIDE tant que window.AVIS_CLIENTS (avis-clients.js)
+// ne contient aucun avis. On n'invente jamais d'avis : uniquement de vrais
+// avis de clients (Google, messages), avec leur accord.
+function AvisClients() {
+  const t = window.useT();
+  const avis = (window.AVIS_CLIENTS || []).filter((a) => a && a.texte && a.prenom);
+  if (avis.length === 0) return null;
+  return (
+    <section className="section avis" aria-labelledby="avis-titre">
+      <div className="section-head">
+        <div>
+          <p className="eyebrow">{t("Ils sont sortis avec nous", "They came out with us")}</p>
+          <h2 id="avis-titre">{t("Avis de nos clients", "What our clients say")}</h2>
+        </div>
+      </div>
+      <div className="avis-grille">
+        {avis.map((a, i) => (
+          <figure key={i} className="avis-carte">
+            {a.note ? <p className="avis-note" aria-label={t(`Note : ${a.note} sur 5`, `Rating: ${a.note} out of 5`)}>{"★".repeat(a.note)}</p> : null}
+            <blockquote><p>{t(a.texte, a.texte_en || a.texte)}</p></blockquote>
+            <figcaption>
+              <strong>{a.prenom}</strong>
+              {a.date && <span>{a.date}</span>}
+              {a.source && <span>{a.source}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ============ GUIDE DE LOCATION (accueil Location) ============
+// Proposé par le relecteur du site (déc. 2026) pour étoffer /location-bateau.
+// Tous les chiffres viennent des données du bateau (BOATS) et des CGV :
+// horaires des créneaux, skipper, acompte, caution, carburant, annulation.
+function GuideLocation({ boat }) {
+  const t = window.useT();
+  if (!boat) return null;
+  const nav = (page) => lienInterne(page);
+  const minuscule = (f) => (/^[A-Z]{2,}/.test(f) ? f : f.charAt(0).toLowerCase() + f.slice(1));
+  return (
+    <section className="section guide-loc" aria-labelledby="guide-loc-titre">
+      <div className="section-head">
+        <div>
+          <p className="eyebrow">{t("Comment ça marche", "How it works")}</p>
+          <h2 id="guide-loc-titre">{t("Louer un bateau à Mandelieu, mode d'emploi", "Renting a boat in Mandelieu, step by step")}</h2>
+          <p className="lead guide-loc-intro">
+            {t(`Vous choisissez la durée, avec ou sans skipper, puis vous réservez en ligne. Voici l'essentiel à savoir avant d'embarquer sur le ${boat.name}.`,
+               `Pick the duration, with or without a skipper, then book online. Here is what to know before boarding the ${boat.name}.`)}
+          </p>
+        </div>
+      </div>
+      <div className="guide-loc-grille">
+        <div className="guide-loc-texte">
+          <h3>{t("Demi-journée ou journée complète", "Half day or full day")}</h3>
+          <p>{t(`Le ${boat.name} se loue à la demi-journée, le matin de 9h à 13h ou l'après-midi de 14h à 18h, ou à la journée complète, de 9h à 18h. Une demi-journée suffit pour vous baigner dans les calanques de l'Estérel, à quinze minutes du port. La journée complète vous laisse le temps de rejoindre les îles de Lérins ou le Cap d'Antibes et de déjeuner au mouillage.`,
+                `The ${boat.name} is available for a half day, in the morning from 9am to 1pm or in the afternoon from 2pm to 6pm, or for a full day from 9am to 6pm. A half day is enough for a swim in the Estérel calanques, fifteen minutes from the port. A full day gives you time to reach the Lérins Islands or Cap d'Antibes and have lunch at anchor.`)}</p>
+
+          <h3>{t("Avec ou sans skipper", "With or without a skipper")}</h3>
+          <p>{t(`Sans skipper, vous pilotez vous-même : il vous faut le permis bateau côtier en cours de validité, et seul son titulaire prend la barre. Une empreinte bancaire de ${fmtPrice(boat.preAuth)} sert de caution, sans rien débiter. Avec skipper, aucun permis ni caution : notre skipper s'occupe de la navigation et vous profitez de la sortie. Il coûte ${SKIPPER_DEMI} € la demi-journée et ${SKIPPER_JOUR} € la journée.`,
+                `Without a skipper, you take the helm yourself: you need a valid coastal boating licence, and only the licence holder may drive. A card hold of €${boat.preAuth.toLocaleString("en-GB")} acts as the security deposit, with nothing charged. With a skipper, no licence and no deposit: our skipper handles the navigation while you enjoy the day. The skipper costs €${SKIPPER_DEMI} for a half day and €${SKIPPER_JOUR} for a full day.`)}</p>
+
+          <h3>{t("Ce qu'il faut prévoir", "What to bring")}</h3>
+          <p>{t(`Rendez-vous au quai visiteur du port de Mandelieu : l'équipe vous y accueille pour un briefing avant le départ. Le ${boat.name} embarque jusqu'à ${boat.capacity} personnes, enfants compris, sous la responsabilité des adultes. À bord, vous trouvez ${boat.features.map(minuscule).join(", ")}. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris dans le prix de la location (voir les CGV).`,
+                `Meet us at the visitor dock of Port de Mandelieu, where the team welcomes you for a briefing before departure. The ${boat.name} takes up to ${boat.capacity} people, children included, under adult supervision. On board you will find ${(boat.features_en || boat.features).map(minuscule).join(", ")}. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included in the rental price (see the terms and conditions).`)}</p>
+
+          <h3>{t("Où aller depuis Mandelieu", "Where to go from Mandelieu")}</h3>
+          <p>
+            {t("Les ", "The ")}
+            <a {...nav({ name: "itinerary", id: "esterel" })}>{t("calanques de roches rouges de l'Estérel", "red-rock calanques of the Estérel")}</a>
+            {t(" sont à quinze minutes de navigation. Les ", " are fifteen minutes away. The ")}
+            <a {...nav({ name: "itinerary", id: "lerins" })}>{t("îles de Lérins", "Lérins Islands")}</a>
+            {t(", Sainte-Marguerite et Saint-Honorat, se prêtent à la baignade et au déjeuner en mer, à une demi-heure du port. Le ", ", Sainte-Marguerite and Saint-Honorat, suit a swim and lunch at sea, half an hour from the port. ")}
+            <a {...nav({ name: "itinerary", id: "cap-antibes" })}>{t("Cap d'Antibes", "Cap d'Antibes")}</a>
+            {t(" et la baie de Cannes complètent le programme sur une journée.", " and the bay of Cannes complete the options over a full day.")}
+          </p>
+
+          <h3>{t("Réservation et annulation", "Booking and cancellation")}</h3>
+          <p>{t(`Vous réservez en ligne et versez un acompte de ${fmtPrice(boat.deposit)}. L'annulation est gratuite jusqu'à 7 jours avant le départ ; entre 7 et 3 jours, nous retenons la moitié de l'acompte ; à moins de 3 jours, l'acompte n'est pas remboursé. Une question ? L'équipe répond du lundi au dimanche, de 8h à 19h.`,
+                `You book online and pay a deposit of €${boat.deposit}. Cancellation is free up to 7 days before departure; between 7 and 3 days, we keep half of the deposit; under 3 days, the deposit is non-refundable. Any questions? The team answers Monday to Sunday, 8am to 7pm.`)}</p>
+        </div>
+
+        <aside className="guide-loc-tarifs" aria-label={t(`Tarifs du ${boat.name}`, `${boat.name} rates`)}>
+          <h3>{t(`Tarifs du ${boat.name}`, `${boat.name} rates`)}</h3>
+          <dl className="guide-loc-table">
+            <div><dt>{t("Demi-journée, matin", "Half day, morning")}<span>9h-13h</span></dt><dd>{fmtPrice(boat.priceHalfDay)}</dd></div>
+            <div><dt>{t("Demi-journée, après-midi", "Half day, afternoon")}<span>14h-18h</span></dt><dd>{fmtPrice(boat.priceHalfDay)}</dd></div>
+            <div><dt>{t("Journée complète", "Full day")}<span>9h-18h</span></dt><dd>{fmtPrice(boat.price)}</dd></div>
+            <div><dt>{t("Skipper", "Skipper")}<span>{t("demi-journée / journée", "half day / full day")}</span></dt><dd>+{SKIPPER_DEMI} € / +{SKIPPER_JOUR} €</dd></div>
+            <div><dt>{t("Acompte à la réservation", "Booking deposit")}</dt><dd>{fmtPrice(boat.deposit)}</dd></div>
+            <div><dt>{t("Caution", "Security deposit")}<span>{t("sans skipper, empreinte CB", "without skipper, card hold")}</span></dt><dd>{fmtPrice(boat.preAuth)}</dd></div>
+          </dl>
+          {boat.options && boat.options.length > 0 && (
+            <>
+              <h4>{t("Options à bord", "Onboard extras")}</h4>
+              <ul className="guide-loc-options">
+                {boat.options.map((o) => (
+                  <li key={o.id}>
+                    <span>{t(o.label, o.label_en)}{o.slotOnly === "halfday" ? t(" (demi-journée, sur demande)", " (half day, on request)") : ""}</span>
+                    <span>{fmtPrice(o.price)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div className="guide-loc-actions">
+            <a className="btn btn-primary" {...nav({ name: "detail", id: boat.id })}>{t(`Réserver le ${boat.name}`, `Book the ${boat.name}`)}</a>
+            <a className="btn btn-outline" {...nav({ name: "planning" })}>{t("Voir les disponibilités", "Check availability")}</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
 
 // ============ HOME ============
 function HomePage({ setPage, query, setQuery }) {
   const t = window.useT();
-  const featured = BOATS.slice(0, 3);
+  const mochi = BOATS.find((b) => !b.comingSoon);
+  const aVenir = BOATS.filter((b) => b.comingSoon).length;
   // L'article mis en avant change tout seul chaque lundi (voir articles.js).
   const latestArticle = (window.articleDuMoment && window.articleDuMoment())
     || ((window.ARTICLES && window.ARTICLES.length > 0) ? window.ARTICLES[0] : null);
   const [openFaq, setOpenFaq] = useState(0);
 
-  // SEO : JSON-LD FAQPage (uniquement sur l'accueil, pour matcher le contenu visible)
-  useEffect(() => {
-    const ld = {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": FAQ_ITEMS.map((f) => ({
-        "@type": "Question",
-        "name": f.q_fr,
-        "acceptedAnswer": { "@type": "Answer", "text": f.a_fr },
-      })),
-    };
-    const tag = document.createElement("script");
-    tag.type = "application/ld+json";
-    tag.id = "ld-faq";
-    tag.textContent = JSON.stringify(ld);
-    const existing = document.getElementById("ld-faq");
-    if (existing) existing.remove();
-    document.head.appendChild(tag);
-    return () => { const e = document.getElementById("ld-faq"); if (e) e.remove(); };
-  }, []);
+  // SEO : JSON-LD FAQPage (uniquement sur l'accueil Location, là où la FAQ est
+  // visible ; toutes les réponses sont dans le HTML, même repliées).
+  window.useJsonLd("ld-faq", {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": FAQ_ITEMS.map((f) => ({
+      "@type": "Question",
+      "name": f.q_fr,
+      "acceptedAnswer": { "@type": "Answer", "text": f.a_fr },
+    })),
+  });
+
+  // SEO : JSON-LD Service, la location de bateau elle-même, avec sa fourchette
+  // de prix réelle (demi-journée → journée). Le détail du bateau (Product) est
+  // sur sa fiche /bateau/1, pas ici.
+  const bateauxDispo = BOATS.filter((b) => !b.comingSoon);
+  window.useJsonLd("ld-service-location", {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": window.SITE_URL + "/location-bateau#service",
+    "name": "Location de bateau à Mandelieu-la-Napoule, avec ou sans skipper",
+    "serviceType": "Location de bateau",
+    "url": window.SITE_URL + "/location-bateau",
+    "description": "Location à la demi-journée ou à la journée au départ du port de Mandelieu-la-Napoule, avec ou sans skipper, vers les calanques de l'Estérel, les îles de Lérins, la baie de Cannes et le Cap d'Antibes.",
+    "provider": { "@id": window.SITE_URL + "/#business" },
+    "areaServed": [
+      { "@type": "City", "name": "Mandelieu-la-Napoule" },
+      { "@type": "City", "name": "Cannes" },
+      { "@type": "Place", "name": "Massif de l'Estérel" },
+      { "@type": "Place", "name": "Îles de Lérins" },
+    ],
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "EUR",
+      "lowPrice": Math.min(...bateauxDispo.map((b) => b.priceHalfDay || b.price)),
+      "highPrice": Math.max(...bateauxDispo.map((b) => b.price)),
+      "offerCount": bateauxDispo.length * 2,
+    },
+  });
 
   return (
     <main className="home">
@@ -79,7 +247,7 @@ function HomePage({ setPage, query, setQuery }) {
           {/* Prise de vue par drone du client (août 2026) : le bateau à la
               verticale, au mouillage au-dessus des fonds turquoise de l'Estérel.
               Sur téléphone, un recadrage vertical dédié place le bateau dans le
-              tiers bas — sinon le cadrage large le ramène au milieu de l'écran,
+              tiers bas : sinon le cadrage large le ramène au milieu de l'écran,
               exactement là où passe le texte, et la coque blanche avale le
               paragraphe. C'est du cadrage éditorial, pas une simple taille :
               d'où <picture> plutôt qu'une entrée de plus dans le srcset. */}
@@ -102,92 +270,164 @@ function HomePage({ setPage, query, setQuery }) {
           <div className="hero-logo" aria-hidden="true"><span className="logo-img" /></div>
         </div>
         <div className="hero-content">
-          <div className="hero-eyebrow">
-            <span className="dot" /> {t("South Boat Location · Côte d'Azur", "South Boat Rental · French Riviera")}
-          </div>
           <h1 className="hero-title">
             {t("Location de bateau", "Boat rental")}<br />{t("à Mandelieu-la-Napoule", "in Mandelieu-la-Napoule")}
           </h1>
           <p className="hero-sub">
-            {t("Le large, en toute simplicité — une sélection de bateaux familiaux à louer au départ de Mandelieu, avec ou sans skipper, vers l'Estérel, Cannes et les îles de Lérins.",
-               "The open sea, made simple — a curated selection of family boats for hire departing from Mandelieu, with or without a skipper, toward the Estérel, Cannes and the Lérins islands.")}
+            {t("Le Mochi, un day cruiser de 7,15 m pour huit personnes, part du port de Mandelieu à la demi-journée ou à la journée. Vous prenez la barre avec votre permis, ou vous la laissez à notre skipper.",
+               "The Mochi, a 7.15 m day cruiser for eight people, leaves Port de Mandelieu for a half day or a full day. Take the helm with your licence, or leave it to our skipper.")}
           </p>
           <div className="hero-cta-row">
-            <button className="btn btn-primary" onClick={() => setPage({ name: "catalog" })} style={{ borderRadius: 999 }}>
+            <a className="btn btn-primary" {...lienInterne({ name: "catalog" })}>
               {t("Découvrir nos bateaux", "Discover our boats")} <Icon name="arrow" size={16} />
-            </button>
+            </a>
           </div>
         </div>
         <div className="hero-stats">
           <div><strong>Mandelieu</strong><span>{t("Port de départ", "Departure port")}</span></div>
+          <div><strong className="nav-temps">15 min</strong><span>{t("jusqu'aux calanques de l'Estérel", "to the Estérel calanques")}</span></div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="section-head" style={{ color: "rgb(58, 141, 222)", borderRadius: "0px", fontFamily: "-apple-system" }}>
-          <div>
-            <p className="eyebrow">{t("Notre flotte", "Our fleet")}</p>
-            <h2>{t("Sélection du moment", "Current selection")}</h2>
+      {/* Le Mochi en grand plutôt qu'une grille de trois cartes dont deux
+          floutées « à venir » : une vraie photo, ses vraies caractéristiques. */}
+      {mochi && (
+        <section className="section mochi-focus" aria-labelledby="mochi-titre">
+          <figure className="mochi-focus-photo">
+            <img
+              src={asset("images/mochi/location-bateau-mandelieu-south-boat.jpg")}
+              srcSet={asset("images/mochi/location-bateau-mandelieu-south-boat-800.jpg") + " 800w, " + asset("images/mochi/location-bateau-mandelieu-south-boat.jpg") + " 1600w"}
+              sizes="(max-width: 900px) 100vw, 560px"
+              alt={t("Le Mochi au mouillage devant les villas de la côte, entre Théoule et l'Estérel", "The Mochi at anchor below the coastal villas, between Théoule and the Estérel")}
+              loading="lazy" decoding="async" />
+          </figure>
+          <div className="mochi-focus-texte">
+            <p className="eyebrow">{t("Notre bateau", "Our boat")}</p>
+            <h2 id="mochi-titre">{t(`Le ${mochi.name}, day cruiser de ${mochi.length}`, `The ${mochi.name}, a ${mochi.length.replace(",", ".")} day cruiser`)}</h2>
+            <p>
+              {t(`Le ${mochi.name} embarque jusqu'à ${mochi.capacity} personnes, enfants compris. Son moteur de ${mochi.enginePower} vous amène aux premières criques de l'Estérel en un quart d'heure. Le bimini garde le poste de pilotage à l'ombre, et l'échelle de bain vous attend à l'arrière dès que l'ancre est posée.`,
+                 `The ${mochi.name} takes up to ${mochi.capacity} people, children included. Its ${mochi.enginePower.replace("chevaux", "hp")} engine gets you to the first Estérel coves in a quarter of an hour. The bimini keeps the helm in the shade, and the swim ladder waits at the stern as soon as the anchor is down.`)}
+            </p>
+            <dl className="mochi-fiche">
+              <div><dt>{t("Longueur", "Length")}</dt><dd>{mochi.length}</dd></div>
+              <div><dt>{t("Passagers", "Passengers")}</dt><dd>{mochi.capacity}</dd></div>
+              <div><dt>{t("Moteur", "Engine")}</dt><dd>{mochi.enginePower.replace("chevaux", "ch")}</dd></div>
+              <div><dt>{t("Année", "Year")}</dt><dd>{mochi.year}</dd></div>
+              <div><dt>{t("Catégorie", "Design category")}</dt><dd>{t("C, navigation côtière", "C, inshore")}</dd></div>
+              <div><dt>{t("Demi-journée", "Half day")}</dt><dd>{fmtPrice(mochi.priceHalfDay)}</dd></div>
+            </dl>
+            <p className="mochi-equipement">
+              <strong>{t("À bord : ", "On board: ")}</strong>
+              {(t.lang === "en" ? mochi.features_en : mochi.features).join(", ")}.
+            </p>
+            <div className="mochi-actions">
+              <a className="btn btn-primary" {...lienInterne({ name: "detail", id: mochi.id })}>
+                {t(`Voir la fiche du ${mochi.name}`, `See the ${mochi.name}`)} <Icon name="arrow" size={16} />
+              </a>
+              {aVenir > 0 && (
+                <a className="mochi-lien-flotte" {...lienInterne({ name: "catalog" })}>
+                  {t(`${aVenir === 1 ? "Un autre bateau arrive" : "D'autres bateaux arrivent"} bientôt dans la flotte`, `More boats are joining the fleet soon`)}
+                </a>
+              )}
+            </div>
           </div>
-          <button className="btn btn-ghost" onClick={() => setPage({ name: "catalog" })}>
-            {t("Voir tous les bateaux", "View all boats")} <Icon name="arrow" size={16} />
-          </button>
+        </section>
+      )}
+
+      <section className="section atouts" aria-label={t("Pourquoi louer chez South Boat", "Why rent with South Boat")}>
+        <div className="atouts-grille">
+          <div className="atout">
+            <h3>{t("Des prix affichés, sans devis", "Prices on the page, no quote")}</h3>
+            <p>{t(`La demi-journée coûte ${fmtPrice(mochi ? mochi.priceHalfDay : 320)}, la journée ${fmtPrice(mochi ? mochi.price : 435)}. Le skipper ajoute ${SKIPPER_DEMI} € ou ${SKIPPER_JOUR} €, et l'annulation reste gratuite jusqu'à sept jours avant la sortie. Le carburant consommé reste à votre charge.`,
+                  `A half day costs €${mochi ? mochi.priceHalfDay : 320}, a full day €${mochi ? mochi.price : 435}. A skipper adds €${SKIPPER_DEMI} or €${SKIPPER_JOUR}, and cancellation stays free up to seven days before the trip. You pay for the fuel you use.`)}</p>
+          </div>
+          <div className="atout">
+            <h3>{t("Un skipper du coin, si vous voulez", "A local skipper, if you want one")}</h3>
+            <p>{t("Sans permis, vous embarquez avec notre skipper. Il connaît les criques de l'Estérel et les mouillages de Lérins : vous profitez de la sortie. Avec votre permis côtier, vous prenez la barre après le briefing au quai.",
+                  "No licence? Our skipper comes aboard. Our skippers know the Estérel coves and the Lérins anchorages, so you just enjoy the day. With your coastal licence, you take the helm after the briefing on the dock.")}</p>
+          </div>
+          <div className="atout">
+            <h3>{t("Un bateau suivi par des gens du métier", "A boat looked after by people in the trade")}</h3>
+            <p>
+              {t("South Boat entretient aussi les bateaux des autres au port de Mandelieu, avec ", "South Boat also maintains other people's boats at Port de Mandelieu, through ")}
+              <a {...lienInterne({ name: "entretien" })}>South Boat Services</a>
+              {t(". Notre équipe inspecte le Mochi avant chaque mise en location.", ". Our team inspects the Mochi before every rental.")}
+            </p>
+          </div>
         </div>
-        <div className="grid-3">
-          {featured.map((b) =>
-          <BoatCard key={b.id} boat={b} onClick={() => setPage({ name: "detail", id: b.id })} />
+      </section>
+
+      {/* Bande pleine largeur : la crique de l'Estérel vue par drone. Elle
+          donne à voir le décor d'une sortie, ce qu'aucun texte ne remplace. */}
+      <section className="media-plein" aria-label={t("Mouillage dans l'Estérel", "Anchored in the Estérel")}>
+        <img
+          src={asset("images/drone/crique-esterel-bateau-mouillage-mandelieu-v2.jpg")}
+          srcSet={asset("images/drone/crique-esterel-bateau-mouillage-mandelieu-v2-800.jpg") + " 800w, " + asset("images/drone/crique-esterel-bateau-mouillage-mandelieu-v2.jpg") + " 2000w"}
+          sizes="100vw"
+          alt={t("Bateau South Boat au mouillage dans une crique aux roches rouges de l'Estérel, vu du ciel", "South Boat at anchor in a red-rock cove of the Estérel, seen from above")}
+          loading="lazy" decoding="async" />
+        <div className="media-plein-legende">
+          <strong>{t("Mouillage dans l'Estérel", "Anchored in the Estérel")}</strong>
+          <span>{t("À quinze minutes de navigation du port de Mandelieu.", "Fifteen minutes' cruise from Port de Mandelieu.")}</span>
+        </div>
+      </section>
+
+      <GuideLocation boat={mochi} />
+
+      <section className="section journee" aria-labelledby="journee-titre">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">{t("Exemple de journée", "A sample day")}</p>
+            <h2 id="journee-titre">{t("De 9h à 18h, de l'Estérel à Lérins", "From 9am to 6pm, from the Estérel to Lérins")}</h2>
+            <p className="lead journee-intro">{t("Une journée complète possible, à adapter selon la météo et vos envies. Votre skipper, ou vous-même, décidez de l'ordre des escales.",
+                                                 "One possible full day, to adjust to the weather and your mood. Your skipper, or you, decide the order of the stops.")}</p>
+          </div>
+        </div>
+        <ol className="journee-liste">
+          <li><time>9h00</time><div><strong>{t("Accueil au quai visiteur", "Welcome at the visitor dock")}</strong><p>{t("Briefing de sécurité, prise en main du bateau, gilets à bord. Le réservoir est plein au départ.", "Safety briefing, handover of the boat, life jackets on board. The tank is full when you leave.")}</p></div></li>
+          <li><time>9h20</time><div><strong>{t("Premières criques de l'Estérel", "First Estérel coves")}</strong><p>{t("Cap à l'ouest. Les roches rouges arrivent après un quart d'heure : première baignade, masque et tuba depuis l'échelle de bain.", "Head west. The red rocks appear after a quarter of an hour: first swim, mask and snorkel from the ladder.")}</p></div></li>
+          <li><time>12h30</time><div><strong>{t("Déjeuner aux îles de Lérins", "Lunch at the Lérins Islands")}</strong><p>{t("Mouillage sur le plateau du Milieu, entre Sainte-Marguerite et Saint-Honorat, sur des fonds clairs. En été, mieux vaut arriver tôt.", "Anchor on the Plateau du Milieu, between Sainte-Marguerite and Saint-Honorat, over clear shallows. In summer, arrive early.")}</p></div></li>
+          <li><time>15h00</time><div><strong>{t("Tour de Saint-Honorat, puis la baie de Cannes", "Around Saint-Honorat, then the bay of Cannes")}</strong><p>{t("Le monastère fortifié vu depuis l'eau, puis retour tranquille le long de la baie.", "The fortified monastery seen from the water, then an easy cruise back along the bay.")}</p></div></li>
+          <li><time>17h45</time><div><strong>{t("Retour au port de Mandelieu", "Back at Port de Mandelieu")}</strong><p>{t("L'équipe vous aide à amarrer le bateau. La location se termine à 18h.", "The team helps you moor the boat. The rental ends at 6pm.")}</p></div></li>
+        </ol>
+      </section>
+
+      <section className="section galerie-bord" aria-labelledby="galerie-titre">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">{t("En images", "In pictures")}</p>
+            <h2 id="galerie-titre">{t(`À bord du ${mochi ? mochi.name : "Mochi"}`, `Aboard the ${mochi ? mochi.name : "Mochi"}`)}</h2>
+          </div>
+          {mochi && (
+            <a className="btn btn-ghost" {...lienInterne({ name: "detail", id: mochi.id })}>
+              {t("Toutes les photos", "All photos")} <Icon name="arrow" size={16} />
+            </a>
           )}
         </div>
-      </section>
-
-      <section className="section">
-        <div className="value-grid">
-          <div className="value-card">
-            <span className="value-icon"><Icon name="shield" /></span>
-            <h3>{t("Bateaux vérifiés", "Verified boats")}</h3>
-            <p>{t("Chaque embarcation est inspectée et certifiée par notre équipe avant toute mise en location.",
-                  "Each boat is inspected and certified by our team before being offered for rental.")}</p>
-          </div>
-          <div className="value-card">
-            <span className="value-icon"><Icon name="anchor" /></span>
-            <h3>{t("Skippers expérimentés", "Experienced skippers")}</h3>
-            <p>{t("Optez pour un skipper local qui connaît chaque crique, chaque calanque, chaque coucher de soleil.",
-                  "Choose a local skipper who knows every cove, every calanque, every sunset.")}</p>
-          </div>
-          <div className="value-card">
-            <span className="value-icon"><Icon name="sparkle" /></span>
-            <h3>{t("Sans mauvaise surprise", "No nasty surprises")}</h3>
-            <p>{t("Tarifs clairs, sans frais cachés. Annulation flexible et une équipe à votre écoute pour vous accompagner avant chaque sortie.",
-                  "Clear pricing, no hidden fees. Flexible cancellation and a team on hand to support you before every outing.")}</p>
-          </div>
+        <div className="galerie-bord-grille">
+          {PHOTOS_BORD.map((ph) => (
+            <figure key={ph.src}>
+              <img
+                src={asset(window.photoTaille(ph.src, 800))}
+                srcSet={window.srcSetVignette(asset(ph.src))}
+                sizes="(max-width: 700px) 50vw, 300px"
+                alt={t(ph.fr, ph.en)} loading="lazy" decoding="async" />
+              <figcaption>{t(ph.fr, ph.en)}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
-      {/* Vue par drone d'une crique de l'Estérel : elle donne à voir le décor
-          d'une sortie, ce qu'aucun texte ne remplace. */}
-      <section className="section">
-        <div className="media-band">
-          <img
-            src={asset("images/drone/crique-esterel-bateau-mouillage-mandelieu-v2.jpg")}
-            srcSet={asset("images/drone/crique-esterel-bateau-mouillage-mandelieu-v2-800.jpg") + " 800w, " + asset("images/drone/crique-esterel-bateau-mouillage-mandelieu-v2.jpg") + " 2000w"}
-            sizes="(max-width: 1280px) 100vw, 1216px"
-            alt={t("Bateau South Boat au mouillage dans une crique aux roches rouges de l'Estérel, vu du ciel", "South Boat at anchor in a red-rock cove of the Estérel, seen from above")}
-            loading="lazy" decoding="async" />
-          <div className="media-band-legend">
-            <strong>{t("Mouillage dans l'Estérel", "Anchored in the Estérel")}</strong>
-            {t("À quinze minutes de navigation du port de Mandelieu.", "Fifteen minutes' cruise from Port de Mandelieu.")}
-          </div>
-        </div>
-      </section>
+      <AvisClients />
 
       <section className="section departure">
         <div className="departure-card">
           <div className="departure-text">
             <p className="eyebrow">{t("Point de départ", "Departure point")}</p>
-            <h2>{t("Quai visiteur de Mandelieu", "Mandelieu visitor dock")}</h2>
+            <h2>{t("Quai visiteur du port de Mandelieu", "Visitor dock, Port de Mandelieu")}</h2>
             <p className="lead">
-              {t("Le départ de toutes les locations se fait depuis le quai visiteur de Mandelieu — Port de Mandelieu. Notre équipe vous y accueille pour le briefing avant chaque sortie.",
-                 "All rentals depart from the Mandelieu visitor dock — Port de Mandelieu. Our team welcomes you there for a briefing before each outing.")}
+              {t("Toutes les locations partent du quai visiteur du port de Mandelieu. Notre équipe vous y attend pour le briefing avant chaque sortie.",
+                 "Every rental leaves from the visitor dock of Port de Mandelieu. Our team meets you there for the briefing before each trip.")}
             </p>
             <div className="departure-actions">
               <a className="btn btn-primary"
@@ -200,7 +440,7 @@ function HomePage({ setPage, query, setQuery }) {
           </div>
           <div className="departure-map">
             <iframe
-              title="Port de Mandelieu — quai visiteur"
+              title={t("Carte : port de Mandelieu, quai visiteur", "Map: Port de Mandelieu, visitor dock")}
               src="https://www.google.com/maps?q=Port+de+Mandelieu+La+Napoule&output=embed"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -208,31 +448,6 @@ function HomePage({ setPage, query, setQuery }) {
           </div>
         </div>
       </section>
-
-      {latestArticle && (
-        <section className="section capsud-feature">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">{t("Cap Sud · Carnet de bord", "Cap Sud · Logbook")}</p>
-              <h2>{t("Dernier article", "Latest article")}</h2>
-            </div>
-            <button className="btn btn-ghost" onClick={() => setPage({ name: "capsud" })}>
-              {t("Tous les articles", "All articles")} <Icon name="arrow" size={16} />
-            </button>
-          </div>
-          <article className="capsud-feature-card" onClick={() => setPage({ name: "capsud-article", id: latestArticle.id })}>
-            <div className="capsud-feature-img">
-              <img src={asset(latestArticle.cover)} alt={latestArticle.title} loading="lazy" decoding="async" />
-            </div>
-            <div className="capsud-feature-body">
-              <span className="capsud-date">{fmtArticleDate(latestArticle.date)}</span>
-              <h3>{latestArticle.title}</h3>
-              <p>{latestArticle.excerpt}</p>
-              <span className="capsud-cta">{t("Lire l'article", "Read the article")} <Icon name="arrow" size={15} /></span>
-            </div>
-          </article>
-        </section>
-      )}
 
       <section className="section dest">
         <div className="section-head">
@@ -243,21 +458,46 @@ function HomePage({ setPage, query, setQuery }) {
         </div>
         <div className="dest-grid">
           {[
-          { id: "lerins", n: t("Îles de Lérins", "Lérins Islands"), img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80", c: t("Baignade & déjeuner en mer", "Swimming & lunch at sea") },
-          { id: "cap-antibes", n: t("Cap d'Antibes", "Cap d'Antibes"), img: "https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=1200&q=80", c: t("Villas & criques sauvages", "Villas & wild coves") },
-          { id: "esterel", n: t("Calanques de l'Estérel", "Estérel calanques"), img: asset("images/drone/roches-rouges-esterel-mer-turquoise.jpg"), c: t("Calanques & roches rouges", "Coves & red rocks") }].
+          { id: "lerins", n: t("Îles de Lérins", "Lérins Islands"), img: asset("images/drone/baie-mandelieu-drone-coucher-soleil-800.jpg"), alt: t("La baie de Mandelieu au coucher du soleil, d'où partent les sorties vers Lérins", "The bay of Mandelieu at sunset, where trips to Lérins start"), c: t("30 min · baignade et déjeuner en mer", "30 min · swim and lunch at sea") },
+          { id: "cap-antibes", n: t("Cap d'Antibes", "Cap d'Antibes"), img: asset("images/drone/bateau-navigation-poster-video-800.jpg"), alt: t("Le bateau South Boat en navigation dans la baie de Cannes", "The South Boat cruising in the bay of Cannes"), c: t("45 min · villas et criques sauvages", "45 min · villas and wild coves") },
+          { id: "esterel", n: t("Calanques de l'Estérel", "Estérel calanques"), img: asset("images/drone/roches-rouges-esterel-mer-turquoise-800.jpg"), alt: t("Roches rouges de l'Estérel au-dessus d'une eau turquoise", "Red rocks of the Estérel above turquoise water"), c: t("15 min · roches rouges et snorkeling", "15 min · red rocks and snorkelling") }].
           map((d) =>
-          <button key={d.id} className="dest-card" onClick={() => setPage({ name: "itinerary", id: d.id })}>
-              <img src={d.img} alt={d.n} loading="lazy" decoding="async" />
+          <a key={d.id} className="dest-card" {...lienInterne({ name: "itinerary", id: d.id })}>
+              <img src={d.img} alt={d.alt} loading="lazy" decoding="async" />
               <div className="dest-overlay" />
               <div className="dest-info">
-                <h4>{d.n}</h4>
+                <h3>{d.n}</h3>
                 <span>{d.c}</span>
               </div>
-            </button>
+            </a>
           )}
         </div>
       </section>
+
+      {latestArticle && (
+        <section className="section capsud-feature">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">{t("Cap Sud, le carnet de bord", "Cap Sud, the logbook")}</p>
+              <h2>{t("Dernier article", "Latest article")}</h2>
+            </div>
+            <a className="btn btn-ghost" {...lienInterne({ name: "capsud" })}>
+              {t("Tous les articles", "All articles")} <Icon name="arrow" size={16} />
+            </a>
+          </div>
+          <a className="capsud-feature-card" {...lienInterne({ name: "capsud-article", id: latestArticle.id })}>
+            <div className="capsud-feature-img">
+              <img src={asset(latestArticle.cover)} alt={latestArticle.title} loading="lazy" decoding="async" />
+            </div>
+            <div className="capsud-feature-body">
+              <span className="capsud-date">{fmtArticleDate(latestArticle.date)}</span>
+              <h3>{latestArticle.title}</h3>
+              <p>{latestArticle.excerpt}</p>
+              <span className="capsud-cta">{t("Lire l'article", "Read the article")} <Icon name="arrow" size={15} /></span>
+            </div>
+          </a>
+        </section>
+      )}
 
       <section className="section faq">
         <div className="section-head">
@@ -266,23 +506,24 @@ function HomePage({ setPage, query, setQuery }) {
             <h2>{t("Tout savoir avant d'embarquer", "Everything you need before boarding")}</h2>
           </div>
         </div>
-        <div className="faq-list" style={{ maxWidth: 820 }}>
+        {/* Toutes les réponses sont dans le HTML (attribut hidden quand elles
+            sont repliées) : Google les lit, et elles collent au JSON-LD FAQPage. */}
+        <div className="faq-list">
           {FAQ_ITEMS.map((f, i) => {
             const isOpen = openFaq === i;
             return (
-              <div key={i} className={"faq-item" + (isOpen ? " open" : "")} style={{ borderBottom: "1px solid var(--line)" }}>
+              <div key={i} className={"faq-item" + (isOpen ? " open" : "")}>
                 <button
                   type="button"
                   className="faq-q"
+                  id={"faq-q-" + i}
                   aria-expanded={isOpen}
-                  onClick={() => setOpenFaq(isOpen ? -1 : i)}
-                  style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "18px 4px", background: "none", border: "none", cursor: "pointer", textAlign: "left", font: "inherit", color: "var(--ink)" }}>
-                  <span style={{ fontWeight: 600, fontSize: "1.02rem" }}>{t(f.q_fr, f.q_en)}</span>
-                  <span style={{ flexShrink: 0, transition: "transform .2s", transform: isOpen ? "rotate(45deg)" : "none" }}><Icon name="plus" size={18} /></span>
+                  aria-controls={"faq-a-" + i}
+                  onClick={() => setOpenFaq(isOpen ? -1 : i)}>
+                  <span>{t(f.q_fr, f.q_en)}</span>
+                  <span className="faq-plus" aria-hidden="true"><Icon name="plus" size={18} /></span>
                 </button>
-                {isOpen && (
-                  <p className="faq-a" style={{ margin: "0 4px 18px", color: "var(--ink-soft)", lineHeight: 1.6 }}>{t(f.a_fr, f.a_en)}</p>
-                )}
+                <p className="faq-a" id={"faq-a-" + i} role="region" aria-labelledby={"faq-q-" + i} hidden={!isOpen}>{t(f.a_fr, f.a_en)}</p>
               </div>
             );
           })}
@@ -303,8 +544,7 @@ function BoatCard({ boat, onClick }) {
         <div className="boat-img">
           <img src={boat.images[0]} alt="" loading="lazy" decoding="async" style={{ filter: "blur(14px)", transform: "scale(1.1)" }} />
           <div className="coming-soon-overlay">
-            <span className="coming-soon-badge">{t("Coming Soon", "Coming Soon")}</span>
-            <span className="coming-soon-sub">{t("Bientôt dans la flotte", "Coming to the fleet")}</span>
+            <span className="coming-soon-badge">{t("Bientôt dans la flotte", "Coming to the fleet")}</span>
           </div>
         </div>
         <div className="boat-body">
@@ -371,7 +611,7 @@ function CatalogPage({ setPage, query, setQuery }) {
         <section className="catalog-results" style={{ width: "100%" }}>
           <div className="catalog-head">
             <div>
-              <h1 style={{ fontSize: "1.5rem", margin: 0 }}>{t(`Location de bateaux à Mandelieu — ${filtered.length} bateau${filtered.length > 1 ? "x" : ""} disponible${filtered.length > 1 ? "s" : ""}`, `Boat rentals in Mandelieu — ${filtered.length} boat${filtered.length > 1 ? "s" : ""} available`)}</h1>
+              <h1 style={{ fontSize: "1.5rem", margin: 0 }}>{t(`Location de bateaux à Mandelieu : ${filtered.length} bateau${filtered.length > 1 ? "x" : ""} disponible${filtered.length > 1 ? "s" : ""}`, `Boat rentals in Mandelieu: ${filtered.length} boat${filtered.length > 1 ? "s" : ""} available`)}</h1>
               <p className="muted">{t("Port de Mandelieu", "Port de Mandelieu")}</p>
             </div>
           </div>
@@ -396,7 +636,7 @@ function CatalogPage({ setPage, query, setQuery }) {
 }
 
 const fmtDate = (s, lang) => {
-  if (!s) return "—";
+  if (!s) return "-";
   const [y, m, day] = s.split("-").map(Number);
   const d = new Date(y, m - 1, day);
   return d.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "short" });
@@ -422,6 +662,37 @@ function DetailPage({ id, setPage }) {
     vignette: boat.videoPoster,
     duree: "PT23S",
   }) : null);
+  // SEO : JSON-LD Product, UNIQUEMENT sur la fiche du bateau (c'est ici qu'il
+  // a un sens : un bateau précis, ses photos, ses deux tarifs).
+  window.useJsonLd("ld-produit-bateau", boat ? {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": window.SITE_URL + "/bateau/" + boat.id + "#bateau",
+    "name": `Location du ${boat.name}, ${boat.type.toLowerCase()} de ${boat.length} à Mandelieu`,
+    "description": `${boat.name} : ${boat.type.toLowerCase()} de ${boat.length} (${boat.year}, ${boat.enginePower}), jusqu'à ${boat.capacity} personnes, avec ou sans skipper. ${boat.description}`,
+    "image": boat.images.slice(0, 4).map(window.urlAbsolue),
+    "brand": { "@type": "Brand", "name": "South Boat" },
+    "category": "Location de bateau",
+    "url": window.SITE_URL + "/bateau/" + boat.id,
+    "additionalProperty": [
+      { "@type": "PropertyValue", "name": "Longueur", "value": boat.length },
+      { "@type": "PropertyValue", "name": "Capacité", "value": boat.capacity + " personnes" },
+      { "@type": "PropertyValue", "name": "Motorisation", "value": boat.enginePower },
+      { "@type": "PropertyValue", "name": "Port de départ", "value": "Port de Mandelieu-la-Napoule" },
+    ].filter((p) => p.value),
+    "offers": [
+      { name: "Demi-journée (9h-13h ou 14h-18h)", price: boat.priceHalfDay },
+      { name: "Journée complète (9h-18h)", price: boat.price },
+    ].filter((o) => o.price).map((o) => ({
+      "@type": "Offer",
+      "name": o.name,
+      "price": String(o.price),
+      "priceCurrency": "EUR",
+      "availability": "https://schema.org/InStock",
+      "url": window.SITE_URL + "/bateau/" + boat.id,
+      "seller": { "@id": window.SITE_URL + "/#business" },
+    })),
+  } : null);
   useEffect(() => {
     if (!lightbox || !boat) return;
     const onKey = (e) => {
@@ -525,17 +796,17 @@ function DetailPage({ id, setPage }) {
           </div>
 
           <div className="detail-section">
-            <h3>{t("À propos du bateau", "About this boat")}</h3>
+            <h2>{t("À propos du bateau", "About this boat")}</h2>
             <p className="lead">{t(boat.description, boat.description_en || boat.description)}</p>
           </div>
 
           {boat.video && (
             <div className="detail-section">
-              <h3>{t("En navigation", "Under way")}</h3>
+              <h2>{t("En navigation", "Under way")}</h2>
               {/* Deux réglages de poids ici :
-                  — « poster » ne gère pas les srcset, on choisit donc la taille
+                  : « poster » ne gère pas les srcset, on choisit donc la taille
                     à la main (390 px à l'écran sur téléphone, pas 2400) ;
-                  — jamais d'autoPlay, sinon la balise télécharge ses 3,5 Mo dès
+                  : jamais d'autoPlay, sinon la balise télécharge ses 3,5 Mo dès
                     l'ouverture de la page même si le visiteur ne descend jamais
                     jusqu'ici. C'est usePauseHorsEcran qui lance la lecture, et
                     donc le téléchargement, à l'approche de la section. */}
@@ -570,7 +841,7 @@ function DetailPage({ id, setPage }) {
           )}
 
           <div className="detail-section">
-            <h3>{t("Équipement", "Equipment")}</h3>
+            <h2>{t("Équipement", "Equipment")}</h2>
             <ul className="features">
               {boat.features.map((f, i) =>
               <li key={f}><Icon name="check" size={16} /> {(boat.features_en && boat.features_en[i]) ? t(f, boat.features_en[i]) : f}</li>
@@ -579,7 +850,7 @@ function DetailPage({ id, setPage }) {
           </div>
 
           <div className="detail-section">
-            <h3>{t("Inclus dans la location", "Included with the rental")}</h3>
+            <h2>{t("Inclus dans la location", "Included with the rental")}</h2>
             <div className="includes">
               <div><Icon name="anchor" /> {t(boat.crew, boat.crew_en || boat.crew)}</div>
               <div><Icon name="shield" /> {t("Assurance complète", "Full insurance")}</div>
@@ -588,9 +859,9 @@ function DetailPage({ id, setPage }) {
           </div>
 
           <div className="detail-section">
-            <h3>{t("Options à la carte", "Optional add-ons")}</h3>
+            <h2>{t("Options à la carte", "Optional add-ons")}</h2>
             <div className="includes">
-              <div><Icon name="sparkle" /> {t("Plateau de gourmandises", "Gourmet platter")}</div>
+              <div><Icon name="check" /> {t("Plateau de gourmandises", "Gourmet platter")}</div>
               <div><Icon name="wave" /> {t("Bouée tractée", "Towed inflatable")}</div>
               <div><Icon name="wave" /> {t("Wakeboard", "Wakeboard")}</div>
               <div><Icon name="wave" /> {t("Paddle board", "Paddle board")}</div>
@@ -606,7 +877,7 @@ function DetailPage({ id, setPage }) {
           </div>
           {(boat.priceHalfDay || boat.deposit || boat.preAuth || (boat.options && boat.options.length)) && (
             <div className="bk-tariffs" style={{ marginTop: 14, padding: "12px 14px", background: "var(--surface-2, #f4f8fb)", borderRadius: 4, fontSize: 13 }}>
-              <h4 style={{ margin: "0 0 8px", fontSize: 13, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--muted, #5b6b7a)" }}>{t("Tarifs", "Pricing")}</h4>
+              <h3 style={{ margin: "0 0 8px", fontSize: 16 }}>{t("Tarifs", "Pricing")}</h3>
               {boat.price && (
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
                   <span>{t("Journée", "Full day")}</span><strong>{fmtPrice(boat.price)}</strong>
@@ -757,24 +1028,24 @@ const itName = (it, t) => t(it.name, it.name_en || it.name);
 const itDesc = (it, t) => t(it.desc, it.desc_en || it.desc);
 
 const EMAIL_TEMPLATE = {
-  subject: "Confirmation de votre réservation — South Boat",
+  subject: "Confirmation de votre réservation South Boat",
   body: ({ firstName, boatName, dateLong, slot, adults, children, itinerary, total, deposit, balance, refundPolicy }) => `
 Bonjour ${firstName},
 
 Nous vous confirmons votre réservation auprès de South Boat.
 
-— RÉCAPITULATIF —
+--- RÉCAPITULATIF ---
 Bateau : ${boatName}
 Date : ${dateLong}
 Créneau : ${slot}
 Participants : ${adults} adulte(s)${children ? ", " + children + " enfant(s)" : ""}
 ${itinerary ? "Itinéraire : " + itinerary + "\n" : ""}
-— MONTANTS —
+--- MONTANTS ---
 Total : ${total}
 Acompte payé : ${deposit}
 Reste à payer le Jour-J : ${balance}
 
-— CONDITIONS DE REMBOURSEMENT —
+--- CONDITIONS DE REMBOURSEMENT ---
 ${refundPolicy}
 
 À très bientôt sur les flots,
@@ -787,42 +1058,42 @@ L'équipe South Boat
 // pour pré-remplir le contrat le Jour-J
 const INTERNAL_EMAIL_TEMPLATE = {
   to: "contact@south-boat.com",
-  subject: "Nouvelle réservation — coordonnées chef de bord & client",
+  subject: "Nouvelle réservation : coordonnées chef de bord & client",
   body: ({ boatName, dateLong, slot, adults, children, itinerary, total, deposit, preAuth, paymentMethod, billing, permit, permitDifferent, withSkipper }) => `
-NOUVELLE RÉSERVATION — South Boat
+NOUVELLE RÉSERVATION - South Boat
 ==================================
 
-— DÉTAILS DE LA RÉSERVATION —
+--- DÉTAILS DE LA RÉSERVATION ---
 Bateau : ${boatName}
 Date : ${dateLong}
 Créneau : ${slot}
 Participants : ${adults} adulte(s)${children ? ", " + children + " enfant(s)" : ""}
-Skipper : ${withSkipper ? "OUI — capitaine South Boat à bord" : "NON — le client pilote"}
+Skipper : ${withSkipper ? "OUI : capitaine South Boat à bord" : "NON : le client pilote"}
 ${itinerary ? "Itinéraire : " + itinerary + "\n" : ""}
-— MONTANTS —
+--- MONTANTS ---
 Total : ${total}
 Acompte payé : ${deposit}
 Pré-autorisation : ${withSkipper ? "Aucune (réservation avec skipper)" : preAuth}
-Moyen de paiement : ${paymentMethod || "—"}
+Moyen de paiement : ${paymentMethod || "-"}
 
-— COORDONNÉES CLIENT (PERSONNE QUI RÉSERVE) —
-Nom / prénom : ${billing.lastName || "—"} / ${billing.firstName || "—"}
-Date de naissance : ${billing.birthdate || "—"}
-Email : ${billing.email || "—"}
-Téléphone : ${billing.phone || "—"}
-Adresse postale : ${billing.address || "—"}
+--- COORDONNÉES CLIENT (PERSONNE QUI RÉSERVE) ---
+Nom / prénom : ${billing.lastName || "-"} / ${billing.firstName || "-"}
+Date de naissance : ${billing.birthdate || "-"}
+Email : ${billing.email || "-"}
+Téléphone : ${billing.phone || "-"}
+Adresse postale : ${billing.address || "-"}
 
-— COORDONNÉES CHEF DE BORD (TITULAIRE DU PERMIS) —
-${withSkipper ? `Sans objet — réservation AVEC SKIPPER : c'est le capitaine South Boat qui pilote.
-Aucun permis bateau n'est demandé au client, aucune caution n'est prise.` : permitDifferent ? `Nom / prénom : ${permit.lastName || "—"} / ${permit.firstName || "—"}
-Date de naissance : ${permit.birthdate || "—"}
-Email : ${permit.email || "—"}
-Téléphone : ${permit.phone || "—"}
-Adresse postale : ${permit.address || "—"}
-Numéro de permis bateau : ${permit.permitNumber || "—"}` : `Identique au client.
-Numéro de permis bateau : ${billing.permitNumber || "—"}`}
+--- COORDONNÉES CHEF DE BORD (TITULAIRE DU PERMIS) ---
+${withSkipper ? `Sans objet (réservation AVEC SKIPPER) : c'est le capitaine South Boat qui pilote.
+Aucun permis bateau n'est demandé au client, aucune caution n'est prise.` : permitDifferent ? `Nom / prénom : ${permit.lastName || "-"} / ${permit.firstName || "-"}
+Date de naissance : ${permit.birthdate || "-"}
+Email : ${permit.email || "-"}
+Téléphone : ${permit.phone || "-"}
+Adresse postale : ${permit.address || "-"}
+Numéro de permis bateau : ${permit.permitNumber || "-"}` : `Identique au client.
+Numéro de permis bateau : ${billing.permitNumber || "-"}`}
 
-— ACTION —
+--- ACTION ---
 Pré-remplir le contrat avec ces informations pour le Jour-J.
 `
 };
@@ -925,7 +1196,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
     preAuthDone: false,
     paymentMethod: "",
     paymentDone: false,
-    transferProof: null, // fichier joint (preuve de virement) — obligatoire si virement
+    transferProof: null, // fichier joint (preuve de virement) : obligatoire si virement
     slotConfirmed: false, // case à cocher : "j'ai bien sélectionné mon créneau dans le calendrier"
     calStart: "", // ISO 8601 du créneau choisi via le picker (pour POST /book vers Cal.com)
   });
@@ -960,7 +1231,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
       if (ex.id === "lunch") return sum + ex.price * (data.adults + data.children);
       return sum + ex.price;
     }, 0);
-    const skipperCost = data.crew === "with" ? (data.slot === "halfday" ? 150 : 200) : 0;
+    const skipperCost = data.crew === "with" ? (data.slot === "halfday" ? SKIPPER_DEMI : SKIPPER_JOUR) : 0;
     const total = base + extrasCost + skipperCost;
     // Acompte et caution : valeurs définies par le bateau (Mochi : 90€ / 1500€)
     const deposit = boat.deposit != null ? boat.deposit : Math.round(total * 0.3);
@@ -1093,7 +1364,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
             total: fmtPrice(total),
             deposit: fmtPrice(deposit),
             preAuth: fmtPrice(preAuth),
-            paymentMethod: paymentLabels[data.paymentMethod] || data.paymentMethod || "—",
+            paymentMethod: paymentLabels[data.paymentMethod] || data.paymentMethod || "-",
             billing: data.billing,
             permit: data.permit,
             permitDifferent: data.permitDifferent,
@@ -1103,10 +1374,10 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
           const sendInternalEmail = async (withAttachment) => {
             const formData = new FormData();
             formData.append("access_key", "867b6825-3025-4db9-88a7-56b7f25342f8");
-            formData.append("subject", `[South Boat] Nouvelle réservation — ${boat.name} — ${fullName}`);
+            formData.append("subject", `[South Boat] Nouvelle réservation - ${boat.name} - ${fullName}`);
             formData.append("from_name", fullName);
             formData.append("email", data.billing.email);
-            formData.append("message", withAttachment ? message : message + "\n\n(Justificatif de virement non joint automatiquement — pièce jointe refusée par le service d'envoi. Le contacter directement pour l'obtenir si besoin.)");
+            formData.append("message", withAttachment ? message : message + "\n\n(Justificatif de virement non joint automatiquement : pièce jointe refusée par le service d'envoi. Le contacter directement pour l'obtenir si besoin.)");
             if (withAttachment && hasProof) {
               formData.append("attachment", data.transferProof, data.transferProof.name);
             }
@@ -1303,7 +1574,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     className={"seg-btn" + (data.slot === "day" ? " active" : "")}
                     onClick={() => setData({ ...data, slot: "day", period: "", extras: data.extras.filter((eId) => { const ex = allExtras.find((x) => x.id === eId); return !ex || !ex.slotOnly || ex.slotOnly === "day"; }) })}>
                     <strong>{t("Journée complète", "Full day")}</strong>
-                    <span>9h — 18h · {fmtPrice(boat.price)}</span>
+                    <span>9h-18h · {fmtPrice(boat.price)}</span>
                   </button>
                 </div>
 
@@ -1316,14 +1587,14 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                         className={"seg-btn" + (data.period === "am" ? " active" : "")}
                         onClick={() => setData({ ...data, slot: "halfday", period: "am" })}>
                         <strong>{t("Matin", "Morning")}</strong>
-                        <span>9h — 13h</span>
+                        <span>9h-13h</span>
                       </button>
                       <button
                         type="button"
                         className={"seg-btn" + (data.period === "pm" ? " active" : "")}
                         onClick={() => setData({ ...data, slot: "halfday", period: "pm" })}>
                         <strong>{t("Après-midi", "Afternoon")}</strong>
-                        <span>14h — 18h</span>
+                        <span>14h-18h</span>
                       </button>
                     </div>
                   </>
@@ -1339,20 +1610,20 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       t={t}
                     />
                     {data.date && (
-                      <div style={{ background: "#f0f7ff", border: "1px solid #cfe2f5", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 4, marginTop: 14, fontSize: 14, color: "#0a2540" }}>
+                      <div style={{ background: "#f0f7ff", border: "1px solid #cfe2f5", padding: "12px 16px", borderRadius: 4, marginTop: 14, fontSize: 14, color: "#0a2540" }}>
                         <strong>{t("Créneau sélectionné", "Selected slot")} :</strong>{" "}
                         {fmtLong(data.date, t.lang)}
                         {" · "}
                         {data.slot === "day"
-                          ? t("Journée complète (9h — 18h)", "Full day (9am — 6pm)")
+                          ? t("Journée complète (9h-18h)", "Full day (9am-6pm)")
                           : data.period === "pm"
-                            ? t("Après-midi (14h — 18h)", "Afternoon (2pm — 6pm)")
-                            : t("Matin (9h — 13h)", "Morning (9am — 1pm)")}
+                            ? t("Après-midi (14h-18h)", "Afternoon (2pm-6pm)")
+                            : t("Matin (9h-13h)", "Morning (9am-1pm)")}
                       </div>
                     )}
                   </>
                 ) : (
-                  <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "12px 16px", borderRadius: 4, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
+                  <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "12px 16px", borderRadius: 4, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
                     {t("Choisissez d'abord le type de créneau (et l'horaire pour une demi-journée) pour afficher les dates disponibles.", "First select the slot type (and time for a half day) to view available dates.")}
                   </div>
                 )}
@@ -1408,7 +1679,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   }}><Icon name="plus" size={14} /></button>
                 </div>
               </div>
-              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #0a2540", padding: "10px 14px", borderRadius: 2, margin: "12px 0", color: "#3b4a5a", fontSize: 13 }}>
+              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "10px 14px", borderRadius: 2, margin: "12px 0", color: "#3b4a5a", fontSize: 13 }}>
                 {t(`Les enfants sont sous la responsabilité des adultes. Capacité maximale du bateau : ${boat.capacity} personnes.`, `Children are under the responsibility of accompanying adults. Boat maximum capacity: ${boat.capacity} people.`)}
               </div>
 
@@ -1464,7 +1735,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {data.crew === "without" && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #a83232", padding: "10px 14px", borderRadius: 2, color: "#7a1f1f", marginTop: 12, fontSize: 13 }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "10px 14px", borderRadius: 2, color: "#7a1f1f", marginTop: 12, fontSize: 13 }}>
                   {t("Un permis bateau valable est obligatoire. Seul le titulaire du permis sera habilité à conduire le bateau.", "A valid boating license is mandatory. Only the license holder will be allowed to operate the boat.")}
                 </div>
               )}
@@ -1482,7 +1753,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     {boat.name} <span className="muted" style={{ fontWeight: 400 }}>· {boat.port}</span>
                   </strong>
                 </div>
-                <div className="recap-row"><span>{t("Date", "Date")}</span><strong>{data.date ? fmtLong(data.date, t.lang) : "—"}</strong></div>
+                <div className="recap-row"><span>{t("Date", "Date")}</span><strong>{data.date ? fmtLong(data.date, t.lang) : "-"}</strong></div>
                 <div className="recap-row"><span>{t("Créneau", "Time slot")}</span><strong>{labelSlot(data.slot, t)}</strong></div>
                 <div className="recap-row"><span>{t("Adultes / Enfants", "Adults / Children")}</span><strong>{data.adults} {t(data.adults > 1 ? "adultes" : "adulte", data.adults > 1 ? "adults" : "adult")}{data.children ? " · " + data.children + " " + t(data.children > 1 ? "enfants" : "enfant", data.children > 1 ? "children" : "child") : ""}</strong></div>
                 {data.crew === "with" && selectedItinerary && (
@@ -1561,8 +1832,8 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               </div>
 
               {withSkipper ? (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "10px 14px", borderRadius: 2, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
-                  {t("Réservation avec skipper : aucun permis bateau ne vous est demandé, c'est notre capitaine qui pilote.", "Booking with a skipper: no boating license is required from you — our captain is at the helm.")}
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "10px 14px", borderRadius: 2, marginTop: 16, color: "#3b4a5a", fontSize: 13 }}>
+                  {t("Réservation avec skipper : aucun permis bateau ne vous est demandé, c'est notre capitaine qui pilote.", "Booking with a skipper: no boating license is required from you: our captain is at the helm.")}
                 </div>
               ) : (
                 <label className="field" style={{ marginTop: 16, flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -1621,9 +1892,9 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               <h2>{t("Pré-autorisation bancaire", "Bank pre-authorization")}</h2>
               <p className="lead">
                 {t(<>Avant le paiement de l'acompte, nous procédons à une <strong>pré-autorisation bancaire de {fmtPrice(preAuth)}</strong> via notre partenaire Swikly.
-                Aucun montant n'est débité — il s'agit d'une simple empreinte CB qui sert de caution.</>,
+                Aucun montant n'est débité : il s'agit d'une simple empreinte CB qui sert de caution.</>,
                 <>Before paying the deposit, we proceed with a <strong>bank pre-authorization of {fmtPrice(preAuth)}</strong> via our partner Swikly.
-                No amount is charged — it is simply a card hold acting as a security deposit.</>)}
+                No amount is charged: it is simply a card hold acting as a security deposit.</>)}
               </p>
               <div className="pay-card" style={{ border: "1px solid #e5e7eb", borderRadius: 5, padding: 22, marginTop: 18, background: "var(--surface-2, #f4f8fb)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
@@ -1632,7 +1903,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 </div>
                 <p style={{ fontSize: 32, fontWeight: 700, margin: "8px 0" }}>{fmtPrice(preAuth)}</p>
                 <p className="muted" style={{ fontSize: 13, marginBottom: 16 }}>
-                  {t("Empreinte CB sécurisée — libérée automatiquement après la location si aucun dommage n'est constaté.", "Secure card hold — automatically released after the rental if no damage is reported.")}
+                  {t("Empreinte CB sécurisée : libérée automatiquement après la location si aucun dommage n'est constaté.", "Secure card hold: automatically released after the rental if no damage is reported.")}
                 </p>
                 <a
                   href="https://v2.swik.link/REpq148"
@@ -1646,7 +1917,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 </a>
               </div>
               {data.preAuthDone && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 2, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "14px 16px", borderRadius: 2, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
                   {t("Pré-autorisation effectuée avec succès. Vous pouvez passer au paiement de l'acompte.", "Pre-authorization successful. You can now proceed to the deposit payment.")}
                 </div>
               )}
@@ -1660,7 +1931,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 {t("Montant à régler", "Amount to pay")} : <strong style={{ color: "var(--ink)" }}>{fmtPrice(deposit)}</strong>. {t("Sélectionnez le moyen de paiement de votre choix.", "Choose your preferred payment method.")}
               </p>
 
-              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "12px 14px", borderRadius: 2, marginTop: 8, marginBottom: 22, fontSize: 13, color: "#3b4a5a" }}>
+              <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "12px 14px", borderRadius: 2, marginTop: 8, marginBottom: 22, fontSize: 13, color: "#3b4a5a" }}>
                 {t("Paiement 100 % sécurisé via Mollie. Choisissez votre moyen de paiement.", "100% secure payment via Mollie. Choose your payment method.")}
               </div>
 
@@ -1848,7 +2119,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               )}
 
               {data.paymentDone && (
-                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", borderLeft: "3px solid #1a5a32", padding: "14px 16px", borderRadius: 2, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
+                <div style={{ background: "#fafbfc", border: "1px solid #e5e7eb", padding: "14px 16px", borderRadius: 2, marginTop: 18, fontSize: 14, color: "#1a3a52" }}>
                   {data.paymentMethod === "virement"
                     ? t("Virement enregistré. Vous recevrez votre confirmation de réservation dès réception du virement (2 à 3 jours ouvrés).", "Transfer registered. You will receive your booking confirmation as soon as the transfer is received (2 to 3 business days).")
                     : t("Paiement enregistré avec succès. Vous pouvez valider votre réservation.", "Payment registered successfully. You can now confirm your booking.")}
@@ -1863,13 +2134,13 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
               <h2>{t("Réservation confirmée", "Booking confirmed")}</h2>
               <p className="lead">{t("Un email de confirmation a été envoyé à", "A confirmation email has been sent to")} <strong>{data.billing.email || t("votre adresse", "your address")}</strong>.</p>
 
-              <div style={{ background: "#fdf2f2", border: "1px solid #f1c6c6", borderLeft: "4px solid #a83232", padding: "14px 18px", borderRadius: 4, margin: "20px 0", color: "#5a1a1a", fontSize: 14, lineHeight: 1.55 }}>
+              <div style={{ background: "#fdf2f2", border: "1px solid #f1c6c6", padding: "14px 18px", borderRadius: 4, margin: "20px 0", color: "#5a1a1a", fontSize: 14, lineHeight: 1.55 }}>
                 <strong style={{ display: "block", marginBottom: 6 }}>{t("Important", "Important")}</strong>
                 <p style={{ margin: 0 }}>
                   {withSkipper
                     ? t(
                         "Afin de garantir votre sécurité et de respecter les exigences de notre assurance, la présentation d'une pièce d'identité en cours de validité de la personne ayant réservé sur le site est obligatoire avant l'embarquement. Aucun permis bateau ne vous est demandé : c'est notre skipper qui pilote.",
-                        "To ensure your safety and meet our insurer's requirements, the booking holder must present a valid ID before boarding. No boating license is required from you — our skipper is at the helm."
+                        "To ensure your safety and meet our insurer's requirements, the booking holder must present a valid ID before boarding. No boating license is required from you: our skipper is at the helm."
                       )
                     : t(
                         "Afin de garantir votre sécurité et de respecter les exigences de notre assurance, la présentation d'une pièce d'identité et du permis bateau en cours de validité de la personne ayant réservé sur le site est obligatoire avant toute prise en charge du bateau.",
@@ -1886,7 +2157,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
 
               <div className="recap">
                 <div className="recap-row"><span>{t("Bateau", "Boat")}</span><strong>{boat.name}</strong></div>
-                <div className="recap-row"><span>{t("Date", "Date")}</span><strong>{data.date ? fmtLong(data.date, t.lang) : "—"}</strong></div>
+                <div className="recap-row"><span>{t("Date", "Date")}</span><strong>{data.date ? fmtLong(data.date, t.lang) : "-"}</strong></div>
                 <div className="recap-row"><span>{t("Créneau", "Time slot")}</span><strong>{labelSlot(data.slot, t)}</strong></div>
                 <div className="recap-row"><span>{t("Participants", "Guests")}</span><strong>{data.adults} {t(data.adults > 1 ? "adultes" : "adulte", data.adults > 1 ? "adults" : "adult")}{data.children ? " · " + data.children + " " + t(data.children > 1 ? "enfants" : "enfant", data.children > 1 ? "children" : "child") : ""}</strong></div>
                 {selectedItinerary && <div className="recap-row"><span>{t("Itinéraire", "Itinerary")}</span><strong>{itName(selectedItinerary, t)}</strong></div>}
@@ -1960,7 +2231,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
             <p className="muted">{t(boat.type, ({ "Day cruiser": "Day cruiser", "Open premium": "Open premium", "Familial": "Family" })[boat.type] || boat.type)} · {boat.port}</p>
             <div className="bs-line">
               <span>{t("Date", "Date")}</span>
-              <strong>{data.date ? fmtLong(data.date, t.lang) : "—"}</strong>
+              <strong>{data.date ? fmtLong(data.date, t.lang) : "-"}</strong>
             </div>
             <div className="bs-line">
               <span>{t("Créneau", "Time slot")}</span>
@@ -1997,14 +2268,14 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
 }
 
 const fmtLong = (s, lang) => {
-  if (!s) return "—";
+  if (!s) return "-";
   const [y, m, day] = s.split("-").map(Number);
   const d = new Date(y, m - 1, day);
   return d.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 };
 const labelSlot = (s, t) => {
-  if (!t) return ({ day: "Journée complète", halfday: "Demi-journée" })[s] || "—";
-  return s === "day" ? t("Journée complète", "Full day") : s === "halfday" ? t("Demi-journée", "Half day") : "—";
+  if (!t) return ({ day: "Journée complète", halfday: "Demi-journée" })[s] || "-";
+  return s === "day" ? t("Journée complète", "Full day") : s === "halfday" ? t("Demi-journée", "Half day") : "-";
 };
 
 // ============ CALENDAR ============
@@ -2174,7 +2445,7 @@ function AboutPage({ setPage }) {
           <article className="ab-pillar">
             <span className="ab-num">03</span>
             <h3>{t("L'esprit d'aventure et de découverte", "The spirit of adventure and discovery")}</h3>
-            <p>{t("La passion de la mer, des paysages et des expériences authentiques est au cœur de notre projet. Nous souhaitons partager cet amour du littoral, de la navigation et des découvertes qui rendent chaque sortie unique. L'aventure n'est pas une option, c'est la raison même de notre existence.", "Passion for the sea, the landscapes and authentic experiences is at the heart of our project. We want to share this love of the coast, navigation and discoveries that make every outing unique. Adventure isn't an option — it's the very reason we exist.")}</p>
+            <p>{t("La passion de la mer, des paysages et des expériences authentiques est au cœur de notre projet. Nous souhaitons partager cet amour du littoral, de la navigation et des découvertes qui rendent chaque sortie unique.", "Passion for the sea, the landscapes and authentic experiences is at the heart of our project. We want to share this love of the coast, navigation and discoveries that make every outing unique.")}</p>
             <span className="ab-tag">{t("Aventure", "Adventure")}</span>
           </article>
         </div>
@@ -2214,8 +2485,8 @@ function ContactPage({ setPage }) {
           <h1>{t("Parlons de votre journée en mer.", "Let's plan your day at sea.")}</h1>
           <p className="lead">{t("Nous vous répondons du lundi au dimanche, de 8h à 19h.", "We reply Monday to Sunday, 8am to 7pm.")}</p>
           <ul className="contact-list">
-            <li><Icon name="phone" /> <div><strong><a href="tel:+33634491621" style={{ color: "inherit", textDecoration: "none" }}>06 34 49 16 21</a></strong><span>{t("Maxim — nous appeler", "Maxim — call us")}</span></div></li>
-            <li><Icon name="phone" /> <div><strong><a href="tel:+33786237848" style={{ color: "inherit", textDecoration: "none" }}>07 86 23 78 48</a></strong><span>{t("Vincent — nous appeler", "Vincent — call us")}</span></div></li>
+            <li><Icon name="phone" /> <div><strong><a href="tel:+33634491621" style={{ color: "inherit", textDecoration: "none" }}>06 34 49 16 21</a></strong><span>{t("Maxim : nous appeler", "Maxim: call us")}</span></div></li>
+            <li><Icon name="phone" /> <div><strong><a href="tel:+33786237848" style={{ color: "inherit", textDecoration: "none" }}>07 86 23 78 48</a></strong><span>{t("Vincent : nous appeler", "Vincent: call us")}</span></div></li>
             <li className="brand-whatsapp"><Icon name="whatsapp" /> <div><strong><a href="https://wa.me/33634491621" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{t("WhatsApp Maxim", "WhatsApp Maxim")}</a></strong><span>{t("Réponse rapide", "Quick reply")}</span></div></li>
             <li className="brand-whatsapp"><Icon name="whatsapp" /> <div><strong><a href="https://wa.me/33786237848" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{t("WhatsApp Vincent", "WhatsApp Vincent")}</a></strong><span>{t("Réponse rapide", "Quick reply")}</span></div></li>
             <li><Icon name="mail" /> <div><strong><a href="mailto:contact@south-boat.com" style={{ color: "inherit", textDecoration: "none" }}>contact@south-boat.com</a></strong><span>{t("Nous écrire", "Write to us")}</span></div></li>
@@ -2312,7 +2583,7 @@ function CapSudListPage({ setPage }) {
             src={asset("images/drone/fonds-marins-esterel-roches.jpg")}
             srcSet={asset("images/drone/fonds-marins-esterel-roches-800.jpg") + " 800w, " + asset("images/drone/fonds-marins-esterel-roches.jpg") + " 2000w"}
             sizes="100vw"
-            alt={t("Roches affleurantes et eaux turquoise de l'Estérel vues du ciel — Cap Sud, le blog nautisme de South Boat", "Shallow rocks and turquoise water of the Estérel seen from above — Cap Sud, South Boat's nautical blog")}
+            alt={t("Roches affleurantes et eaux turquoise de l'Estérel vues du ciel, sur Cap Sud, le blog nautisme de South Boat", "Shallow rocks and turquoise water of the Estérel seen from above, on Cap Sud, South Boat's nautical blog")}
             fetchpriority="high" decoding="async" />
           <div className="hero-overlay hero-overlay-grad" />
         </div>
@@ -2322,8 +2593,8 @@ function CapSudListPage({ setPage }) {
           </div>
           <h1 className="hero-title">Cap Sud</h1>
           <p className="hero-sub">
-            {t("Récits de mer, itinéraires et conseils de l'équipage South Boat — pour bien préparer vos sorties depuis Mandelieu.",
-               "Sea stories, itineraries and tips from the South Boat crew — to help you plan your outings from Mandelieu.")}
+            {t("Récits de mer, itinéraires et conseils de l'équipage South Boat, pour bien préparer vos sorties depuis Mandelieu.",
+               "Sea stories, itineraries and tips from the South Boat crew, to help you plan your outings from Mandelieu.")}
           </p>
         </div>
       </section>
@@ -2396,7 +2667,7 @@ function CapSudListPage({ setPage }) {
             <h2 style={{ color: "white" }}>{t("Recevez Cap Sud dans votre boîte mail", "Get Cap Sud in your inbox")}</h2>
             <p className="lead" style={{ color: "rgba(255,255,255,0.85)" }}>
               {t("Un récit, un itinéraire et une astuce de skipper, une fois par mois. Pas de spam, juste de la mer.",
-                 "One story, one itinerary and one skipper's tip, once a month. No spam — just the sea.")}
+                 "One story, one itinerary and one skipper's tip, once a month. No spam, just the sea.")}
             </p>
             <form
               className="departure-actions"
@@ -2425,34 +2696,25 @@ function CapSudArticlePage({ id, setPage }) {
   const articles = window.ARTICLES || [];
   const article = articles.find((a) => a.id === id) || articles[0];
 
-  // SEO : injection JSON-LD Article pour Google Discover / Top Stories
-  React.useEffect(() => {
-    if (!article) return;
-    const ld = {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": article.title,
-      "image": ["https://south-boat.com" + (article.cover || "").replace(/^\/?/, "/")],
-      "datePublished": article.date,
-      "dateModified": article.date,
-      "author": { "@type": "Person", "name": article.author || "L'équipage South Boat" },
-      "publisher": {
-        "@type": "Organization",
-        "name": "South Boat",
-        "logo": { "@type": "ImageObject", "url": "https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg" }
-      },
-      "description": article.excerpt || "",
-      "mainEntityOfPage": "https://south-boat.com/cap-sud/" + article.id
-    };
-    const tag = document.createElement('script');
-    tag.type = 'application/ld+json';
-    tag.id = 'ld-article';
-    tag.textContent = JSON.stringify(ld);
-    const existing = document.getElementById('ld-article');
-    if (existing) existing.remove();
-    document.head.appendChild(tag);
-    return () => { const e = document.getElementById('ld-article'); if (e) e.remove(); };
-  }, [article]);
+  // SEO : JSON-LD BlogPosting (article du blog Cap Sud). L'auteur est
+  // « l'équipage », pas une personne : on le déclare donc comme l'entreprise.
+  // Le logo de l'éditeur est le vrai logo (et non une photo de bateau).
+  window.useJsonLd("ld-article", article ? {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": article.title,
+    "description": article.excerpt || "",
+    "image": [window.urlAbsolue(article.cover)],
+    "datePublished": article.date,
+    "dateModified": article.dateModified || article.date,
+    "inLanguage": "fr-FR",
+    "author": article.author
+      ? { "@type": "Person", "name": article.author }
+      : { "@type": "Organization", "name": "South Boat", "@id": window.SITE_URL + "/#business" },
+    "publisher": { "@id": window.SITE_URL + "/#business" },
+    "isPartOf": { "@type": "Blog", "name": "Cap Sud", "url": window.SITE_URL + "/cap-sud" },
+    "mainEntityOfPage": window.SITE_URL + "/cap-sud/" + article.id,
+  } : null);
 
   if (!article) {
     return (
@@ -2487,7 +2749,7 @@ function CapSudArticlePage({ id, setPage }) {
           </p>
         </header>
         <div className="article-cover">
-          <img src={asset(article.cover)} alt={`${article.title} — Cap Sud, ${t("blog nautisme South Boat", "South Boat nautical blog")}`} fetchpriority="high" decoding="async" />
+          <img src={asset(article.cover)} alt={`${article.title}, Cap Sud, ${t("blog nautisme South Boat", "South Boat nautical blog")}`} fetchpriority="high" decoding="async" />
         </div>
         <div className="article-body">
           {(article.content || []).map((bloc, i) => {
@@ -2558,31 +2820,38 @@ function CapSudArticlePage({ id, setPage }) {
 // ============ ITINERARY DETAIL ============
 const ITINERARY_DETAILS = {
   "lerins": {
-    hero: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=80",
+    // Photos du client à la place des images Unsplash (banque d'images = effet « template »).
+    hero: "images/drone/baie-mandelieu-drone-coucher-soleil.jpg",
+    heroAlt_fr: "Le port de La Napoule et la baie de Mandelieu au coucher du soleil, point de départ vers les îles de Lérins",
+    heroAlt_en: "La Napoule harbour and the bay of Mandelieu at sunset, the starting point for the Lérins Islands",
     duration_fr: "Journée complète", duration_en: "Full day",
     distance_fr: "≈ 30 min de navigation depuis Mandelieu", distance_en: "≈ 30 min cruise from Mandelieu",
     intro_fr: "À une trentaine de minutes de navigation du Port de Mandelieu, au large de Cannes, les îles de Lérins forment l'une des plus belles escales de la Côte d'Azur. Deux îles, deux ambiances : la nature préservée de Sainte-Marguerite et le calme monastique de Saint-Honorat, séparées par un plan d'eau turquoise idéal pour le mouillage et la baignade.",
     intro_en: "About thirty minutes' cruise from Port de Mandelieu, off Cannes, the Lérins Islands are one of the finest stops on the French Riviera. Two islands, two moods: the unspoilt nature of Sainte-Marguerite and the monastic calm of Saint-Honorat, separated by turquoise water perfect for anchoring and swimming.",
     sections: [
-      { h_fr: "Île Sainte-Marguerite", h_en: "Sainte-Marguerite Island", p_fr: "La plus grande des deux îles abrite le Fort Royal — où fut emprisonné le célèbre Masque de fer — et un réseau de sentiers ombragés sous les pins et les eucalyptus. Ses criques aux eaux translucides, comme la pointe du Dragon, sont parfaites pour une baignade au mouillage.", p_en: "The larger of the two islands is home to Fort Royal — where the famous Man in the Iron Mask was held — and a network of shaded trails beneath pines and eucalyptus. Its translucent coves, such as Pointe du Dragon, are perfect for a swim at anchor." },
+      { h_fr: "Île Sainte-Marguerite", h_en: "Sainte-Marguerite Island", p_fr: "La plus grande des deux îles abrite le Fort Royal (où fut emprisonné le célèbre Masque de fer) et un réseau de sentiers ombragés sous les pins et les eucalyptus. Ses criques aux eaux translucides, comme la pointe du Dragon, sont parfaites pour une baignade au mouillage.", p_en: "The larger of the two islands is home to Fort Royal (where the famous Man in the Iron Mask was held) and a network of shaded trails beneath pines and eucalyptus. Its translucent coves, such as Pointe du Dragon, are perfect for a swim at anchor." },
       { h_fr: "Île Saint-Honorat", h_en: "Saint-Honorat Island", p_fr: "Propriété des moines cisterciens depuis des siècles, Saint-Honorat séduit par son atmosphère paisible, son monastère fortifié et son vignoble. On en fait le tour au mouillage, à l'écart de l'agitation, dans une eau d'un bleu profond.", p_en: "Owned by Cistercian monks for centuries, Saint-Honorat charms visitors with its peaceful atmosphere, fortified monastery and vineyard. You can cruise around it at anchor, away from the crowds, in deep blue water." },
-      { h_fr: "Mouillage & baignade", h_en: "Anchoring & swimming", p_fr: "Le plateau du Milieu, entre les deux îles, offre des fonds clairs parfaits pour le snorkeling et le déjeuner à bord. Pensez à arriver tôt en été : c'est un spot prisé.", p_en: "The 'Plateau du Milieu' between the two islands offers clear shallows ideal for snorkeling and lunch on board. Arrive early in summer — it's a popular spot." },
+      { h_fr: "Mouillage & baignade", h_en: "Anchoring & swimming", p_fr: "Le plateau du Milieu, entre les deux îles, offre des fonds clairs parfaits pour le snorkeling et le déjeuner à bord. Pensez à arriver tôt en été : c'est un spot prisé.", p_en: "The 'Plateau du Milieu' between the two islands offers clear shallows ideal for snorkeling and lunch on board. Arrive early in summer: it's a popular spot." },
     ],
   },
   "cap-antibes": {
-    hero: "https://images.unsplash.com/photo-1601581875309-fafbf2d3ed3a?w=1600&q=80",
+    hero: "images/drone/bateau-navigation-poster-video.jpg",
+    heroAlt_fr: "Le bateau South Boat en navigation dans la baie de Cannes, cap vers le Cap d'Antibes",
+    heroAlt_en: "The South Boat cruising across the bay of Cannes, heading for Cap d'Antibes",
     duration_fr: "Journée complète", duration_en: "Full day",
     distance_fr: "≈ 45 min de navigation depuis Mandelieu", distance_en: "≈ 45 min cruise from Mandelieu",
     intro_fr: "Cap au sud-est vers la presqu'île du Cap d'Antibes, l'un des littoraux les plus prestigieux de la Côte d'Azur. Villas d'exception cachées dans la pinède, criques sauvages et eaux d'un bleu profond se découvrent bien mieux depuis la mer que depuis la terre.",
     intro_en: "Head south-east to the Cap d'Antibes peninsula, one of the most prestigious shorelines on the French Riviera. Exceptional villas hidden in the pines, wild coves and deep blue water are far better seen from the sea than from land.",
     sections: [
       { h_fr: "La baie de la Garoupe", h_en: "Garoupe Bay", p_fr: "Une grande baie abritée aux eaux claires, bordée d'une plage de sable réputée. Un mouillage de carte postale pour la baignade et la pause déjeuner.", p_en: "A large, sheltered bay with clear water, lined by a renowned sandy beach. A postcard anchorage for swimming and a lunch break." },
-      { h_fr: "Villas & sentier du littoral", h_en: "Villas & coastal path", p_fr: "Depuis l'eau, on longe les demeures mythiques du Cap et le célèbre sentier de Tire-Poil qui serpente entre les rochers — une perspective réservée aux plaisanciers.", p_en: "From the water, you cruise past the Cap's legendary mansions and the famous Tire-Poil coastal path winding between the rocks — a view reserved for boaters." },
+      { h_fr: "Villas & sentier du littoral", h_en: "Villas & coastal path", p_fr: "Depuis l'eau, on longe les demeures mythiques du Cap et le célèbre sentier de Tire-Poil qui serpente entre les rochers : une perspective réservée aux plaisanciers.", p_en: "From the water, you cruise past the Cap's legendary mansions and the famous Tire-Poil coastal path winding between the rocks: a view reserved for boaters." },
       { h_fr: "Criques sauvages", h_en: "Wild coves", p_fr: "La côte ouest du Cap cache de petites anses rocheuses, plus confidentielles, parfaites pour s'arrêter à l'écart de la foule et profiter du snorkeling.", p_en: "The Cap's western coast hides small, more secluded rocky inlets, perfect for stopping away from the crowds and enjoying some snorkeling." },
     ],
   },
   "esterel": {
     hero: "images/drone/calanques-esterel-vue-aerienne.jpg",
+    heroAlt_fr: "Les calanques de roches rouges de l'Estérel vues du ciel, à quinze minutes de navigation de Mandelieu",
+    heroAlt_en: "The red-rock calanques of the Estérel seen from above, fifteen minutes by boat from Mandelieu",
     duration_fr: "Demi-journée ou journée", duration_en: "Half day or full day",
     distance_fr: "≈ 15 min de navigation depuis Mandelieu", distance_en: "≈ 15 min cruise from Mandelieu",
     intro_fr: "C'est l'escale la plus proche de Mandelieu, et l'une des plus spectaculaires : le massif de l'Estérel plonge dans la mer ses roches rouges de porphyre, créant un contraste saisissant avec le bleu turquoise de la Méditerranée. Idéal pour une demi-journée comme pour une journée complète.",
@@ -2601,32 +2870,24 @@ function ItineraryPage({ id, setPage }) {
   const detail = ITINERARY_DETAILS[it.id] || {};
   const sections = detail.sections || [];
 
-  // SEO : JSON-LD TouristTrip (itinéraire touristique en bateau)
-  useEffect(() => {
-    const ld = {
-      "@context": "https://schema.org",
-      "@type": "TouristTrip",
-      "name": itName(it, t) + " — itinéraire en bateau au départ de Mandelieu",
-      "description": detail.intro_fr || itDesc(it, t),
-      "image": detail.hero,
-      "touristType": "Plaisance, baignade, snorkeling",
-      "provider": { "@type": "Organization", "name": "South Boat", "url": "https://south-boat.com/" },
-      "itinerary": {
-        "@type": "ItemList",
-        "itemListElement": sections.map((s, i) => ({
-          "@type": "ListItem", "position": i + 1, "name": s.h_fr,
-        })),
-      },
-    };
-    const existing = document.getElementById("ld-trip");
-    if (existing) existing.remove();
-    const tag = document.createElement("script");
-    tag.type = "application/ld+json";
-    tag.id = "ld-trip";
-    tag.textContent = JSON.stringify(ld);
-    document.head.appendChild(tag);
-    return () => { const e = document.getElementById("ld-trip"); if (e) e.remove(); };
-  }, [it.id]);
+  // SEO : JSON-LD TouristTrip (itinéraire touristique en bateau). Textes en
+  // français quelle que soit la langue affichée : c'est la version indexée.
+  window.useJsonLd("ld-trip", {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    "name": it.name + " : itinéraire en bateau au départ de Mandelieu",
+    "description": detail.intro_fr || it.desc,
+    "image": detail.hero ? window.urlAbsolue(detail.hero) : undefined,
+    "url": window.SITE_URL + "/itineraire/" + it.id,
+    "touristType": "Plaisance, baignade, snorkeling",
+    "provider": { "@id": window.SITE_URL + "/#business" },
+    "itinerary": {
+      "@type": "ItemList",
+      "itemListElement": sections.map((s, i) => ({
+        "@type": "ListItem", "position": i + 1, "name": s.h_fr,
+      })),
+    },
+  });
 
   return (
     <main className="capsud-article">
@@ -2638,7 +2899,7 @@ function ItineraryPage({ id, setPage }) {
 
       <section style={{ maxWidth: 920, margin: "0 auto", padding: "20px 24px 48px" }}>
         <div style={{ borderRadius: 4, overflow: "hidden", marginBottom: 28, aspectRatio: "16/9", background: "#eef1f5" }}>
-          {detail.hero && <img src={detail.hero.startsWith("http") ? detail.hero : asset(detail.hero)} alt={t("Itinéraire en bateau " + itName(it, t) + " depuis Mandelieu sur la Côte d'Azur", "Boat itinerary " + itName(it, t) + " from Mandelieu on the French Riviera")} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+          {detail.hero && <img src={asset(detail.hero)} alt={t(detail.heroAlt_fr || "Itinéraire en bateau " + itName(it, t) + " depuis Mandelieu", detail.heroAlt_en || "Boat itinerary " + itName(it, t) + " from Mandelieu")} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
         </div>
 
         <p className="eyebrow">{t("Itinéraire en bateau", "Boat itinerary")}</p>
@@ -2670,7 +2931,7 @@ function ItineraryPage({ id, setPage }) {
           ))}
         </div>
 
-        <div style={{ background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", borderLeft: "3px solid var(--accent, #3a8dde)", padding: "16px 18px", borderRadius: 4, margin: "28px 0", color: "var(--ink-soft)", fontSize: 14 }}>
+        <div style={{ background: "var(--surface-2, #f4f8fb)", border: "1px solid var(--line)", padding: "16px 18px", borderRadius: 4, margin: "28px 0", color: "var(--ink-soft)", fontSize: 14 }}>
           {t("Bon à savoir : l'itinéraire exact est adapté à la météo, à la mer et à vos envies. Avec un skipper, profitez pleinement du paysage ; sans skipper, un permis bateau est requis.", "Good to know: the exact route is adapted to the weather, the sea and your wishes. With a skipper, simply enjoy the scenery; without a skipper, a boating license is required.")}
         </div>
 
@@ -2716,11 +2977,11 @@ function MentionsLegalesPage({ setPage }) {
       title={t("Mentions légales", "Legal notice")}
       updated={t("Conformément à la loi n° 2004-575 du 21 juin 2004 (LCEN).", "Pursuant to French law n° 2004-575 of 21 June 2004 (LCEN).")}>
       <section>
-        <h2>Article 1 — Éditeur du site</h2>
+        <h2>Article 1 : Éditeur du site</h2>
         <div className="legal-card">
           <p><strong>Dénomination sociale :</strong> SOUTH BOAT</p>
           <p><strong>Siège social :</strong> 4 rue des Grillons, 06130 Grasse</p>
-          <p><strong>RCS :</strong> Grasse — 102 042 082</p>
+          <p><strong>RCS :</strong> Grasse 102 042 082</p>
           <p><strong>Co-dirigeants :</strong> Maxim Camilo et Vincent Condo</p>
           <p><strong>Téléphone :</strong> 06 34 49 16 21 (Maxim) / 07 86 23 78 48 (Vincent)</p>
           <p><strong>Email :</strong> <a href="mailto:contact@south-boat.com">contact@south-boat.com</a></p>
@@ -2729,7 +2990,7 @@ function MentionsLegalesPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 2 — Hébergeur</h2>
+        <h2>Article 2 : Hébergeur</h2>
         <div className="legal-card">
           <p><strong>Hostinger International Ltd</strong></p>
           <p>61 Lordou Vironos Street, 6023 Larnaca, Chypre</p>
@@ -2738,40 +2999,40 @@ function MentionsLegalesPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 3 — Propriété intellectuelle</h2>
+        <h2>Article 3 : Propriété intellectuelle</h2>
         <p>L'ensemble des contenus présents sur le site de SOUTH BOAT (textes, images, photographies, vidéos, logos, graphismes, etc.) sont protégés par le droit de la propriété intellectuelle et sont la propriété exclusive de SOUTH BOAT ou de leurs auteurs respectifs.</p>
         <p>Toute reproduction, représentation, modification, publication ou adaptation de tout ou partie de ces éléments, quel que soit le moyen ou le procédé utilisé, est interdite sans l'autorisation préalable et écrite de SOUTH BOAT, sous peine de poursuites judiciaires.</p>
       </section>
 
       <section>
-        <h2>Article 4 — Responsabilité</h2>
+        <h2>Article 4 : Responsabilité</h2>
         <p>SOUTH BOAT s'efforce d'assurer l'exactitude et la mise à jour des informations diffusées sur son site. Toutefois, SOUTH BOAT ne peut garantir l'exactitude, la précision ou l'exhaustivité des informations mises à disposition.</p>
         <p>SOUTH BOAT décline toute responsabilité pour toute imprécision, inexactitude ou omission portant sur des informations disponibles sur le site, ainsi que pour tous dommages résultant d'une intrusion frauduleuse d'un tiers ayant entraîné une modification des informations publiées.</p>
       </section>
 
       <section>
-        <h2>Article 5 — Liens hypertextes</h2>
+        <h2>Article 5 : Liens hypertextes</h2>
         <p>Le site de SOUTH BOAT peut contenir des liens hypertextes vers d'autres sites internet. SOUTH BOAT n'exerce aucun contrôle sur ces sites et décline toute responsabilité quant à leur contenu ou aux pratiques de ces tiers en matière de protection des données personnelles.</p>
         <p>La création de liens hypertextes pointant vers le site de SOUTH BOAT est soumise à l'accord préalable et écrit de SOUTH BOAT.</p>
       </section>
 
       <section>
-        <h2>Article 6 — Cookies</h2>
+        <h2>Article 6 : Cookies</h2>
         <p>Le site de SOUTH BOAT est susceptible d'utiliser des cookies afin d'améliorer l'expérience utilisateur. L'utilisateur peut configurer son navigateur pour refuser les cookies ou être alerté de leur utilisation.</p>
         <p>Pour plus d'informations sur l'utilisation des cookies et des données personnelles, veuillez consulter notre <a onClick={() => setPage({ name: "privacy" })} style={{ cursor: "pointer" }}>Politique de Confidentialité</a>.</p>
       </section>
 
       <section>
-        <h2>Article 7 — Droit applicable et juridiction compétente</h2>
+        <h2>Article 7 : Droit applicable et juridiction compétente</h2>
         <p>Les présentes mentions légales sont régies par le droit français. En cas de litige, et après tentative de résolution amiable, les tribunaux français seront seuls compétents. Pour tout différend, compétence est donnée au Tribunal de Grasse.</p>
       </section>
 
       <section>
-        <h2>Article 8 — Contact</h2>
+        <h2>Article 8 : Contact</h2>
         <div className="legal-card">
           <p>Par email : <a href="mailto:contact@south-boat.com">contact@south-boat.com</a></p>
           <p>Par téléphone : 06 34 49 16 21 ou 07 86 23 78 48</p>
-          <p>Par courrier : SOUTH BOAT — 4 rue des Grillons, 06130 Grasse</p>
+          <p>Par courrier : SOUTH BOAT, 4 rue des Grillons, 06130 Grasse</p>
         </div>
       </section>
     </LegalShell>);
@@ -2786,43 +3047,43 @@ function CGVPage({ setPage }) {
       title={t("Conditions Générales de Vente", "Terms & Conditions")}
       updated={t("Applicables à toute réservation auprès de SOUTH BOAT.", "Applicable to all bookings with SOUTH BOAT.")}>
       <section>
-        <h2>Article 1 — Application des conditions</h2>
+        <h2>Article 1 : Application des conditions</h2>
         <p>Le loueur est défini ci-dessous comme étant la Société SOUTH BOAT, dont le siège social se trouve à l'adresse suivante : 4 rue des Grillons, 06130 Grasse. Société inscrite au RCS de Grasse sous le numéro 102 042 082.</p>
         <p>Le locataire est défini ci-dessous comme étant la société ou la personne signataire et acceptant les présentes conditions générales de location. Le locataire reconnaît avoir la capacité de contracter aux conditions décrites ci-après, c'est-à-dire avoir la majorité légale et ne pas être sous tutelle ou curatelle. Le locataire reconnaît avoir pris connaissance des présentes CGV avant d'avoir passé commande.</p>
         <p>Les présentes conditions générales peuvent être modifiées à tout moment et sans préavis par la société South Boat, les modifications étant alors applicables à toutes commandes postérieures.</p>
       </section>
 
       <section>
-        <h2>Article 2 — Tarification</h2>
+        <h2>Article 2 : Tarification</h2>
         <p>Le montant de la location reste acquis au loueur, que le locataire ait fait ou non usage du bateau pendant la période de location quel que soit le motif de cette vacance.</p>
         <p>Les méthodes de paiement peuvent se faire directement sur le site de la société South Boat, par virement ou lien de paiement avant toute prise en charge du bateau.</p>
       </section>
 
       <section>
-        <h2>Article 3 — Résiliation du contrat par le loueur</h2>
+        <h2>Article 3 : Résiliation du contrat par le loueur</h2>
         <p>Si suite à une avarie survenue pendant la location précédente ou à un empêchement indépendant de sa volonté le loueur ne peut donner la jouissance du bateau désigné, il a pleine faculté de mettre à la disposition du locataire une unité de taille équivalente ou plus importante. S'il ne peut le faire 48 heures après la date prévue de départ, les sommes versées sont restituées sans que le locataire ne puisse prétendre à des dommages et intérêts.</p>
       </section>
 
       <section>
-        <h2>Article 4 — Absence de droit de rétractation</h2>
+        <h2>Article 4 : Absence de droit de rétractation</h2>
         <p>Conformément aux dispositions de l'article L.221-28, 12° du Code de la consommation, le Client est informé que le droit de rétractation de quatorze (14) jours prévu pour les contrats conclus à distance ou hors établissement ne s'applique pas aux contrats portant sur des prestations d'activités de loisirs devant être fournies à une date ou selon une période déterminée.</p>
         <p>Les prestations de location de bateau proposées par SOUTH BOAT étant des activités de loisirs exécutées à une date et sur un créneau horaire convenus lors de la réservation, le Client ne bénéficie d'aucun droit de rétractation après la conclusion du contrat.</p>
         <p>Toute réservation est donc ferme et définitive. En cas d'annulation par le Client, les conditions d'annulation et de remboursement prévues aux présentes Conditions Générales de Vente s'appliquent.</p>
       </section>
 
       <section>
-        <h2>Article 5 — Résiliation du contrat par le locataire</h2>
+        <h2>Article 5 : Résiliation du contrat par le locataire</h2>
         <p>En cas d'annulation de la réservation par le locataire, les sommes versées restent acquises au LOUEUR au titre d'indemnités de résiliation, sauf si l'annulation est effectuée dans un délai de 7 jours avant la date prévue.</p>
       </section>
 
       <section>
-        <h2>Article 6 — Prise en charge du bateau</h2>
+        <h2>Article 6 : Prise en charge du bateau</h2>
         <p>Le loueur s'engage à confier au locataire un bateau dans un parfait état de fonctionnement, d'ordre et de propreté ; les piles, le gaz, le carburant, ainsi que les frais de transport sont à la charge du locataire, la recharge de gaz pleine, les pleins de carburant et d'eau faits.</p>
         <p>Un inventaire signé par le locataire et le loueur vaut reconnaissance du matériel mis à disposition. Le locataire doit dès la prise en mains du bateau contrôler cet inventaire pour vérifier le bon état du bateau et de son équipement. En cas d'arrivée la veille au soir de la location ou de non-signature de l'inventaire, si aucune remarque ou réserve n'est faite préalablement à son départ en location, le locataire reconnaît expressément accepter l'inventaire établi par le loueur.</p>
       </section>
 
       <section>
-        <h2>Article 8 — Obligations du locataire</h2>
+        <h2>Article 8 : Obligations du locataire</h2>
         <p>Le locataire certifie que le chef de bord a les connaissances nécessaires pour accomplir la navigation envisagée.</p>
         <p>Le locataire d'un bateau à moteur au-dessus de 6 CV certifie être titulaire du permis mer (carte Mer, permis Côtier ou Hauturier) dont il doit fournir une photocopie. Le locataire s'engage à n'embarquer que le nombre de personnes correspondant à la réglementation. Il s'engage à n'utiliser le bateau que pour une navigation de plaisance dans le cadre de la législation maritime et douanière en vigueur, en correspondance avec le type et l'armement du bateau désigné, à l'exclusion de toutes opérations de commerce, pêche professionnelle, transport ou autre.</p>
         <p>Le locataire décharge expressément le loueur de toute responsabilité en qualité d'armateur ou autre du fait d'un manquement à ces interdictions, et répond seul vis-à-vis des services maritimes ou des douanes, des procès, poursuites, amendes et confiscations encourus par lui de ce chef même en cas de faute involontaire de sa part.</p>
@@ -2830,18 +3091,18 @@ function CGVPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 9 — Contrat de location-affrètement et assurances</h2>
+        <h2>Article 9 : Contrat de location-affrètement et assurances</h2>
         <p>Le loueur est tenu de lire et de comprendre le contrat de location suivant avant le départ.</p>
       </section>
 
       <section>
-        <h2>Article 10 — Caution</h2>
+        <h2>Article 10 : Caution</h2>
         <p>La caution est versée par le locataire au moment de la prise en charge du bateau. À hauteur de <strong>1 500 €</strong>, elle a pour objet de garantir les détériorations du bien loué ou les pertes d'objets imputables au locataire et non couvertes par l'assurance. Elle est restituée entre huit et trente jours après le retour du bateau. En cas de détérioration du bien loué ou de pertes non couvertes par l'assurance imputables au locataire, ou sur lesquelles un doute subsiste, le remboursement de la caution peut être différé jusqu'au règlement des frais correspondants par le locataire. Le loueur est tenu de rembourser un règlement versé postérieurement par l'assurance.</p>
         <p>La franchise, fixée à <strong>370 €</strong>, doit être réglée par le locataire dans un délai de 30 jours ouvrables suivant la date du sinistre.</p>
       </section>
 
       <section>
-        <h2>Article 11 — Avaries survenant en cours de location</h2>
+        <h2>Article 11 : Avaries survenant en cours de location</h2>
         <h3>1. Obligation d'information</h3>
         <p>Le locataire s'engage à informer immédiatement le loueur de toute avarie, panne, anomalie de fonctionnement, échouement, collision, perte d'accessoire ou incident survenu pendant la durée de la location, même si celui-ci semble mineur.</p>
         <h3>2. Avarie mineure</h3>
@@ -2866,58 +3127,58 @@ function CGVPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 12 — Restitution du bateau</h2>
+        <h2>Article 12 : Restitution du bateau</h2>
         <p>Le locataire est tenu de restituer le bateau au port d'embarquement au jour et à l'heure convenus. Tout retard non justifié et non autorisé par le loueur donnera lieu à l'application d'une pénalité forfaitaire de <strong>50 €</strong> pour la première heure de retard entamée. Au-delà, chaque heure de retard sera facturée au double du tarif horaire de location en vigueur.</p>
         <p>De plus, si ce retard entraîne l'annulation ou la modification de la location du client suivant, le locataire sortant sera tenu de rembourser l'intégralité du préjudice commercial subi par le loueur, ainsi que les frais annexes générés (frais de recherche, déplacements, etc.). En cas de force majeure empêchant le retour à l'heure, le locataire doit immédiatement contacter le loueur pour convenir de la marche à suivre.</p>
       </section>
 
       <section>
-        <h2>Article 13 — Réserves</h2>
+        <h2>Article 13 : Réserves</h2>
         <p>La sous-location et le prêt sont rigoureusement interdits, sous peine de poursuites, tous frais étant alors à la charge du locataire. L'utilisation en course ou en régate ne peut être effectuée qu'en accord avec LE LOUEUR, avec un supplément au tarif, franchise et caution doublées.</p>
       </section>
 
       <section>
-        <h2>Article 14 — Livre de bord</h2>
+        <h2>Article 14 : Livre de bord</h2>
         <p>Le locataire du bateau est responsable, en vertu des lois et règlements sur la navigation de plaisance, de la tenue du livre de bord pendant toute la durée de l'affrètement (en 3ᵉ, 2ᵉ et 1ʳᵉ catégorie). Sur ce livre de bord fourni par le loueur doivent figurer les indications sur la navigation et tous les incidents et avaries relatifs au bateau et à la navigation.</p>
       </section>
 
       <section>
-        <h2>Article 15 — Litiges</h2>
+        <h2>Article 15 : Litiges</h2>
         <p>Tous frais quelconques de procédure consécutifs à la présente location seraient à la charge du locataire responsable, sauf décision contraire du tribunal. Pour toutes contestations relatives à l'exécution du présent contrat, l'attribution de juridiction est faite au tribunal de Grasse.</p>
       </section>
 
       <section>
-        <h2>Article 16 — Cas de force majeure</h2>
+        <h2>Article 16 : Cas de force majeure</h2>
         <p>La Société se dégage de toute responsabilité pour tout manquement quelconque à ses obligations contractuelles dans les cas de force majeure ou fortuits, y compris et à titre non limitatif, guerre, catastrophes, incendies, grève interne ou externe, défaillance ou pannes internes ou externes, et d'une manière générale tout événement ne permettant pas la bonne exécution des commandes.</p>
       </section>
 
       <section>
-        <h2>Article 17 — Processus de médiation des litiges de consommation</h2>
+        <h2>Article 17 : Processus de médiation des litiges de consommation</h2>
         <p>Conformément à l'article L612-1 du Code de la consommation, tout consommateur a le droit de recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable du litige qui l'oppose à un professionnel.</p>
         <p>Après avoir écrit à South Boat, le consommateur pourra saisir le Service du Médiateur pour tout litige de consommation dont le règlement n'aurait pas abouti :</p>
         <div className="legal-card">
           <p><strong>MEDIATION-NET Consommation</strong></p>
-          <p>3, rue des Morillons — 75015 Paris</p>
+          <p>3, rue des Morillons, 75015 Paris</p>
           <p><a href="https://www.mediation-net.com" target="_blank" rel="noopener noreferrer">www.mediation-net.com</a></p>
         </div>
         <p>Conformément à l'article 14 du Règlement (UE) n° 524/2013, la Commission européenne a mis en place une plateforme de règlement en ligne des litiges (RLL), accessible à l'adresse suivante : <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.</p>
       </section>
 
       <section>
-        <h2>Article 18 — Territorialité</h2>
+        <h2>Article 18 : Territorialité</h2>
         <p>Les présentes conditions générales sont soumises au droit français. Le client peut, à tout moment, consulter ses droits sur les sites suivants : <a href="https://www.legifrance.gouv.fr" target="_blank" rel="noopener noreferrer">www.legifrance.gouv.fr</a> et <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a>.</p>
         <p>Tout différend relatif à la validité, à l'interprétation, à l'exécution ou à la non-exécution des présentes conditions générales sera soumis aux juridictions compétentes conformément aux dispositions du Code de la consommation et du Code de procédure civile.</p>
         <p>Conformément à l'article R631-3 du Code de la consommation, le consommateur peut saisir, soit l'une des juridictions territorialement compétentes en vertu du Code de procédure civile, soit la juridiction du lieu où il demeurait au moment de la conclusion du contrat ou de la survenance du fait dommageable.</p>
       </section>
 
       <section>
-        <h2>Article 19 — Protection des données personnelles (RGPD)</h2>
+        <h2>Article 19 : Protection des données personnelles (RGPD)</h2>
         <p>Conformément au Règlement (UE) 2016/679 du 27 avril 2016 (RGPD) et à la Loi Informatique et Libertés du 6 janvier 1978 modifiée, la société SOUTH BOAT est responsable du traitement des données personnelles collectées dans le cadre des réservations et de l'exécution du contrat de location.</p>
         <p>Pour le détail des traitements, durées de conservation et de vos droits, consultez notre <a onClick={() => setPage({ name: "privacy" })} style={{ cursor: "pointer" }}>Politique de Confidentialité</a>.</p>
       </section>
 
       <section>
-        <h2>Article 20 — Conditions météorologiques et sécurité</h2>
+        <h2>Article 20 : Conditions météorologiques et sécurité</h2>
         <p>La navigation est soumise aux conditions météorologiques et à l'appréciation du loueur, dont la priorité est la sécurité des personnes et des biens.</p>
         <p>Le loueur se réserve le droit de refuser le départ, de retarder la prise en charge du bateau, d'interrompre ou d'annuler la location en cas de conditions météorologiques défavorables, d'alerte émise par les autorités compétentes, de vent fort, de mer dangereuse ou de tout événement susceptible de compromettre la sécurité de la navigation.</p>
         <p>En cas d'annulation avant le départ pour des raisons de sécurité liées aux conditions météorologiques, le locataire pourra, selon les disponibilités, bénéficier soit :</p>
@@ -2940,21 +3201,21 @@ function PrivacyPage({ setPage }) {
       setPage={setPage}
       eyebrow={t("Confidentialité", "Privacy")}
       title={t("Politique de confidentialité", "Privacy policy")}
-      updated={t("Dernière mise à jour : juillet 2026 — Conformité RGPD.", "Last updated: July 2026 — GDPR compliant.")}>
+      updated={t("Dernière mise à jour : juillet 2026. Conformité RGPD.", "Last updated: July 2026. GDPR compliant.")}>
       <section>
-        <h2>Article 1 — Responsable du traitement</h2>
+        <h2>Article 1 : Responsable du traitement</h2>
         <p>Conformément au Règlement (UE) 2016/679 du 27 avril 2016 (RGPD) et à la Loi Informatique et Libertés du 6 janvier 1978 modifiée, le responsable du traitement des données personnelles collectées via le site et dans le cadre des contrats de location est :</p>
         <div className="legal-card">
           <p><strong>SOUTH BOAT</strong></p>
           <p>4 rue des Grillons, 06130 Grasse</p>
-          <p>RCS Grasse — 102 042 082</p>
+          <p>RCS Grasse 102 042 082</p>
           <p>Email : <a href="mailto:contact@south-boat.com">contact@south-boat.com</a></p>
           <p>Téléphone : 06 34 49 16 21 / 07 86 23 78 48</p>
         </div>
       </section>
 
       <section>
-        <h2>Article 2 — Données collectées</h2>
+        <h2>Article 2 : Données collectées</h2>
         <p>Dans le cadre de la réservation et de l'exécution du contrat de location, SOUTH BOAT collecte les données personnelles suivantes :</p>
         <ul>
           <li><strong>Identité :</strong> nom, prénom, date de naissance</li>
@@ -2966,7 +3227,7 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 3 — Finalités du traitement</h2>
+        <h2>Article 3 : Finalités du traitement</h2>
         <p>Les données personnelles collectées sont utilisées exclusivement pour les finalités suivantes :</p>
         <ul>
           <li>La gestion des réservations et des contrats de location ;</li>
@@ -2980,7 +3241,7 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 4 — Base légale du traitement</h2>
+        <h2>Article 4 : Base légale du traitement</h2>
         <ul>
           <li><strong>Exécution d'un contrat :</strong> les données sont nécessaires à la réalisation de la prestation de location.</li>
           <li><strong>Obligation légale :</strong> certaines données sont collectées pour répondre aux obligations imposées par la réglementation maritime, fiscale et administrative.</li>
@@ -2990,7 +3251,7 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 5 — Durée de conservation</h2>
+        <h2>Article 5 : Durée de conservation</h2>
         <ul>
           <li><strong>Données contractuelles :</strong> 5 ans à compter de la fin du contrat de location.</li>
           <li><strong>Données de paiement :</strong> conformément aux obligations légales en vigueur (5 ans).</li>
@@ -3000,7 +3261,7 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 6 — Destinataires des données</h2>
+        <h2>Article 6 : Destinataires des données</h2>
         <p>Vos données personnelles ne sont ni vendues ni cédées à des tiers à des fins commerciales. Elles peuvent être transmises aux destinataires suivants, dans la stricte limite des finalités définies ci-dessus :</p>
         <ul>
           <li>Les compagnies d'assurance dans le cadre de la couverture du contrat de location ;</li>
@@ -3011,7 +3272,7 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 7 — Vos droits</h2>
+        <h2>Article 7 : Vos droits</h2>
         <p>Conformément au RGPD, vous disposez des droits suivants concernant vos données personnelles :</p>
         <ul>
           <li><strong>Droit d'accès :</strong> obtenir une copie de vos données personnelles.</li>
@@ -3025,18 +3286,18 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 8 — Réclamation auprès de la CNIL</h2>
+        <h2>Article 8 : Réclamation auprès de la CNIL</h2>
         <p>Si vous estimez que le traitement de vos données personnelles n'est pas conforme à la réglementation, vous disposez du droit d'introduire une réclamation auprès de l'autorité de contrôle compétente :</p>
         <div className="legal-card">
           <p><strong>Commission Nationale de l'Informatique et des Libertés (CNIL)</strong></p>
-          <p>3 place de Fontenoy — TSA 80715 — 75334 Paris Cedex 07</p>
+          <p>3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07</p>
           <p>Téléphone : 01 53 73 22 22</p>
           <p><a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a></p>
         </div>
       </section>
 
       <section>
-        <h2>Article 9 — Cookies</h2>
+        <h2>Article 9 : Cookies</h2>
         <p>Le site de SOUTH BOAT utilise des cookies afin d'améliorer l'expérience de navigation et d'analyser le trafic. Un cookie est un petit fichier texte déposé sur votre terminal lors de la visite d'un site.</p>
         <p><strong>Types de cookies utilisés :</strong></p>
         <ul>
@@ -3048,22 +3309,22 @@ function PrivacyPage({ setPage }) {
       </section>
 
       <section>
-        <h2>Article 10 — Sécurité des données</h2>
+        <h2>Article 10 : Sécurité des données</h2>
         <p>SOUTH BOAT met en œuvre les mesures techniques et organisationnelles appropriées pour protéger vos données personnelles contre toute perte, destruction, altération ou accès non autorisé.</p>
         <p>En cas de violation de données susceptible d'engendrer un risque pour vos droits et libertés, SOUTH BOAT s'engage à notifier la CNIL dans les 72 heures et à vous en informer dans les meilleurs délais si le risque est élevé.</p>
       </section>
 
       <section>
-        <h2>Article 11 — Modifications de la politique de confidentialité</h2>
+        <h2>Article 11 : Modifications de la politique de confidentialité</h2>
         <p>SOUTH BOAT se réserve le droit de modifier la présente Politique de Confidentialité à tout moment afin de la mettre en conformité avec la réglementation en vigueur. Les modifications prennent effet dès leur publication sur le site.</p>
       </section>
 
       <section>
-        <h2>Article 12 — Contact</h2>
+        <h2>Article 12 : Contact</h2>
         <div className="legal-card">
           <p>Par email : <a href="mailto:contact@south-boat.com">contact@south-boat.com</a></p>
           <p>Par téléphone : 06 34 49 16 21 ou 07 86 23 78 48</p>
-          <p>Par courrier : SOUTH BOAT — 4 rue des Grillons, 06130 Grasse</p>
+          <p>Par courrier : SOUTH BOAT, 4 rue des Grillons, 06130 Grasse</p>
         </div>
       </section>
     </LegalShell>);
@@ -3119,15 +3380,55 @@ function Footer() {
         </div>
       </div>
       <div className="foot-bottom">
-        <span>© 2026 South Boat — Mandelieu-la-Napoule, France</span>
+        <span>© 2026 South Boat, Mandelieu-la-Napoule, France</span>
         <span>{t("Belle journée en mer à vous", "Have a great day at sea")}</span>
       </div>
     </footer>);
 
 }
 
+// ============ PAGE INTROUVABLE (404) ============
+// Affichée pour toute adresse inconnue, au lieu de renvoyer en douce vers
+// l'accueil. Le serveur répond en même temps avec le code HTTP 404 (.htaccess),
+// et la page est en « noindex » : Google l'oublie au lieu d'indexer un doublon.
+function NotFoundPage() {
+  const t = window.useT();
+  const liens = [
+    { page: { name: "home" }, titre: t("Louer un bateau", "Rent a boat"), texte: t("Le Mochi, avec ou sans skipper, au départ du port de Mandelieu.", "The Mochi, with or without a skipper, from Port de Mandelieu.") },
+    { page: { name: "entretien" }, titre: t("Faire entretenir son bateau", "Boat maintenance"), texte: t("Nettoyage, lustrage, antifouling, sur devis.", "Cleaning, polishing, antifouling, on quote.") },
+    { page: { name: "capsud" }, titre: "Cap Sud", texte: t("Itinéraires et conseils pour vos sorties en mer.", "Itineraries and tips for your days at sea.") },
+    { page: { name: "contact" }, titre: t("Nous écrire", "Contact us"), texte: t("Du lundi au dimanche, de 8h à 19h.", "Monday to Sunday, 8am to 7pm.") },
+  ];
+  return (
+    <main className="introuvable">
+      <section className="section introuvable-inner">
+        <p className="introuvable-code">404</p>
+        <h1>{t("Cette page n'existe pas, ou plus.", "This page doesn't exist, or no longer does.")}</h1>
+        <p className="lead">
+          {t("L'adresse a peut-être changé, ou une lettre s'est glissée de travers. Voici les pages les plus demandées :",
+             "The address may have changed, or there's a typo. Here are the most visited pages:")}
+        </p>
+        <ul className="introuvable-liens">
+          {liens.map((l) => (
+            <li key={l.titre}>
+              <a {...lienInterne(l.page)}>
+                <strong>{l.titre}</strong>
+                <span>{l.texte}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="introuvable-retour">
+          <a className="btn btn-primary" {...lienInterne({ name: "accueil" })}>{t("Retour à l'accueil", "Back to home")}</a>
+        </p>
+      </section>
+      <Footer />
+    </main>
+  );
+}
+
 Object.assign(window, {
   HomePage, BoatCard, CatalogPage, DetailPage, BookingPage, AboutPage, ContactPage,
   CapSudListPage, CapSudArticlePage, Footer, Calendar, fmtArticleDate,
-  MentionsLegalesPage, CGVPage, PrivacyPage
+  MentionsLegalesPage, CGVPage, PrivacyPage, NotFoundPage
 });

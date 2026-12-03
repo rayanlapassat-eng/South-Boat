@@ -296,7 +296,7 @@ function PlanningPage({ setPage, initialDate }) {
                   else if (info.fullyBooked) stateCls = " booked";
                   else if (info.items.length > 0) stateCls = " partial";
                   const titleText = info.items.length
-                    ? info.items.map((it) => `${(BOATS.find((b) => b.id === it.boatId)?.name) || "—"} — ${STATUS_LABEL[it.status]}`).join("\n")
+                    ? info.items.map((it) => `${(BOATS.find((b) => b.id === it.boatId)?.name) || "-"} : ${STATUS_LABEL[it.status]}`).join("\n")
                     : "Disponible";
                   return (
                     <button

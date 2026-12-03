@@ -7,8 +7,9 @@
 <!-- Base dynamique : adapte les chemins selon l'hébergement.
      - GitHub Pages : sous-dossier /South-Boat/
      - south-boat.com / Hostinger : racine /
-     DOIT rester en tête du <head>, avant tout <link>/<script> qui charge un fichier. -->
-<script>
+     DOIT rester en tête du <head>, avant tout <link>/<script> qui charge un fichier.
+     Le pré-rendu (scripts/prerender.mjs) remplace ce script par <base href="/">. -->
+<script data-prerender="base">
 (function () {
   var base = location.pathname.startsWith("/South-Boat") ? "/South-Boat/" : "/";
   document.write('<base href="' + base + '">');
@@ -18,7 +19,9 @@
 <!-- Perf : précharge l'image de fond (élément LCP) du portail « / » et de
      l'accueil Location « /location-bateau ». Même srcset ET même point de bascule
      que les balises <picture>, sinon le téléphone précharge une image que le
-     rendu n'utilisera pas : deux fois le trafic, et le LCP n'y gagne rien. -->
+     rendu n'utilisera pas : deux fois le trafic, et le LCP n'y gagne rien.
+     La balise ajoutée porte data-runtime : le pré-rendu la retire du HTML figé,
+     ce script la recrée chez le visiteur selon la taille de son écran. -->
 <script>
 (function () {
   var base = location.pathname.indexOf("/South-Boat") === 0 ? "/South-Boat/" : "/";
@@ -43,15 +46,25 @@
   l.setAttribute("imagesrcset", srcset);
   l.setAttribute("imagesizes", "100vw");
   l.setAttribute("fetchpriority", "high");
+  l.setAttribute("data-runtime", "");
   document.head.appendChild(l);
 })();
 </script>
 
-<title>South Boat — Location et entretien de bateaux à Mandelieu</title>
+<!-- Les balises ci-dessous sont celles du portail « / ». Chaque page a les
+     siennes (title, description, canonical, Open Graph, Twitter) : elles sont
+     calculées dans boot.jsx (seoDePage) puis figées page par page dans le HTML
+     de production par scripts/prerender.mjs (npm run deploy). -->
+<title>South Boat - Location et entretien de bateaux à Mandelieu</title>
 <meta name="description" content="South Boat à Mandelieu-la-Napoule : location de bateaux avec ou sans skipper vers l'Estérel, Cannes et Lérins, et entretien de bateaux (nettoyage, lustrage, antifouling)."/>
 <meta name="author" content="South Boat"/>
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
-<meta name="theme-color" content="#3a8dde"/>
+<!-- PRÉPROD PROTÉGÉE : ce fichier source est en « noindex, nofollow ».
+     C'est ce que sert la préprod GitHub Pages (et tout aperçu local) : Google
+     ne l'indexe pas et elle ne fait pas concurrence à south-boat.com.
+     Seul le build de production (dossier deploy/, npm run deploy) passe les
+     pages en « index, follow ». Ne jamais téléverser ce fichier tel quel sur Hostinger. -->
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="theme-color" content="#0a2540"/>
 <meta name="geo.region" content="FR-06"/>
 <meta name="geo.placename" content="Mandelieu-la-Napoule"/>
 <meta name="geo.position" content="43.5469;6.9386"/>
@@ -64,59 +77,66 @@
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="South Boat"/>
-<meta property="og:title" content="South Boat — Location et entretien de bateaux à Mandelieu"/>
-<meta property="og:description" content="South Boat Location : bateaux avec ou sans skipper vers l'Estérel, Cannes et Lérins. South Boat Services : entretien, nettoyage, lustrage, antifouling."/>
+<meta property="og:title" content="South Boat - Location et entretien de bateaux à Mandelieu"/>
+<meta property="og:description" content="South Boat à Mandelieu-la-Napoule : location de bateaux avec ou sans skipper vers l'Estérel, Cannes et Lérins, et entretien de bateaux (nettoyage, lustrage, antifouling)."/>
 <meta property="og:url" content="https://south-boat.com/"/>
-<meta property="og:image" content="https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg"/>
-<meta property="og:image:width" content="1600"/>
-<meta property="og:image:height" content="1067"/>
-<meta property="og:image:alt" content="South Boat — Location de bateau à Mandelieu sur la Côte d'Azur"/>
+<meta property="og:image" content="https://south-boat.com/images/drone/bateau-navigation-poster-video.jpg"/>
+<meta property="og:image:alt" content="Le bateau South Boat en navigation au large de Mandelieu-la-Napoule"/>
 <meta property="og:locale" content="fr_FR"/>
-<meta property="og:locale:alternate" content="en_US"/>
 
-<!-- Twitter Card -->
+<!-- Twitter / X (ne lit pas les balises og:title / og:description) -->
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="South Boat — Location et entretien de bateaux à Mandelieu"/>
-<meta name="twitter:description" content="Location de bateaux avec ou sans skipper, et entretien de bateaux à Mandelieu-la-Napoule."/>
-<meta name="twitter:image" content="https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg"/>
+<meta name="twitter:title" content="South Boat - Location et entretien de bateaux à Mandelieu"/>
+<meta name="twitter:description" content="South Boat à Mandelieu-la-Napoule : location de bateaux avec ou sans skipper vers l'Estérel, Cannes et Lérins, et entretien de bateaux (nettoyage, lustrage, antifouling)."/>
+<meta name="twitter:image" content="https://south-boat.com/images/drone/bateau-navigation-poster-video.jpg"/>
+<meta name="twitter:image:alt" content="Le bateau South Boat en navigation au large de Mandelieu-la-Napoule"/>
 
-<link rel="preconnect" href="https://images.unsplash.com"/>
-<link rel="dns-prefetch" href="https://images.unsplash.com"/>
 <!-- Polices auto-hébergées (Inter + Fraunces) : plus aucune requête vers Google,
      donc 2 connexions externes en moins sur le chemin critique. Le navigateur
-     ne télécharge que le sous-ensemble « latin » (~113 Ko) pour du texte français. -->
-<!-- Les deux polices réellement utilisées en français (les variantes « latin-ext »
-     ne sont jamais téléchargées grâce à unicode-range). Sans ce preload, le
-     navigateur ne les découvre qu'après avoir lu fonts.css : le texte s'affiche
-     alors avec un temps de retard. -->
+     ne télécharge que le sous-ensemble « latin » (~113 Ko) pour du texte français.
+     Sans ce preload, le navigateur ne les découvre qu'après avoir lu fonts.css :
+     le texte s'affiche alors avec un temps de retard. -->
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="fonts/fraunces-latin.woff2" crossorigin/>
-<link rel="stylesheet" href="fonts.css?v=20260714b"/>
-<link rel="stylesheet" href="styles.css?v=20261130k"/>
+<link rel="stylesheet" href="fonts.css?v=20261203a"/>
+<link rel="stylesheet" href="styles.css?v=20261203g"/>
 
-<!-- JSON-LD : LocalBusiness (Google Business, Maps, SERP enrichi) -->
+<!-- JSON-LD présent sur TOUTES les pages : l'entreprise et le site.
+     Les données propres à une page (Product pour le bateau, Service pour
+     l'entretien, Article pour le blog, FAQ, fil d'Ariane…) sont ajoutées par
+     la page elle-même (window.useJsonLd) et figées par le pré-rendu.
+     Pas de « Product » ici : un produit n'a de sens que sur la fiche du bateau. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "BoatRental"],
+  "@type": "LocalBusiness",
   "@id": "https://south-boat.com/#business",
   "name": "South Boat",
-  "description": "Location de bateaux familiaux au départ de Mandelieu-la-Napoule (South Boat Location), avec ou sans skipper, vers l'Estérel, Cannes et les îles de Lérins ; entretien et nettoyage de bateaux (South Boat Services) : nettoyage extérieur et intérieur, lustrage, antifouling, gelcoat.",
-  "alternateName": ["South Boat Location", "South Boat Services", "South Boat Entretien"],
+  "alternateName": ["South Boat Location", "South Boat Services"],
+  "description": "Location de bateaux avec ou sans skipper au départ du port de Mandelieu-la-Napoule, vers l'Estérel, Cannes et les îles de Lérins, et entretien de bateaux : nettoyage extérieur et intérieur, lustrage, réparation du gelcoat, antifouling.",
   "url": "https://south-boat.com/",
-  "image": "https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg",
-  "logo": "https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg",
+  "logo": {
+    "@type": "ImageObject",
+    "@id": "https://south-boat.com/#logo",
+    "url": "https://south-boat.com/images/logo-south-boat.png",
+    "contentUrl": "https://south-boat.com/images/logo-south-boat.png",
+    "width": 800,
+    "height": 587,
+    "caption": "South Boat"
+  },
+  "image": [
+    "https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg",
+    "https://south-boat.com/images/drone/bateau-eau-turquoise-esterel-vue-drone.jpg",
+    "https://south-boat.com/images/mochi/entretien-nettoyage-bateau-mandelieu.jpg"
+  ],
   "telephone": "+33634491621",
   "email": "contact@south-boat.com",
   "priceRange": "€€",
   "currenciesAccepted": "EUR",
-  "paymentAccepted": "Virement bancaire, Carte bancaire",
-  "sameAs": [
-    "https://www.instagram.com/south_boat_/",
-    "https://south-boat.fr/"
-  ],
+  "paymentAccepted": "Carte bancaire, virement bancaire",
   "address": {
     "@type": "PostalAddress",
+    "streetAddress": "Port de Mandelieu-La Napoule, quai visiteur",
     "addressLocality": "Mandelieu-la-Napoule",
     "postalCode": "06210",
     "addressRegion": "Provence-Alpes-Côte d'Azur",
@@ -127,64 +147,46 @@
     "latitude": 43.5469,
     "longitude": 6.9386
   },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=Port+de+Mandelieu+quai+visiteur",
   "areaServed": [
-    { "@type": "Place", "name": "Mandelieu-la-Napoule" },
-    { "@type": "Place", "name": "Cannes" },
+    { "@type": "City", "name": "Mandelieu-la-Napoule" },
+    { "@type": "City", "name": "Cannes" },
+    { "@type": "City", "name": "Théoule-sur-Mer" },
     { "@type": "Place", "name": "Massif de l'Estérel" },
-    { "@type": "Place", "name": "Îles de Lérins" },
-    { "@type": "Place", "name": "Côte d'Azur" }
+    { "@type": "Place", "name": "Îles de Lérins" }
   ],
   "openingHoursSpecification": [{
     "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     "opens": "08:00",
     "closes": "19:00"
-  }]
+  }],
+  "founder": [
+    { "@type": "Person", "name": "Maxim Camilo" },
+    { "@type": "Person", "name": "Vincent Condo" }
+  ],
+  "sameAs": [
+    "https://www.instagram.com/south_boat_/"
+  ]
 }
 </script>
-
-<!-- JSON-LD : WebSite (nom du site affiché par Google au-dessus du résultat) -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": "https://south-boat.com/#website",
   "name": "South Boat",
-  "alternateName": ["South Boat Location", "South Boat Services", "South Boat Entretien", "south-boat.com"],
+  "alternateName": ["South Boat Location", "South Boat Services", "south-boat.com"],
   "url": "https://south-boat.com/",
   "inLanguage": "fr-FR",
   "publisher": { "@id": "https://south-boat.com/#business" }
 }
 </script>
-
-<!-- JSON-LD : Product (le bateau Mochi) -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "Mochi — Day cruiser à louer à Mandelieu",
-  "description": "Day cruiser de 7,15 m, capacité 8 personnes, avec ou sans skipper. Élégance méditerranéenne et confort à bord. Idéal pour une journée en famille au large des calanques de l'Estérel.",
-  "image": [
-    "https://south-boat.com/images/mochi/location-bateau-mandelieu-south-boat.jpg",
-    "https://south-boat.com/images/mochi/bateau-mer-cote-azur.jpg",
-    "https://south-boat.com/images/mochi/interieur-bateau-mochi-location.jpg"
-  ],
-  "brand": { "@type": "Brand", "name": "South Boat" },
-  "category": "Location de bateau",
-  "offers": {
-    "@type": "Offer",
-    "price": "435",
-    "priceCurrency": "EUR",
-    "availability": "https://schema.org/InStock",
-    "url": "https://south-boat.com/bateau/1",
-    "priceValidUntil": "2026-12-31"
-  }
-}
-</script>
 </head>
 <body>
-<!-- Restaure l'URL d'origine après le rebond via 404.html (nécessaire sur GitHub Pages, inoffensif ailleurs) -->
-<script>
+<!-- Préprod GitHub Pages uniquement : restaure l'URL d'origine après le rebond
+     via 404.html. Le pré-rendu de production retire ce script (data-prerender). -->
+<script data-prerender="preprod">
 (function () {
   var redirect = sessionStorage.redirect;
   delete sessionStorage.redirect;
@@ -195,19 +197,21 @@
 </script>
 <div id="root"></div>
 
-<!-- Contenu de secours pour les crawlers SEO (si JavaScript désactivé) -->
-<noscript>
+<!-- Contenu de secours si JavaScript est désactivé (préprod, aperçu local).
+     En production, chaque page est déjà pré-rendue en HTML complet : le
+     pré-rendu retire ce bloc pour ne pas doubler le titre H1. -->
+<noscript data-prerender="noscript">
 <header>
-<h1>South Boat — Location et entretien de bateaux à Mandelieu-la-Napoule</h1>
+<h1>South Boat : location et entretien de bateaux à Mandelieu-la-Napoule</h1>
 <p>Deux univers au départ du port de Mandelieu, sur la Côte d'Azur : la location de bateaux et l'entretien de bateaux.</p>
 <nav>
-<a href="/location-bateau">South Boat Location — louer un bateau</a> ·
-<a href="/entretien-bateau">South Boat Services — faire entretenir son bateau</a>
+<a href="/location-bateau">South Boat Location : louer un bateau</a> ·
+<a href="/entretien-bateau">South Boat Services : faire entretenir son bateau</a>
 </nav>
 </header>
 <main>
 <h2><a href="/location-bateau">South Boat Location</a> : location de bateaux à Mandelieu</h2>
-<p><strong>Mochi</strong> — Day cruiser de 7,15 m, jusqu'à 8 personnes, à partir de 435 € la journée (320 € la demi-journée). Avec ou sans skipper. Port de départ : Port de Mandelieu, 06210 Mandelieu-la-Napoule.</p>
+<p><strong>Mochi</strong> : day cruiser de 7,15 m, jusqu'à 8 personnes, à partir de 435 € la journée (320 € la demi-journée). Avec ou sans skipper. Port de départ : Port de Mandelieu, 06210 Mandelieu-la-Napoule.</p>
 <ul>
 <li>Massif de l'Estérel et ses calanques (Cap Roux, Trayas, calanque de Maubois)</li>
 <li>Baie de Cannes</li>
@@ -223,7 +227,7 @@
 <li><a href="/entretien-bateau/antifouling">Traitement antifouling</a></li>
 <li><a href="/entretien-bateau/nettoyage-interieur">Entretien intérieur (sur demande)</a></li>
 </ul>
-<p>Contact 7j/7 de 8h à 19h au 06 34 49 16 21 — contact@south-boat.com.</p>
+<p>Contact 7j/7 de 8h à 19h au 06 34 49 16 21 ou contact@south-boat.com.</p>
 </main>
 </noscript>
 
@@ -234,15 +238,16 @@
      Plus de Babel dans le navigateur : chargement beaucoup plus rapide (Core Web Vitals). -->
 <script defer src="cal-api.js?v=20260716a"></script>
 <script defer src="mollie-api.js?v=20260716a"></script>
-<script defer src="articles.js?v=20260907b"></script>
-<script defer src="entretien-prestations.js?v=20261124a"></script>
+<script defer src="articles.js?v=20261203b"></script>
+<script defer src="entretien-prestations.js?v=20261203a"></script>
+<script defer src="avis-clients.js?v=20261203a"></script>
 <script defer src="dist/tweaks-panel.js?v=20260716a"></script>
-<script defer src="dist/app.js?v=20261130b"></script>
-<script defer src="dist/pages.js?v=20261130b"></script>
-<script defer src="dist/planning.js?v=20261130k"></script>
-<script defer src="dist/fireworks.js?v=20261130b"></script>
-<script defer src="dist/entretien.js?v=20261130c"></script>
-<script defer src="dist/portail.js?v=20261129z"></script>
-<script defer src="dist/boot.js?v=20261130e"></script>
+<script defer src="dist/app.js?v=20261203b"></script>
+<script defer src="dist/pages.js?v=20261203k"></script>
+<script defer src="dist/planning.js?v=20261203a"></script>
+<script defer src="dist/fireworks.js?v=20261203a"></script>
+<script defer src="dist/entretien.js?v=20261203a"></script>
+<script defer src="dist/portail.js?v=20261203a"></script>
+<script defer src="dist/boot.js?v=20261203a"></script>
 </body>
 </html>

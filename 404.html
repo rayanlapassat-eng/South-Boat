@@ -1,11 +1,15 @@
 <!doctype html>
-<html>
+<html lang="fr">
 <head>
 <meta charset="utf-8"/>
+<meta name="robots" content="noindex, nofollow"/>
 <title>South Boat</title>
+<!-- PRÉPROD GITHUB PAGES UNIQUEMENT.
+     Technique « SPA sur GitHub Pages » : on mémorise l'URL demandée puis on
+     redirige vers la racine, qui restaure ensuite cette URL (index.html).
+     En production (Hostinger), ce fichier est REMPLACÉ par une vraie page
+     « introuvable » pré-rendue, servie avec le code HTTP 404 (npm run deploy). -->
 <script>
-  // Technique standard "SPA sur GitHub Pages" : on mémorise l'URL demandée
-  // puis on redirige vers la racine, qui restaure ensuite cette URL via history.replaceState.
   sessionStorage.redirect = location.href;
   var base = location.pathname.startsWith("/South-Boat") ? "/South-Boat/" : "/";
   location.replace(base);

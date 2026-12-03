@@ -1,11 +1,11 @@
 /* ============================================================
-   CAP SUD — CARNET DE BORD
+   CAP SUD : CARNET DE BORD
    ============================================================
    AJOUTER UN NOUVEL ARTICLE :
    1. Copier un bloc { ... } existant ci-dessous
    2. Modifier les champs (id unique, date, titre, image, etc.)
    3. Placer le nouvel article EN HAUT du tableau (le plus récent en premier)
-   4. Enregistrer le fichier — l'article apparait automatiquement
+   4. Enregistrer le fichier : l'article apparait automatiquement
       sur la page Cap Sud et en page d'accueil.
 
    CE QU'ON PEUT METTRE DANS « content » :
@@ -103,15 +103,15 @@ const ARTICLES = [
       "Pour les plaisanciers installés à Mandelieu-la-Napoule, le Cannes Yachting Festival est particulièrement facile à intégrer à une journée sur la Côte d'Azur.",
       "En quelques kilomètres, on passe de l'univers nautique de Mandelieu à l'effervescence des pontons cannois. Une proximité qui permet de profiter du salon, de découvrir les nouveautés et de revenir ensuite vers son port ou son bateau sans transformer la sortie en véritable expédition.",
       "Pour South Boat, cette proximité avec Cannes est aussi l'occasion de rester au contact de l'actualité du nautisme et des attentes des plaisanciers de la région.",
-      "Que vous soyez propriétaire, futur acquéreur ou simplement amateur de sorties en mer, le Festival constitue un bon prétexte pour venir découvrir les nouveautés et échanger avec les professionnels du secteur.",
-      "Et si la visite des pontons vous donne envie de passer de la découverte à la navigation, South Boat à Mandelieu est là pour vous accompagner, que ce soit pour une location de bateau ou pour l'entretien et le nettoyage de votre embarcation.",
+      "Propriétaires, futurs acheteurs et amateurs de sorties en mer y découvrent les nouveautés de la saison et y rencontrent les chantiers et les professionnels du secteur.",
+      "Après les pontons, vous pouvez passer à la pratique : South Boat loue le Mochi au départ du port de Mandelieu, et entretient et nettoie les bateaux des propriétaires de la région.",
 
       {
         encadre: {
-          titre: "Cannes Yachting Festival 2026 — les informations essentielles",
+          titre: "Cannes Yachting Festival 2026 : les informations essentielles",
           lignes: [
             { intitule: "Dates", valeur: "Du mardi 8 au dimanche 13 septembre 2026" },
-            { intitule: "Lieu", valeur: "Cannes — Vieux Port et Port Canto" },
+            { intitule: "Lieu", valeur: "Cannes, Vieux Port et Port Canto" },
             { intitule: "Sur place", valeur: "Les deux sites se rejoignent à pied, par la Croisette" },
             { intitule: "Depuis Mandelieu", valeur: "Une dizaine de kilomètres depuis le Port de Mandelieu" }
           ]
@@ -147,7 +147,7 @@ const ARTICLES = [
     date: "2026-06-19",
     author: "L'équipage South Boat",
     cover: "/images/drone/corniche-or-esterel-panorama.jpg",
-    excerpt: "Criques cachées, falaises rouges et eaux turquoise — partez à la découverte du massif de l'Estérel depuis Mandelieu-la-Napoule.",
+    excerpt: "Criques cachées, falaises rouges et eaux turquoise : partez à la découverte du massif de l'Estérel depuis Mandelieu-la-Napoule.",
     content: [
       "Quand on visite la Côte d'Azur, on pense souvent aux plages, aux villages perchés ou aux routes qui longent le littoral. Pourtant, une partie des plus beaux paysages se découvre depuis la mer. En choisissant une location de bateau à Mandelieu, vous accédez rapidement aux criques du massif de l'Estérel, à ses falaises rouges et à des coins bien plus difficiles à rejoindre par la terre.",
       "Chez South Boat, nous proposons des bateaux à louer au départ de Mandelieu-la-Napoule pour une sortie en mer simple, sécurisée et adaptée aussi bien aux vacanciers qu'aux habitants de la région.",

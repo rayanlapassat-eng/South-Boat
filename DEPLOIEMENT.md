@@ -4,20 +4,71 @@
 
 Le site doit être servi **à la racine** du domaine `south-boat.com` (hébergement PHP/Apache).
 
-**Fichiers à téléverser** dans `public_html/` :
+### La règle d'or : on téléverse le dossier `deploy/`, jamais les fichiers source
 
-- `index.html`, `404.html`, `styles.css`
-- `robots.txt`, `sitemap.xml`, `.htaccess`
-- `cal-api.js`, `articles.js`, `entretien-prestations.js`
-- `cal-proxy.php` (+ `cal-config.php` créé à partir de `cal-config.example.php`)
-- le dossier **`dist/`** (JavaScript compilé — indispensable)
-- le dossier **`images/`**
-- le dossier **`videos/`** (vidéos drone du hero, de la fiche bateau et des feux d'artifice — ~10 Mo)
+```bash
+npm install        # une seule fois (Babel + puppeteer-core)
+npm run deploy     # compile les .jsx, puis fabrique le dossier deploy/
+```
 
-> ⚠️ Le dossier `videos/` est **obligatoire**. S'il manque, les vidéos ne
-> s'affichent pas et **aucune erreur n'est visible** : le `.htaccess` renvoie
-> `index.html` pour tout fichier absent, donc le navigateur reçoit du HTML à la
-> place du MP4 et se contente d'afficher la photo de remplacement (`poster`).
+`npm run deploy` ouvre chaque page du site dans Chrome (celui du Mac) et
+enregistre son HTML final : **une vraie page par adresse**, avec son propre
+titre, sa description, son canonical, ses balises Open Graph / Twitter, ses
+données structurées et son texte. Google, Facebook, WhatsApp ou LinkedIn
+lisent ainsi chaque page sans exécuter le JavaScript.
+
+Le script vérifie tout seul, et **refuse de terminer** s'il trouve un problème :
+page sans titre ou sans description, titre en double, canonical faux, page
+non indexable par erreur, lien interne cassé, image du sitemap absente, page
+manquante dans `sitemap.xml`, fichier de clés copié par erreur.
+
+Ensuite : **téléverser le CONTENU de `deploy/`** dans `public_html/`
+(`index.html`, `404.html`, `_pages/`, `dist/`, `images/`, `videos/`,
+`.htaccess`...). Ne rien téléverser d'autre.
+
+> ⚠️ **Fichiers de clés** : `cal-config.php` et `mollie-config.php` ne sont
+> **jamais** dans `deploy/` (ils contiennent les clés d'API). Ils restent sur
+> le serveur, créés une fois à partir des `*.example.php`. Si votre logiciel
+> FTP propose de « synchroniser » en supprimant les fichiers absents en local,
+> **refusez** : il effacerait ces deux fichiers.
+
+> ⚠️ **Toute modification** (un `.jsx`, `articles.js`, `entretien-prestations.js`,
+> `avis-clients.js`, `styles.css`, une photo) demande de relancer
+> `npm run deploy` puis de re-téléverser. Sinon les pages figées montrent
+> l'ancienne version à Google, et **un nouvel article répond « 404 »** tant
+> que sa page n'a pas été fabriquée.
+
+### Tester avant de téléverser (facultatif, recommandé)
+
+```bash
+bash scripts/tester-deploy.sh
+```
+
+Sert `deploy/` sur http://127.0.0.1:8099 avec le vrai Apache du Mac et le
+`.htaccess` de production (sans les redirections vers https://south-boat.com).
+On y vérifie les codes : une page existante répond 200, `/contact/` redirige
+vers `/contact` (301), une adresse inventée répond 404.
+
+### Comment le serveur trouve les pages (`.htaccess`)
+
+| Adresse demandée | Fichier servi | Code |
+|---|---|---|
+| `/` | `index.html` (portail) | 200 |
+| `/contact`, `/bateau/1`, `/cap-sud/<article>`... | `_pages/contact.html`, `_pages/bateau/1.html`... | 200 |
+| `/contact/` ou `/index.html` | redirection vers `/contact` ou `/` | 301 |
+| adresse inconnue, fiche inexistante (`/bateau/99`) | `404.html` (page « introuvable ») | **404** |
+| fichier absent (`/images/x.jpg`) | `404.html` | 404 |
+
+Avant, toute adresse inconnue renvoyait la page d'accueil avec un code 200 :
+Google y voyait des copies de l'accueil (« soft 404 »). C'est corrigé.
+
+### Préprod GitHub Pages : jamais indexée
+
+La préprod (GitHub Pages) sert les fichiers **source** : `index.html` y est
+figé en `noindex, nofollow`, et le JavaScript garde `noindex` sur toute autre
+adresse que south-boat.com. Seul `deploy/` (fabriqué pour south-boat.com)
+passe les pages en `index, follow`. `deploy/` est exclu de Git (`.gitignore`) :
+ne jamais le pousser sur GitHub.
 
 ## 1 bis. Les tailles multiples des photos (important)
 
@@ -49,12 +100,10 @@ cwebp -q 80 photo-400.jpg -o photo-400.jpg.webp
 > Pour **remplacer** une photo, changer son nom de fichier — sinon les
 > visiteurs déjà venus continueront de voir l'ancienne.
 
-**À NE PAS téléverser :**
-
-- `node_modules/` (très lourd, inutile en production)
-- les fichiers source `*.jsx` (`app.jsx`, `pages.jsx`, `planning.jsx`, `fireworks.jsx`, `entretien.jsx`, `portail.jsx`, `tweaks-panel.jsx`, `boot.jsx`) — facultatifs, seul `dist/` est utilisé
-- `South-Boat-standalone.html` et `South Boat.html` (anciennes versions — risque de contenu dupliqué)
-- `package.json`, `package-lock.json`, ce fichier
+**À NE PAS téléverser :** tout ce qui n'est pas dans `deploy/` (sources
+`.jsx`, `node_modules/`, anciennes versions `South Boat.html` et
+`South-Boat-standalone.html`, ce fichier...). Le script n'y copie que le
+nécessaire.
 
 ## 2. Les deux domaines (south-boat.com + south-boat.fr)
 
@@ -75,7 +124,7 @@ Le fichier `.htaccess` redirige automatiquement en 301 :
 | `/location-bateau` | Accueil de **South Boat Location** (l'ancienne page d'accueil) |
 | `/catalogue`, `/disponibilites`, `/feux-artifice`, `/cap-sud`… | Pages de l'univers Location |
 | `/entretien-bateau` | Accueil de **South Boat Entretien** : un bouton par prestation, forfaits, FAQ, devis |
-| `/entretien-bateau/<id>` | Une page par prestation (`nettoyage-exterieur`, `lustrage`, `antifouling`, `gelcoat-chromes`, `nettoyage-interieur`) |
+| `/entretien-bateau/<id>` | Une page par prestation (`nettoyage-exterieur`, `lustrage`, `antifouling`, `nettoyage-interieur` ; l'ancienne `gelcoat-chromes` redirige vers `lustrage`) |
 
 - Chaque univers a **son menu et son code couleur** : bleu pour la Location,
   vert d'eau pour l'Entretien. Les couleurs se changent à un seul endroit, en
@@ -88,8 +137,10 @@ Le fichier `.htaccess` redirige automatiquement en 301 :
 ## 4. Modifier le site
 
 ### Ajouter / modifier un article (cas courant)
-Éditer **`articles.js`** directement (fichier texte simple), puis re-téléverser ce seul fichier.
-Aucune compilation nécessaire.
+Éditer **`articles.js`** directement (fichier texte simple), puis lancer
+`npm run deploy` et re-téléverser `deploy/` : la page du nouvel article est
+fabriquée à ce moment-là (sans cela, son adresse répond 404). Ajouter aussi
+son adresse dans `sitemap.xml` (le script le rappelle s'il manque).
 
 ### « L'article du moment » : rotation automatique chaque semaine
 
@@ -125,7 +176,7 @@ unite: "€ / m",
 ```
 
 La carte affiche alors « À partir de 150 € / m » (« From 150 € / m » en anglais).
-Re-téléverser ce seul fichier, en incrémentant son `?v=` dans `index.html`.
+Incrémenter son `?v=` dans `index.html`, puis `npm run deploy` et re-téléverser `deploy/`.
 
 Pour mettre une **photo** en haut de la page d'une prestation (à la place du
 visuel coloré), remplacer `photo: null,` par son chemin, par exemple
@@ -144,7 +195,8 @@ npm install      # une seule fois
 npm run build    # régénère le dossier dist/
 ```
 
-Puis re-téléverser le dossier `dist/`.
+En pratique, `npm run deploy` fait la compilation ET le pré-rendu : c'est
+la seule commande à retenir. Puis re-téléverser `deploy/`.
 
 > ⚠️ Important : modifier un `.jsx` sans lancer `npm run build` n'a **aucun effet** en ligne (le site charge `dist/`, pas les `.jsx`). Pensez aussi à incrémenter le `?v=...` dans `index.html` pour forcer le rafraîchissement du cache.
 
@@ -157,3 +209,22 @@ Puis re-téléverser le dossier `dist/`.
    `/location-bateau` et `/entretien-bateau`.
 3. Créer/réclamer la fiche **Google Business Profile** (Mandelieu) — cohérente avec le JSON-LD (nom, téléphone, adresse).
 4. À faire encore : pages **Mentions légales / CGV / Politique de confidentialité (RGPD)** — obligatoires en France.
+
+## 5 bis. En attente du client (décembre 2026)
+
+- **Adresse exacte du port de départ** : le JSON-LD de `index.html`
+  (`streetAddress`) porte une adresse provisoire, « Port de Mandelieu-La Napoule,
+  quai visiteur ». La remplacer par la rue et le code postal exacts dès que le
+  client les donne, puis `npm run deploy`.
+- **Vrais avis clients** : voir § 6.
+- **Textes à la voix du client** (page À propos, article « Cap sur l'histoire ») :
+  quelques formules toutes faites restent, à revoir avec lui.
+
+## 6. Avis clients
+
+Le bloc « Avis de nos clients » de la page Location est prêt mais **masqué**
+tant que `avis-clients.js` est vide. On n'y met que de vrais avis (Google,
+message d'un client), avec son accord : prénom + initiale, texte exact, note,
+mois de la sortie, source. Le mode d'emploi est en tête du fichier. Ensuite :
+incrémenter le `?v=` de `avis-clients.js` dans `index.html`, `npm run deploy`,
+re-téléverser.

@@ -63,15 +63,15 @@ const BOATS = [
   name: "Bateau à venir",
   type: "Open premium",
   capacity: 8,
-  length: "—",
+  length: "-",
   year: 2026,
   port: "Mandelieu",
   price: 0,
   rating: 0,
   reviews: 0,
-  crew: "—",
+  crew: "-",
   comingSoon: true,
-  images: ["https://images.unsplash.com/photo-1540946485063-a40da27545f8?w=1600&q=80"],
+  images: ["images/drone/bateau-vue-drone-zenith-mandelieu-800.jpg"],
   description: "",
   features: []
 },
@@ -80,15 +80,15 @@ const BOATS = [
   name: "Bateau à venir",
   type: "Familial",
   capacity: 8,
-  length: "—",
+  length: "-",
   year: 2026,
   port: "Mandelieu",
   price: 0,
   rating: 0,
   reviews: 0,
-  crew: "—",
+  crew: "-",
   comingSoon: true,
-  images: ["https://images.unsplash.com/photo-1542902093-d55926049754?w=1600&q=80"],
+  images: ["images/mochi/yachts-marina-mandelieu-800.jpg"],
   description: "",
   features: []
 }];
@@ -99,6 +99,25 @@ const PORTS = ["Mandelieu"];
 // ============ ROUTING (clean URLs) ============
 // Repo subfolder when hosted on GitHub Pages (ex: /South-Boat). Empty "" once on a real domain (Hostinger, etc).
 const BASE_PATH = window.location.pathname.startsWith("/South-Boat") ? "/South-Boat" : "";
+
+// ============ SEO : DOMAINE OFFICIEL ============
+// Toutes les URL données à Google (canonical, og:url, JSON-LD, fil d'Ariane)
+// pointent vers le site officiel, même quand la page est servie ailleurs
+// (préprod GitHub Pages, aperçu local, pré-rendu). Sinon la préprod se déclare
+// elle-même canonique et fait concurrence au vrai site.
+const SITE_URL = "https://south-boat.com";
+// Vrai uniquement sur le site officiel. Partout ailleurs (préprod, local), les
+// pages sont en « noindex, nofollow » : voir boot.jsx et index.html.
+const EST_PROD = /^(www\.)?south-boat\.com$/.test(window.location.hostname);
+// Chemin local (« images/x.jpg », « /South-Boat/images/x.jpg ») → URL absolue
+// sur le domaine officiel. Les URL externes restent telles quelles.
+const urlAbsolue = (p) => {
+  if (!p) return SITE_URL + "/";
+  if (/^https?:\/\//.test(p)) return p;
+  let chemin = p.replace(/^\/+/, "/");
+  if (BASE_PATH && chemin.startsWith(BASE_PATH + "/")) chemin = chemin.slice(BASE_PATH.length);
+  return SITE_URL + (chemin.startsWith("/") ? chemin : "/" + chemin);
+};
 
 // ============ ASSET URL ============
 // Résout les chemins d'images locaux en URL absolue (racine du site) pour qu'ils
@@ -314,38 +333,59 @@ function pageToPath(page) {
   return BASE_PATH + path;
 }
 
+// Adresse inconnue → vraie page « introuvable » (jamais l'accueil en douce :
+// Google y verrait des milliers de doublons de la page d'accueil, des « soft 404 »).
+// Côté serveur, le .htaccess renvoie en plus le code HTTP 404 (voir DEPLOIEMENT.md).
+const PAGE_INTROUVABLE = { name: "notfound" };
+
+// Identifiants valides de chaque type de page. Lus au moment de l'appel :
+// articles.js, entretien-prestations.js et pages.js sont alors chargés.
+function idsValides(type) {
+  switch (type) {
+    case "bateau": return BOATS.filter((b) => !b.comingSoon).map((b) => String(b.id));
+    case "prestation": return ((window.ENTRETIEN && window.ENTRETIEN.prestations) || []).map((p) => p.id);
+    case "article": return (window.ARTICLES || []).flatMap((a) => [a.id, a.slug]).filter(Boolean);
+    case "itineraire": return (typeof ITINERARIES !== "undefined" ? ITINERARIES : []).map((x) => x.id);
+    default: return [];
+  }
+}
+
 function pathToPage(pathname, search) {
   let p = pathname;
   if (BASE_PATH && p.startsWith(BASE_PATH)) p = p.slice(BASE_PATH.length);
   const parts = p.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
   const params = new URLSearchParams(search || "");
   if (parts.length === 0) return { name: "accueil" };
+  // Une page simple n'a qu'un segment (/contact), une fiche en a deux (/bateau/1).
+  const simple = (page) => (parts.length === 1 ? page : PAGE_INTROUVABLE);
+  const fiche = (type, page) => (parts.length === 2 && idsValides(type).includes(parts[1]) ? page : PAGE_INTROUVABLE);
   switch (parts[0]) {
-    case "location-bateau": return { name: "home" };
-    case "catalogue": return { name: "catalog" };
+    case "location-bateau": return simple({ name: "home" });
+    case "catalogue": return simple({ name: "catalog" });
     case "disponibilites": {
+      if (parts.length > 1) return PAGE_INTROUVABLE;
       const page = { name: "planning" };
       if (params.get("date")) page.date = params.get("date");
       return page;
     }
-    case "feux-artifice": return { name: "fireworks" };
-    case "entretien-bateau": return parts[1] ? { name: "entretien-prestation", id: parts[1] } : { name: "entretien" };
-    case "bateau": return parts[1] ? { name: "detail", id: +parts[1] || parts[1] } : { name: "catalog" };
+    case "feux-artifice": return simple({ name: "fireworks" });
+    case "entretien-bateau": return parts[1] ? fiche("prestation", { name: "entretien-prestation", id: parts[1] }) : simple({ name: "entretien" });
+    case "bateau": return fiche("bateau", { name: "detail", id: +parts[1] || parts[1] });
     case "reservation": {
-      if (!parts[1]) return { name: "catalog" };
-      const page = { name: "booking", id: +parts[1] || parts[1] };
+      const page = fiche("bateau", { name: "booking", id: +parts[1] || parts[1] });
+      if (page.name !== "booking") return page;
       if (params.get("date")) page.date = params.get("date");
       if (params.get("slot")) page.slot = params.get("slot");
       return page;
     }
-    case "a-propos": return { name: "about" };
-    case "contact": return { name: "contact" };
-    case "cap-sud": return parts[1] ? { name: "capsud-article", id: parts[1] } : { name: "capsud" };
-    case "itineraire": return parts[1] ? { name: "itinerary", id: parts[1] } : { name: "home" };
-    case "cgv": return { name: "cgv" };
-    case "mentions-legales": return { name: "legal" };
-    case "confidentialite": return { name: "privacy" };
-    default: return { name: "accueil" };
+    case "a-propos": return simple({ name: "about" });
+    case "contact": return simple({ name: "contact" });
+    case "cap-sud": return parts[1] ? fiche("article", { name: "capsud-article", id: parts[1] }) : simple({ name: "capsud" });
+    case "itineraire": return fiche("itineraire", { name: "itinerary", id: parts[1] });
+    case "cgv": return simple({ name: "cgv" });
+    case "mentions-legales": return simple({ name: "legal" });
+    case "confidentialite": return simple({ name: "privacy" });
+    default: return PAGE_INTROUVABLE;
   }
 }
 
@@ -375,7 +415,6 @@ const Icon = ({ name, size = 18 }) => {
     check: <path d="M20 6L9 17l-5-5" />,
     anchor: <><circle cx="12" cy="5" r="3" /><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3" /></>,
     shield: <path d="M12 2L4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3z" />,
-    sparkle: <path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M5 19l4-4M15 9l4-4" />,
     close: <><path d="M18 6L6 18M6 6l18 18" /></>,
     menu: <><path d="M3 6h18M3 12h18M3 18h18" /></>,
     chev: <path d="M9 18l6-6-6-6" />,
@@ -389,6 +428,9 @@ const Icon = ({ name, size = 18 }) => {
     bateau: <><path d="M2 10.5h15.5L22 8.5c-1 3.2-3.2 5.5-6.5 6H4.5z" /><path d="M6.5 10.5 8 7.5h4.5l2.5 3" /><path d="M1.5 18c1.25 0 1.75-1 3-1s1.75 1 3 1 1.75-1 3-1 1.75 1 3 1 1.75-1 3-1 1.75 1 3 1 1.75-1 3-1" /></>,
     goutte: <><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.32 0z" /><path d="M8.5 14.5a3.5 3.5 0 0 0 3.5 3.5" /></>,
     brillance: <><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z" /><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></>,
+    // Polisseuse vue de profil (lustrage) : remplace les étoiles « brillance »,
+    // pictogramme passe-partout des templates générés par IA.
+    lustrage: <><path d="M4 17h16" /><path d="M6 17a6 3 0 0 1 12 0" /><path d="M12 14V8" /><path d="M8 8h8" /><path d="M16 8l3-3" /></>,
     carene: <><path d="M2 9h20l-3 8H5z" /><path d="M7 9V6h7l3 3" /><path d="M2 21c2-1.3 4-1.3 6 0s4 1.3 6 0 4-1.3 6 0" /></>,
     outil: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />,
     cabine: <><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8" /><path d="M3 16h18" /><path d="M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" /></>,
@@ -495,7 +537,7 @@ function Nav({ page, setPage, univers }) {
   return (
     <header className="nav">
       <div className="nav-inner">
-        <a className="logo" {...lienInterne({ name: "accueil" }, aller)} aria-label={t("South Boat — accueil", "South Boat — home")}>
+        <a className="logo" {...lienInterne({ name: "accueil" }, aller)} aria-label={t("South Boat, accueil", "South Boat, home")}>
           <Logo univers={univers} />
         </a>
         <nav className="nav-links" aria-label={t("Menu principal", "Main menu")}>
@@ -536,7 +578,7 @@ function Nav({ page, setPage, univers }) {
             <span className="lang-sep">|</span>
             <span className={t.lang === "en" ? "lang-on" : "lang-off"}>EN</span>
           </button>
-          <a className="btn btn-primary nav-cta" {...lienInterne(cta.page, aller)} style={{ borderRadius: "999px" }}>
+          <a className="btn btn-primary nav-cta" {...lienInterne(cta.page, aller)}>
             {cta.label}
           </a>
           <button className="hamburger-btn" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu" aria-expanded={mobileOpen}>
@@ -623,13 +665,13 @@ function Breadcrumb({ trail, setPage }) {
   // SEO : JSON-LD BreadcrumbList (fil d'Ariane enrichi dans les résultats Google)
   const trailKey = trail.map((i) => i.label).join(">");
   useEffect(() => {
-    const origin = window.location.origin;
+    const origin = SITE_URL;
     const ld = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "itemListElement": trail.map((item, i) => {
         const el = { "@type": "ListItem", "position": i + 1, "name": item.label };
-        if (item.page) el.item = origin + window.pageToPath(item.page);
+        if (item.page) el.item = origin + window.pageToPath(item.page).slice(BASE_PATH.length);
         return el;
       }),
     };
@@ -652,7 +694,8 @@ function Breadcrumb({ trail, setPage }) {
             <React.Fragment key={i}>
               {i > 0 && <span className="bc-sep" aria-hidden="true">›</span>}
               {item.page && !isLast ? (
-                <button className="bc-link" onClick={() => setPage(item.page)}>{item.label}</button>
+                // Vrai lien <a href> : Google suit le fil d'Ariane (un <button> ne se suit pas).
+                <a className="bc-link" {...lienInterne(item.page)}>{item.label}</a>
               ) : (
                 <span className="bc-current" aria-current={isLast ? "page" : undefined}>{item.label}</span>
               )}
@@ -664,4 +707,4 @@ function Breadcrumb({ trail, setPage }) {
   );
 }
 
-Object.assign(window, { BOATS, PORTS, fmtPrice, Star, Heart, Icon, applyTheme, Nav, Logo, SearchBar, Breadcrumb, TWEAK_DEFAULTS, pageToPath, pathToPage, BASE_PATH, asset, universDePage, naviguerVers, lienInterne, defilerVersAncre });
+Object.assign(window, { BOATS, PORTS, fmtPrice, Star, Heart, Icon, applyTheme, Nav, Logo, SearchBar, Breadcrumb, TWEAK_DEFAULTS, pageToPath, pathToPage, BASE_PATH, SITE_URL, EST_PROD, urlAbsolue, asset, universDePage, naviguerVers, lienInterne, defilerVersAncre });

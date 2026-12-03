@@ -7,3 +7,10 @@ mollie-config.php
 
 # Outils locaux (non nécessaires sur GitHub)
 .claude/
+
+# Build de production (npm run deploy) : à téléverser sur Hostinger, jamais
+# sur GitHub (GitHub Pages servirait alors des pages indexables).
+deploy/
+
+# Cache local du contrôle design (impeccable), propre à chaque machine
+.impeccable/hook.cache.json

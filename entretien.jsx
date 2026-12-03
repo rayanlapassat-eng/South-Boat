@@ -1,6 +1,6 @@
 /* global React, Icon, Footer, Breadcrumb, asset, lienInterne, defilerVersAncre */
 /* ============================================================
-   entretien.jsx — Univers « South Boat Entretien »
+   entretien.jsx : Univers « South Boat Entretien »
    - /entretien-bateau        : accueil de l'univers (EntretienPage)
    - /entretien-bateau/<id>   : une page par prestation (EntretienPrestationPage)
    SOURCE JSX : à recompiler en dist/entretien.js via `npm run build`.
@@ -115,7 +115,7 @@ function EnBoutonSurDemande({ p, setPage, onDevis }) {
   const t = window.useT();
   return (
     <div className="en-tuile-option">
-      <span className="en-tuile-icone"><Icon name={p.icone || "sparkle"} size={18} /></span>
+      <span className="en-tuile-icone"><Icon name={p.icone || "outil"} size={18} /></span>
       <a className="en-tuile-option-texte en-tuile-lien" {...lienInterne({ name: "entretien-prestation", id: p.id }, setPage)}>
         {enCourt(p, t)} <em>{t("(sur demande)", "(on request)")}</em>
       </a>
@@ -149,11 +149,11 @@ function EnPhotos({ p, taille, alt, priorite }) {
   return (
     <span className="en-avant-apres">
       <span className="en-aa-moitie">
-        {image(p.photoAvant, alt + t(" — avant", " — before"), true)}
+        {image(p.photoAvant, alt + t(" (avant)", " (before)"), true)}
         <span className="en-aa-tag">{t("Avant", "Before")}</span>
       </span>
       <span className="en-aa-moitie">
-        {image(p.photo, alt + t(" — après", " — after"), true)}
+        {image(p.photo, alt + t(" (après)", " (after)"), true)}
         <span className="en-aa-tag">{t("Après", "After")}</span>
       </span>
     </span>
@@ -169,11 +169,11 @@ function EnTuile({ p, num, setPage, onDevis }) {
     <article className="en-tuile">
       {p.photo && (
         <span className="en-tuile-photo">
-          <EnPhotos p={p} taille="carte" alt={t(p.titre, p.titre_en) + " — South Boat Services, Mandelieu"} />
+          <EnPhotos p={p} taille="carte" alt={t(p.titre, p.titre_en) + ", South Boat Services à Mandelieu"} />
         </span>
       )}
       <span className="en-tuile-haut">
-        {!p.photo && <span className="en-tuile-icone"><Icon name={p.icone || "sparkle"} size={24} /></span>}
+        {!p.photo && <span className="en-tuile-icone"><Icon name={p.icone || "outil"} size={20} /></span>}
         <span className="en-num">{String(num).padStart(2, "0")} · {enCote(p, t)}</span>
       </span>
       <h3 className="en-tuile-titre">
@@ -264,7 +264,7 @@ function EnDevis({ choix, setChoix, etat, setEtat, titre }) {
           longueur: v("longueur") ? v("longueur") + " m" : "Non renseignée",
           port: v("port") || "Non renseigné",
           prestations: prestationsFr.length ? prestationsFr.join(", ") : "Non précisées",
-          message: v("message") || "—",
+          message: v("message") || "-",
           langue: t.lang === "en" ? "Anglais" : "Français",
         }),
       });
@@ -285,8 +285,8 @@ function EnDevis({ choix, setChoix, etat, setEtat, titre }) {
           "Our prices are set on quote: they depend on the boat's size, its condition and the services chosen. Describe what you need and we'll get back to you quickly."
         )}</p>
         <ul className="contact-list">
-          <li><Icon name="phone" /> <div><strong><a href="tel:+33634491621" style={{ color: "inherit", textDecoration: "none" }}>06 34 49 16 21</a></strong><span>{t("Maxim — nous appeler", "Maxim — call us")}</span></div></li>
-          <li><Icon name="phone" /> <div><strong><a href="tel:+33786237848" style={{ color: "inherit", textDecoration: "none" }}>07 86 23 78 48</a></strong><span>{t("Vincent — nous appeler", "Vincent — call us")}</span></div></li>
+          <li><Icon name="phone" /> <div><strong><a href="tel:+33634491621" style={{ color: "inherit", textDecoration: "none" }}>06 34 49 16 21</a></strong><span>{t("Maxim : nous appeler", "Maxim: call us")}</span></div></li>
+          <li><Icon name="phone" /> <div><strong><a href="tel:+33786237848" style={{ color: "inherit", textDecoration: "none" }}>07 86 23 78 48</a></strong><span>{t("Vincent : nous appeler", "Vincent: call us")}</span></div></li>
           <li className="brand-whatsapp"><Icon name="whatsapp" /> <div><strong><a href="https://wa.me/33634491621" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>WhatsApp</a></strong><span>{t("Idéal pour nous envoyer des photos", "Ideal for sending us photos")}</span></div></li>
           <li><Icon name="mail" /> <div><strong><a href="mailto:contact@south-boat.com" style={{ color: "inherit", textDecoration: "none" }}>contact@south-boat.com</a></strong><span>{t("Nous écrire", "Write to us")}</span></div></li>
         </ul>
@@ -363,7 +363,7 @@ function EntretienPage({ setPage }) {
   window.useJsonLd("ld-service-entretien", {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "South Boat Services — Entretien et nettoyage de bateaux",
+    name: "South Boat Services - Entretien et nettoyage de bateaux",
     serviceType: "Entretien de bateaux",
     url: "https://south-boat.com/entretien-bateau",
     description: "Nettoyage extérieur, lustrage et rénovation du gelcoat, traitement antifouling, nettoyage intérieur sur demande. Bateaux jusqu'à 42 pieds (environ 13 m), tarifs sur devis, forfaits au mois ou à l'année.",
@@ -661,9 +661,9 @@ function EnPrestation({ p, setPage }) {
         </div>
         <div className={"en-d-visuel" + (p.photo ? " avec-photo" : "")}>
           {p.photo ? (
-            <EnPhotos p={p} taille="page" priorite alt={t(p.titre, p.titre_en) + " — South Boat Services, Mandelieu"} />
+            <EnPhotos p={p} taille="page" priorite alt={t(p.titre, p.titre_en) + ", South Boat Services à Mandelieu"} />
           ) : (
-            <span className="en-d-icone" aria-hidden="true"><Icon name={p.icone || "sparkle"} size={64} /></span>
+            <span className="en-d-icone" aria-hidden="true"><Icon name={p.icone || "outil"} size={64} /></span>
           )}
           <div className="en-d-prix"><EnPrix item={p} /></div>
         </div>
@@ -690,7 +690,7 @@ function EnPrestation({ p, setPage }) {
         <div className="en-d-autres-liste">
           {autres.map((x) => (
             <a key={x.id} className="en-d-autre" {...lienInterne({ name: "entretien-prestation", id: x.id }, setPage)}>
-              <span className="en-tuile-icone"><Icon name={x.icone || "sparkle"} size={20} /></span>
+              <span className="en-tuile-icone"><Icon name={x.icone || "outil"} size={20} /></span>
               <span>{enLibelle(x, t)}</span>
               <Icon name="arrow" size={15} />
             </a>

@@ -188,8 +188,8 @@ function FireworksPage({ setPage }) {
           <p className="eyebrow">{t("Feux d'artifice", "Fireworks")}</p>
           <h1>{t("Vivez les feux d'artifice depuis la mer", "Experience the fireworks from the sea")}</h1>
           <p className="lead">{t(
-            "Le calendrier des grands rendez-vous pyrotechniques de la Côte d'Azur — Cannes, Antibes, Juan-les-Pins. Réservez votre bateau pour les admirer depuis la baie.",
-            "The calendar of the French Riviera's great fireworks nights — Cannes, Antibes, Juan-les-Pins. Book your boat to watch them from the bay."
+            "Le calendrier des grands rendez-vous pyrotechniques de la Côte d'Azur : Cannes, Antibes, Juan-les-Pins. Réservez votre bateau pour les admirer depuis la baie.",
+            "The calendar of the French Riviera's great fireworks nights: Cannes, Antibes, Juan-les-Pins. Book your boat to watch them from the bay."
           )}</p>
         </div>
 
@@ -211,7 +211,7 @@ function FireworksPage({ setPage }) {
           <article className="fw-price-card">
             <span className="fw-price-eyebrow">{t("Sortie Sunset", "Sunset trip")}</span>
             <span className="fw-price-title">{t("Coucher de soleil en mer", "Sunset at sea")}</span>
-            <span className="fw-price-hours"><Icon name="cal" size={14} /> 19h00 — 22h30</span>
+            <span className="fw-price-hours"><Icon name="cal" size={14} /> 19h00-22h30</span>
             <span className="fw-price-amount">250 €</span>
             <ul className="fw-price-list">
               <li>{t("Essence incluse", "Fuel included")}</li>
@@ -221,11 +221,11 @@ function FireworksPage({ setPage }) {
           <article className="fw-price-card featured">
             <span className="fw-price-eyebrow">{t("Soirée Feu d'artifice", "Fireworks evening")}</span>
             <span className="fw-price-title">{t("Spectacle pyrotechnique depuis la baie", "Fireworks show from the bay")}</span>
-            <span className="fw-price-hours"><Icon name="cal" size={14} /> 19h00 — 23h00</span>
+            <span className="fw-price-hours"><Icon name="cal" size={14} /> 19h00-23h00</span>
             <span className="fw-price-amount"><small className="fw-price-from">{t("à partir de", "from")}</small>390 €</span>
             <ul className="fw-price-list">
-              <li>{t("Forfait 4 personnes — 390 €", "4-person package — €390")}</li>
-              <li>{t("Forfait 6 personnes — 490 €", "6-person package — €490")}</li>
+              <li>{t("Forfait 4 personnes : 390 €", "4-person package: €390")}</li>
+              <li>{t("Forfait 6 personnes : 490 €", "6-person package: €490")}</li>
               <li>{t("Skipper inclus", "Skipper included")}</li>
               <li>{t("Essence incluse", "Fuel included")}</li>
               <li>{t("Boissons incluses (sur demande)", "Drinks included (on request)")}</li>
@@ -298,7 +298,7 @@ function FireworksPage({ setPage }) {
             <p className="fw-modal-date">{fwFmtDate(selected.date, t.lang)} · {selected.time} · {plName(selected)}</p>
 
             <div className="fw-modal-hours">
-              <div className="fw-modal-hours-row"><span className="fmh-label">{t("Soirée feu d'artifice", "Fireworks evening")}</span><span className="fmh-val">19h00 — 23h00</span></div>
+              <div className="fw-modal-hours-row"><span className="fmh-label">{t("Soirée feu d'artifice", "Fireworks evening")}</span><span className="fmh-val">19h00-23h00</span></div>
             </div>
 
             <div className="fw-modal-contact">

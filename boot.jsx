@@ -1,6 +1,6 @@
-/* global React, ReactDOM, useTweaks, TWEAK_DEFAULTS, applyTheme, Nav, TweaksPanel, TweakSection, TweakRadio, TweakToggle, PortailPage, HomePage, CatalogPage, PlanningPage, FireworksPage, EntretienPage, EntretienPrestationPage, DetailPage, BookingPage, AboutPage, ContactPage, CapSudListPage, CapSudArticlePage, ItineraryPage, MentionsLegalesPage, CGVPage, PrivacyPage */
+/* global React, ReactDOM, useTweaks, TWEAK_DEFAULTS, applyTheme, Nav, TweaksPanel, TweakSection, TweakRadio, TweakToggle, PortailPage, HomePage, CatalogPage, PlanningPage, FireworksPage, EntretienPage, EntretienPrestationPage, DetailPage, BookingPage, AboutPage, ContactPage, CapSudListPage, CapSudArticlePage, ItineraryPage, MentionsLegalesPage, CGVPage, PrivacyPage, NotFoundPage, ITINERARIES, ITINERARY_DETAILS */
 /* ============================================================
-   boot.jsx — Amorçage de l'application South Boat
+   boot.jsx : amorçage de l'application South Boat
    SOURCE JSX : à recompiler en boot.js via `npm run build`
    (ne pas charger ce .jsx directement en production).
    ============================================================ */
@@ -28,6 +28,202 @@ function LangProvider({ children }) {
   };
   useEffect(() => { document.documentElement.setAttribute("lang", lang); }, [lang]);
   return <window.LangContext.Provider value={{ lang, setLang }}>{children}</window.LangContext.Provider>;
+}
+
+// ============ SEO : <head> PAGE PAR PAGE ============
+// Image de partage par défaut, et images propres à certaines pages.
+const IMAGE_PARTAGE = "images/mochi/location-bateau-mandelieu-south-boat.jpg";
+const ROBOTS_INDEX = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+// Titre, description, image et type de chaque page. Les titres restent sous
+// ~60 caractères et les descriptions sous ~155 : au-delà, Google les coupe.
+function seoDePage(page, universPage) {
+  const SITE = universPage === "entretien" ? "South Boat Services"
+    : universPage === "location" ? "South Boat Location"
+    : "South Boat";
+  const BOATS = window.BOATS || [];
+  const ARTICLES = window.ARTICLES || [];
+  const mochi = BOATS.find((b) => !b.comingSoon);
+  const s = {
+    title: "South Boat - Location et entretien de bateaux à Mandelieu",
+    desc: "South Boat à Mandelieu-la-Napoule : location de bateaux avec ou sans skipper vers l'Estérel, Cannes et Lérins, et entretien de bateaux (nettoyage, lustrage, antifouling).",
+    image: "images/drone/bateau-navigation-poster-video.jpg",
+    imageAlt: "Le bateau South Boat en navigation au large de Mandelieu-la-Napoule",
+    type: "website",
+    robots: ROBOTS_INDEX,
+  };
+
+  switch (page.name) {
+    case "home":
+      s.title = "Location de bateau à Mandelieu-la-Napoule | South Boat Location";
+      s.desc = "Louez le Mochi, day cruiser de 7,15 m pour 8 personnes, avec ou sans skipper, au départ du port de Mandelieu : Estérel, Lérins, Cannes. Dès 320 € la demi-journée.";
+      s.image = "images/drone/bateau-eau-turquoise-esterel-vue-drone.jpg";
+      s.imageAlt = "Bateau South Boat au mouillage au-dessus des fonds turquoise de l'Estérel";
+      break;
+    case "catalog":
+      s.title = `Catalogue - Location de bateaux à Mandelieu | ${SITE}`;
+      s.desc = "Les bateaux à louer au départ de Mandelieu-la-Napoule, avec ou sans skipper : le Mochi, day cruiser de 7,15 m, et les prochains bateaux de la flotte.";
+      s.image = IMAGE_PARTAGE;
+      s.imageAlt = "Le Mochi, bateau à louer au port de Mandelieu";
+      break;
+    case "planning":
+      s.title = `Disponibilités - Réserver un bateau à Mandelieu | ${SITE}`;
+      s.desc = "Consultez les disponibilités en temps réel de notre flotte de bateaux à louer à Mandelieu sur la Côte d'Azur.";
+      s.image = IMAGE_PARTAGE;
+      s.imageAlt = "Le Mochi, bateau à louer au port de Mandelieu";
+      break;
+    case "fireworks":
+      s.title = `Feux d'artifice 2026 en bateau : Cannes, Antibes | ${SITE}`;
+      s.desc = "Calendrier des feux d'artifice 2026 sur la Côte d'Azur. Réservez un bateau pour les vivre depuis la baie, loin de la foule.";
+      s.image = "images/drone/feux-artifice-poster-video.jpg";
+      s.imageAlt = "Feu d'artifice au-dessus de la baie, vu depuis un bateau";
+      break;
+    case "entretien":
+      s.title = "Entretien et nettoyage de bateaux à Mandelieu | South Boat Services";
+      s.desc = "Nettoyage extérieur, lustrage et rénovation du gelcoat, antifouling : South Boat Services entretient votre bateau jusqu'à 42 pieds. Sur devis, forfaits au mois ou à l'année.";
+      s.image = "images/mochi/entretien-nettoyage-bateau-mandelieu.jpg";
+      s.imageAlt = "Entretien et nettoyage d'un bateau au port de Mandelieu";
+      break;
+    case "entretien-prestation": {
+      const p = ((window.ENTRETIEN && window.ENTRETIEN.prestations) || []).find((x) => x.id === page.id);
+      s.image = (p && p.photo) || "images/mochi/entretien-nettoyage-bateau-mandelieu.jpg";
+      if (p) {
+        s.title = `${p.titre} de bateau à Mandelieu | ${SITE}`;
+        s.desc = `${p.intro} ${p.titre} par South Boat Services à Mandelieu-la-Napoule, sur devis.`;
+        s.imageAlt = `${p.titre} de bateau, South Boat Services à Mandelieu`;
+      }
+      break;
+    }
+    case "detail": {
+      const b = BOATS.find((x) => x.id === page.id);
+      if (b) {
+        s.title = `${b.name}, ${b.type.toLowerCase()} à louer à ${b.port} | ${SITE}`;
+        s.desc = `${b.name} : ${b.type.toLowerCase()} de ${b.length}, jusqu'à ${b.capacity} personnes, avec ou sans skipper. ${b.priceHalfDay} € la demi-journée, ${b.price} € la journée, départ du port de ${b.port}.`;
+        s.image = (b.images && b.images[0]) || IMAGE_PARTAGE;
+        s.imageAlt = `Le ${b.name}, ${b.type.toLowerCase()} à louer au port de ${b.port}`;
+        s.type = "product";
+      }
+      break;
+    }
+    case "booking":
+      s.title = `Réservation - Location de bateau à Mandelieu | ${SITE}`;
+      s.desc = "Finalisez votre réservation de bateau à Mandelieu. Paiement sécurisé, confirmation immédiate.";
+      s.image = IMAGE_PARTAGE;
+      // Tunnel de paiement : contenu mince et personnel, rien à indexer.
+      s.robots = "noindex, follow";
+      break;
+    case "about":
+      s.title = `À propos : l'équipe et son histoire | ${SITE}`;
+      s.desc = "South Boat, location et entretien de bateaux à Mandelieu-la-Napoule : l'équipe, son histoire et sa façon de travailler.";
+      s.image = IMAGE_PARTAGE;
+      break;
+    case "contact":
+      s.title = `Contact : réserver ou poser une question | ${SITE}`;
+      s.desc = "Contactez South Boat pour réserver votre journée en mer à Mandelieu ou faire entretenir votre bateau. Du lundi au dimanche, de 8h à 19h.";
+      s.image = IMAGE_PARTAGE;
+      break;
+    case "capsud":
+      s.title = `Cap Sud, le blog du nautisme sur la Côte d'Azur | ${SITE}`;
+      s.desc = "Conseils, itinéraires, mouillages et destinations en bateau sur la Côte d'Azur. Le blog de South Boat pour préparer votre prochaine journée en mer.";
+      s.image = "images/capsud-hero.jpeg";
+      break;
+    case "capsud-article": {
+      const a = ARTICLES.find((x) => x.id === page.id || x.slug === page.id);
+      if (a) {
+        s.title = `${a.title} | Cap Sud`;
+        s.desc = a.excerpt || a.description || s.desc;
+        s.image = a.cover || s.image;
+        s.imageAlt = a.title;
+        s.type = "article";
+      }
+      break;
+    }
+    case "itinerary": {
+      const its = typeof ITINERARIES !== "undefined" ? ITINERARIES : [];
+      const details = typeof ITINERARY_DETAILS !== "undefined" ? ITINERARY_DETAILS : {};
+      const it = its.find((x) => x.id === page.id);
+      const descs = {
+        "lerins": "Itinéraire en bateau vers les îles de Lérins depuis Mandelieu : Sainte-Marguerite, Saint-Honorat, mouillage et baignade en eaux turquoise.",
+        "cap-antibes": "Itinéraire en bateau vers le Cap d'Antibes depuis Mandelieu : villas, criques sauvages et baie de la Garoupe.",
+        "esterel": "Itinéraire en bateau dans les calanques de l'Estérel depuis Mandelieu : roches rouges, Cap Roux, snorkeling et eaux turquoise.",
+      };
+      if (it) {
+        s.title = `${it.name} en bateau depuis Mandelieu | ${SITE}`;
+        s.desc = descs[it.id] || it.desc;
+        s.image = (details[it.id] && details[it.id].hero) || s.image;
+        s.imageAlt = `${it.name}, itinéraire en bateau au départ de Mandelieu`;
+      }
+      break;
+    }
+    case "cgv":
+      s.title = `Conditions générales de vente | ${SITE}`;
+      s.desc = "Conditions générales de vente South Boat : réservation, annulation, caution, obligations du locataire, sécurité et médiation.";
+      s.image = IMAGE_PARTAGE;
+      break;
+    case "legal":
+      s.title = `Mentions légales | ${SITE}`;
+      s.desc = "Mentions légales du site South Boat : éditeur, hébergeur, propriété intellectuelle et contact.";
+      s.image = IMAGE_PARTAGE;
+      break;
+    case "privacy":
+      s.title = `Politique de confidentialité | ${SITE}`;
+      s.desc = "Politique de confidentialité South Boat : données collectées, finalités, durée de conservation, cookies et vos droits RGPD.";
+      s.image = IMAGE_PARTAGE;
+      break;
+    case "notfound":
+      s.title = "Page introuvable | South Boat";
+      s.desc = "Cette page n'existe pas ou plus. Retrouvez la location de bateaux et l'entretien de bateaux South Boat à Mandelieu-la-Napoule.";
+      s.robots = "noindex, follow";
+      break;
+  }
+  // Hors du site officiel (préprod GitHub Pages, aperçu local) : rien n'est
+  // indexé. index.html porte déjà ce « noindex » en dur ; on ne le relâche
+  // jamais ici, sinon la préprod ferait concurrence à south-boat.com.
+  if (!window.EST_PROD) s.robots = "noindex, nofollow";
+  return s;
+}
+
+// Crée ou met à jour une balise <meta>.
+function majMeta(attribut, cle, contenu) {
+  let m = document.head.querySelector(`meta[${attribut}="${cle}"]`);
+  if (!m) { m = document.createElement("meta"); m.setAttribute(attribut, cle); document.head.appendChild(m); }
+  m.setAttribute("content", contenu);
+}
+
+// Écrit tout le <head> SEO d'une page : title, description, canonical, robots,
+// Open Graph (Facebook, WhatsApp, LinkedIn) ET Twitter/X, qui ne lit pas l'OG.
+function appliquerSeo(page, universPage) {
+  const s = seoDePage(page, universPage);
+  // Canonical SANS paramètres de requête (évite les doublons ?date=…&slot=…),
+  // toujours sur le domaine officiel, quel que soit l'hébergement.
+  const canonique = window.SITE_URL + window.pageToPath(page).slice(window.BASE_PATH.length).split("?")[0];
+  const image = window.urlAbsolue(s.image);
+
+  document.title = s.title;
+  majMeta("name", "description", s.desc);
+  majMeta("name", "robots", s.robots);
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (page.name === "notfound") {
+    // Une page introuvable n'a pas d'URL canonique.
+    if (link) link.remove();
+  } else {
+    if (!link) { link = document.createElement("link"); link.setAttribute("rel", "canonical"); document.head.appendChild(link); }
+    link.setAttribute("href", canonique);
+  }
+
+  majMeta("property", "og:type", s.type === "product" ? "website" : s.type);
+  majMeta("property", "og:title", s.title);
+  majMeta("property", "og:description", s.desc);
+  majMeta("property", "og:url", canonique);
+  majMeta("property", "og:image", image);
+  majMeta("property", "og:image:alt", s.imageAlt);
+
+  majMeta("name", "twitter:card", "summary_large_image");
+  majMeta("name", "twitter:title", s.title);
+  majMeta("name", "twitter:description", s.desc);
+  majMeta("name", "twitter:image", image);
+  majMeta("name", "twitter:image:alt", s.imageAlt);
+  return s;
 }
 
 function App() {
@@ -117,113 +313,14 @@ function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [page.name, page.id, page.ancre]);
 
-  // SEO : titre + meta description dynamiques par page.
+  // SEO : tout le <head> d'une page est calculé ICI, en un seul endroit.
+  // En production, scripts/prerender.mjs fige ce résultat dans un fichier HTML
+  // par page (title, description, canonical, robots, Open Graph, Twitter) :
+  // Google et les réseaux sociaux le lisent sans exécuter le JavaScript.
   // Le nom de l'univers est dans chaque titre (« … | South Boat Services ») :
-  // c'est ce qui permet à Google d'associer « south boat services » à ces pages
-  // (le mot « entretien » reste dans les titres et descriptions pour la recherche).
+  // c'est ce qui permet à Google d'associer « south boat services » à ces pages.
   useEffect(() => {
-    const SITE = universPage === "entretien" ? "South Boat Services"
-      : universPage === "location" ? "South Boat Location"
-      : "South Boat";
-    const BOATS = window.BOATS || [];
-    const ARTICLES = window.ARTICLES || [];
-    let title = "South Boat — Location et entretien de bateaux à Mandelieu";
-    let desc  = "South Boat à Mandelieu-la-Napoule : location de bateaux avec ou sans skipper vers l'Estérel, Cannes et Lérins, et entretien de bateaux (nettoyage, lustrage, antifouling).";
-
-    if (page.name === "home") {
-      title = "South Boat Location — Location de bateaux à Mandelieu, Côte d'Azur";
-      desc  = "Location de bateaux à Mandelieu-la-Napoule sur la Côte d'Azur. Bateaux familiaux vérifiés, avec ou sans skipper, vers l'Estérel, Cannes et les îles de Lérins.";
-    } else if (page.name === "catalog") {
-      title = `Catalogue — Location de bateaux à Mandelieu | ${SITE}`;
-      desc  = "Découvrez notre sélection de bateaux à louer au départ de Mandelieu-la-Napoule. Day cruisers, open premium, familiaux — avec ou sans skipper.";
-    } else if (page.name === "planning") {
-      title = `Disponibilités — Réserver un bateau à Mandelieu | ${SITE}`;
-      desc  = "Consultez les disponibilités en temps réel de notre flotte de bateaux à louer à Mandelieu sur la Côte d'Azur.";
-    } else if (page.name === "fireworks") {
-      title = `Feux d'artifice 2026 — Cannes, Antibes, Juan-les-Pins | ${SITE}`;
-      desc  = "Calendrier des feux d'artifice 2026 sur la Côte d'Azur. Réservez un bateau pour les vivre depuis la baie, loin de la foule.";
-    } else if (page.name === "entretien" || page.name === "entretien-prestation") {
-      title = "South Boat Services — Entretien et nettoyage de bateaux à Mandelieu";
-      desc  = "Nettoyage extérieur, lustrage et rénovation du gelcoat, antifouling : South Boat Services prend soin de votre bateau jusqu'à 42 pieds (environ 13 m). Tarifs sur devis, forfaits au mois ou à l'année.";
-      const p = page.name === "entretien-prestation"
-        && ((window.ENTRETIEN && window.ENTRETIEN.prestations) || []).find((x) => x.id === page.id);
-      if (p) {
-        title = `${p.titre} de bateau à Mandelieu | ${SITE}`;
-        desc  = `${p.intro} ${p.titre} par South Boat Services à Mandelieu-la-Napoule, sur devis.`;
-      }
-    } else if (page.name === "detail" && page.id) {
-      const b = BOATS.find(x => x.id === page.id);
-      if (b) {
-        title = `${b.name} — ${b.type} à louer à ${b.port} | ${SITE}`;
-        desc  = `${b.name} : ${b.type} de ${b.length}, jusqu'à ${b.capacity} personnes, à partir de ${b.price} € la journée. Location de bateau à ${b.port} sur la Côte d'Azur.`;
-      }
-    } else if (page.name === "booking") {
-      title = `Réservation — Location de bateau à Mandelieu | ${SITE}`;
-      desc  = "Finalisez votre réservation de bateau à Mandelieu. Paiement sécurisé, confirmation immédiate.";
-    } else if (page.name === "about") {
-      title = `À propos — Notre équipe et notre histoire | ${SITE}`;
-      desc  = "South Boat, votre conciergerie de location de bateaux à Mandelieu-la-Napoule. Rencontrez l'équipe et notre vision de la mer en Côte d'Azur.";
-    } else if (page.name === "contact") {
-      title = `Contact — Conciergerie | ${SITE}`;
-      desc  = "Contactez South Boat pour réserver votre journée en mer à Mandelieu. Conciergerie disponible du lundi au dimanche, 8h-19h.";
-    } else if (page.name === "capsud") {
-      title = `Cap Sud — Le blog du nautisme en Côte d'Azur | ${SITE}`;
-      desc  = "Conseils, itinéraires, mouillages et destinations en bateau sur la Côte d'Azur. Le blog de South Boat pour préparer votre prochaine journée en mer.";
-    } else if (page.name === "itinerary" && page.id) {
-      const itMap = { "lerins": "Îles de Lérins", "cap-antibes": "Cap d'Antibes", "esterel": "Calanques de l'Estérel" };
-      const itDescMap = {
-        "lerins": "Itinéraire en bateau vers les îles de Lérins depuis Mandelieu : Sainte-Marguerite, Saint-Honorat, mouillage et baignade en eaux turquoise.",
-        "cap-antibes": "Itinéraire en bateau vers le Cap d'Antibes depuis Mandelieu : villas, criques sauvages et baie de la Garoupe.",
-        "esterel": "Itinéraire en bateau dans les calanques de l'Estérel depuis Mandelieu : roches rouges, Cap Roux, snorkeling et eaux turquoise.",
-      };
-      const nm = itMap[page.id] || "Itinéraire";
-      title = `${nm} en bateau depuis Mandelieu | ${SITE}`;
-      desc  = itDescMap[page.id] || `Découvrez l'itinéraire ${nm} depuis Mandelieu : escales, mouillages et conseils pour une journée en mer réussie avec South Boat.`;
-    } else if (page.name === "cgv") {
-      title = `Conditions Générales de Vente | ${SITE}`;
-      desc  = "Conditions Générales de Vente South Boat : réservation, annulation, caution, obligations du locataire, sécurité et médiation.";
-    } else if (page.name === "legal") {
-      title = `Mentions légales | ${SITE}`;
-      desc  = "Mentions légales du site South Boat : éditeur, hébergeur, propriété intellectuelle et contact.";
-    } else if (page.name === "privacy") {
-      title = `Politique de confidentialité | ${SITE}`;
-      desc  = "Politique de confidentialité South Boat : données collectées, finalités, durée de conservation, cookies et vos droits RGPD.";
-    } else if (page.name === "capsud-article" && page.id) {
-      const a = ARTICLES.find(x => x.id === page.id || x.slug === page.id);
-      if (a) {
-        title = `${a.title} | Cap Sud — ${SITE}`;
-        desc  = a.excerpt || a.description || desc;
-      }
-    }
-
-    document.title = title;
-    let m = document.querySelector('meta[name="description"]');
-    if (!m) { m = document.createElement('meta'); m.setAttribute('name','description'); document.head.appendChild(m); }
-    m.setAttribute('content', desc);
-
-    // Canonical SANS paramètres de requête (évite les URL dupliquées type ?date=…&slot=…)
-    const canonicalUrl = window.location.origin + window.pageToPath(page).split("?")[0];
-    let link = document.querySelector('link[rel="canonical"]');
-    if (!link) { link = document.createElement('link'); link.setAttribute('rel', 'canonical'); document.head.appendChild(link); }
-    link.setAttribute('href', canonicalUrl);
-
-    // robots : ne pas indexer le tunnel de réservation (page transactionnelle, contenu mince) ;
-    // sinon on garde les directives riches définies dans index.html.
-    const robotsContent = page.name === "booking"
-      ? "noindex, follow"
-      : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
-    let robotsMeta = document.querySelector('meta[name="robots"]');
-    if (!robotsMeta) { robotsMeta = document.createElement('meta'); robotsMeta.setAttribute('name', 'robots'); document.head.appendChild(robotsMeta); }
-    robotsMeta.setAttribute('content', robotsContent);
-
-    // Mise à jour OG (title / description / url) pour le partage social en cours de navigation
-    const ogT = document.querySelector('meta[property="og:title"]');
-    const ogD = document.querySelector('meta[property="og:description"]');
-    let ogU = document.querySelector('meta[property="og:url"]');
-    if (ogT) ogT.setAttribute('content', title);
-    if (ogD) ogD.setAttribute('content', desc);
-    if (!ogU) { ogU = document.createElement('meta'); ogU.setAttribute('property', 'og:url'); document.head.appendChild(ogU); }
-    ogU.setAttribute('content', canonicalUrl);
+    document.title = appliquerSeo(page, universPage).title;
   }, [page.name, page.id, universPage]);
 
   return (
@@ -246,6 +343,7 @@ function App() {
       {page.name === "cgv" && <CGVPage setPage={setPage} />}
       {page.name === "legal" && <MentionsLegalesPage setPage={setPage} />}
       {page.name === "privacy" && <PrivacyPage setPage={setPage} />}
+      {page.name === "notfound" && <NotFoundPage setPage={setPage} />}
 
       <TweaksPanel>
         <TweakSection title="Style des boutons">

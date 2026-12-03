@@ -1,5 +1,5 @@
 /* ============================================================
-   ENTRETIEN — PRESTATIONS ET TARIFS
+   ENTRETIEN : PRESTATIONS ET TARIFS
    (univers « South Boat Services » : https://south-boat.com/entretien-bateau)
    ============================================================
    Fichier texte simple, comme articles.js : après modification,
@@ -86,7 +86,7 @@ var ENTRETIEN = {
       id: "lustrage",
       court: "Lustrage & polish",
       court_en: "Polishing",
-      icone: "brillance",
+      icone: "lustrage",
       photo: null,
       photoAvant: null,
       cote: "exterieur",
