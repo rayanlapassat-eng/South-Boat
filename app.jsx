@@ -481,7 +481,7 @@ function applyTheme(dark) {
 }
 
 // ============ NAV ============
-// Le logo du client (images/logo-south-boat.png, fond transparent), suivi du
+// Le logo du client (images/logo-south-boat-v2.png, fond transparent), suivi du
 // nom de l'univers en cours (« Location » / « Services ») dans sa couleur.
 // Le PNG sert de masque CSS (.logo-img) : le logo prend la couleur du texte
 // autour (couleur de l'univers dans le menu, blanc sur le portail et le pied).
