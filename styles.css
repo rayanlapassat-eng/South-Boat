@@ -1936,13 +1936,31 @@ a.dest-card { display: block; }
 .en-video-play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 @media (max-width: 900px) { .en-d-visuel.avec-video { justify-self: center; } }
 
-/* Accueil Services : cadrage des photos du haut (déc. 2026).
-   Grande photo : le bateau entier, la proue au-dessus du cartouche.
-   Petite photo : les reflets sur la coque, avec le haut du support. */
-.ab-img img.en-hero-quai  { object-position: 50% 62%; }
-.ab-img img.en-hero-coque { object-position: 50% 70%; }
-/* Téléphone : le cartouche passe en haut, sur le ciel, sinon il cache
-   presque toute la petite photo (les reflets sur la coque). */
-@media (max-width: 640px) {
-  .entretien .ab-hero-art .ab-badge { top: 14px; }
-}
+/* Accueil Services : vidéo d'ouverture (déc. 2026), cartouche dessous. */
+.entretien .ab-hero-art.en-hero-video { height: auto; display: flex; flex-direction: column; align-items: stretch; width: 100%; max-width: 420px; justify-self: end; }
+.en-hero-video-cadre { position: relative; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #0d1b22; box-shadow: 0 30px 60px -30px rgba(10,37,64,0.35); }
+.en-hero-video-cadre > .en-video { position: absolute; inset: 0; }
+.entretien .en-hero-video .ab-badge { position: static; margin-top: 14px; min-width: 0; box-shadow: none; }
+@media (max-width: 900px) { .entretien .ab-hero-art.en-hero-video { justify-self: center; } }
+
+/* Fiche : légende sous la vidéo principale */
+.en-d-video { margin: 0; width: 100%; max-width: 440px; justify-self: end; }
+.en-d-video .en-d-visuel.avec-video { max-width: none; }
+.en-d-video figcaption { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
+@media (max-width: 900px) { .en-d-video { justify-self: center; } }
+
+/* Fiche : vidéo dans sa propre section (ex. « Reflets sur le flanc ») */
+.en-d-video-detail-cadre { position: relative; width: 100%; max-width: 420px; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #0d1b22; }
+
+/* Étape 03 : la vidéo se lance au clic */
+.ab-step-video { position: relative; }
+
+/* Accueil Services : deux vues de l'arrière, miniatures au clic */
+.en-vues-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 20px; }
+.en-vue { margin: 0; }
+.en-vue-cadre { position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #0d1b22; }
+.en-vue figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+@media (max-width: 640px) { .en-vues-grille { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Bouton de lecture réduit (miniatures) */
+.en-video-lecture.petit .en-video-play { width: 54px; height: 54px; box-shadow: 0 0 0 6px rgba(255,255,255,0.28), 0 10px 24px -8px rgba(0,0,0,0.55); }

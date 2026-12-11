@@ -184,6 +184,35 @@ visuel coloré), remplacer `photo: null,` par son chemin, par exemple
 `-800.jpg` à côté (voir § 1 bis). Le libellé du bouton se change dans `court`.
 **Ne jamais modifier un `id`** : c'est l'adresse de la page, connue de Google.
 
+Pour mettre une **vidéo** (déc. 2026, en place sur Lustrage et Antifouling),
+des champs facultatifs dans le bloc de la prestation, tous en MP4 muet au format 4:5 :
+
+- `videoCarte` + `videoCartePoster` + `videoCarteLabel` : clip en haut de la
+  carte sur /entretien-bateau, lu au survol de la souris (le clic ouvre la fiche ;
+  sur téléphone, seule l'image d'aperçu s'affiche) ;
+- `video` + `videoPoster` + `videoDuree` (`"PT24S"`) + `videoLabel` : grande
+  vidéo à côté du titre de la fiche, lancée au clic ; `videoLegende` ajoute une
+  légende dessous ; `videoNom` / `videoDescription` servent à Google (VideoObject) ;
+- `videoDetail` (`titre`, `src`, `poster`, `label`) : vidéo dans sa propre
+  section après « Ce que comprend la prestation » (ex. « Reflets sur le flanc »).
+
+Écrits directement dans `entretien.jsx` (page Services) : la vidéo d'ouverture
+(bateau de profil, en boucle muette, cartouche « À quai ou en carénage »
+dessous), la vidéo de l'étape 03 et le bloc « Deux vues de l'arrière du
+bateau » (lecture au clic). Originaux dans
+`Photo /Video polisage/neuf-videos-bateau-et-entretien/` (les 9 sont utilisés) ;
+versions web : `ffmpeg -an -crf 25-26 -movflags +faststart`, largeur 640
+(cartes, miniatures) ou 960 (grandes vidéos).
+
+Niveaux de lustrage : `passes` donne le texte après « Niveau N · » ; un champ
+`etiquette` (ex. « Finition ») remplace « Niveau N » sur la carte.
+
+Choix du client à garder (déc. 2026) : logo du menu Services en noir ;
+liseré lumineux à la couleur de l'univers au **survol** des deux cartes du
+portail (exception voulue à la règle « pas de halos ») ; titre du haut de
+/entretien-bateau volontairement simple (« Entretien et nettoyage de bateaux à
+Mandelieu »), le client trouvait l'ancien prétentieux.
+
 Les demandes de devis du formulaire arrivent sur la même adresse que la page
 Contact (service Web3Forms), avec l'objet « [Devis entretien South Boat] ».
 

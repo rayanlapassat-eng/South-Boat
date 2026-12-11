@@ -186,9 +186,10 @@ function EnVideoBoucle({ src, poster, label, controles }) {
   );
 }
 
-// Vidéo principale : image d'aperçu + bouton de lecture, lancée au clic.
-// Ensuite, contrôles natifs ; le plan entier reste visible (pas de recadrage).
-function EnVideoLecture({ src, poster, label }) {
+// Vidéo lancée au clic : image d'aperçu + bouton de lecture, rien n'est
+// téléchargé avant le clic. Ensuite, contrôles natifs ; le plan entier reste
+// visible (pas de recadrage). `petit` : bouton réduit, pour les miniatures.
+function EnVideoLecture({ src, poster, label, petit }) {
   const t = window.useT();
   const ref = React.useRef(null);
   const [lance, setLance] = useState(false);
@@ -198,17 +199,26 @@ function EnVideoLecture({ src, poster, label }) {
     if (v) { v.controls = true; v.play().catch(() => {}); }
   };
   return (
-    <div className={"en-video-lecture" + (lance ? " lance" : "")}>
+    <div className={"en-video-lecture" + (lance ? " lance" : "") + (petit ? " petit" : "")}>
       <video ref={ref} className="en-video" src={asset(src)} poster={asset(poster)}
         muted playsInline preload="none" aria-label={label} />
       {!lance && (
         <button type="button" className="en-video-play" onClick={lancer}
           aria-label={t("Lire la vidéo : ", "Play the video: ") + label}>
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+          <svg width={petit ? 20 : 26} height={petit ? 20 : 26} viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
         </button>
       )}
     </div>
   );
+}
+
+// Clip d'une carte : le clic sur la carte ouvre la fiche, donc pas de bouton.
+// Image d'aperçu au repos ; lecture muette au survol de la carte (souris),
+// pause en sortant. Sur écran tactile, l'image d'aperçu reste.
+function enCarteSurvol(e, jouer) {
+  const v = e.currentTarget.querySelector("video.en-video");
+  if (!v || !enLectureAuto()) return;
+  if (jouer) v.play().catch(() => {}); else v.pause();
 }
 
 // ---------- Carte d'une prestation (accueil Services) ----------
@@ -217,11 +227,12 @@ function EnTuile({ p, num, setPage, onDevis }) {
   const t = window.useT();
   const tarif = enTarif(p, t);
   return (
-    <article className="en-tuile">
+    <article className="en-tuile"
+      {...(p.videoCarte ? { onMouseEnter: (e) => enCarteSurvol(e, true), onMouseLeave: (e) => enCarteSurvol(e, false) } : {})}>
       {p.videoCarte ? (
         <span className="en-tuile-photo en-tuile-video">
-          <EnVideoBoucle src={p.videoCarte} poster={p.videoCartePoster}
-            label={t("Reflets sur la coque d'un bateau après lustrage", "Reflections on a boat hull after polishing")} />
+          <video className="en-video" src={asset(p.videoCarte)} poster={asset(p.videoCartePoster)}
+            muted loop playsInline preload="none" aria-label={t(p.videoCarteLabel, p.videoCarteLabel_en)} />
         </span>
       ) : p.photo && (
         <span className="en-tuile-photo">
@@ -454,34 +465,22 @@ function EntretienPage({ setPage }) {
       <section className="ab-hero en-hero">
         <div className="ab-hero-text">
           <p className="eyebrow">{t("South Boat Services · Mandelieu", "South Boat Services · Mandelieu")}</p>
-          <h1>{t(<>Votre bateau,<br />soigné comme le nôtre.</>, <>Your boat,<br />cared for like our own.</>)}</h1>
+          <h1>{t(<>Entretien et nettoyage<br />de bateaux à Mandelieu</>, <>Boat maintenance<br />and cleaning in Mandelieu</>)}</h1>
           <p className="lead">{t(
-            "Nettoyage extérieur, lustrage et rénovation du gelcoat, antifouling : nous entretenons votre bateau avec la même exigence que notre propre flotte. Chaque prestation est établie sur devis, selon votre bateau et vos besoins.",
-            "Exterior cleaning, polishing and gelcoat restoration, antifouling: we look after your boat with the same care as our own fleet. Every service is priced on quote, based on your boat and your needs."
+            "Nettoyage extérieur, lustrage, rénovation du gelcoat et antifouling, au port ou au chantier. Chaque prestation est établie sur devis, selon votre bateau et vos besoins.",
+            "Exterior cleaning, polishing, gelcoat restoration and antifouling, at the dock or in the boatyard. Every service is priced on quote, based on your boat and your needs."
           )}</p>
           <div className="ab-hero-cta">
             <button className="btn btn-primary" onClick={() => defilerVersAncre("prestations")}>{t("Voir les prestations", "See our services")}</button>
             <button className="btn btn-outline" onClick={() => devis.allerAuDevis()}>{t("Demander un devis", "Request a quote")}</button>
           </div>
         </div>
-        <div className="ab-hero-art">
-          {/* Photos du haut (déc. 2026) : WebP dans images/entretien/.
-              Cadrage réglé dans styles.css (.en-hero-quai / .en-hero-coque). */}
-          <div className="ab-img main">
-            <img className="en-hero-quai"
-              src={asset("images/entretien/bateau-a-quai-mandelieu-800.webp")}
-              srcSet={asset("images/entretien/bateau-a-quai-mandelieu-800.webp") + " 800w, " + asset("images/entretien/bateau-a-quai-mandelieu.webp") + " 1200w"}
-              sizes="(max-width: 1024px) 70vw, 35vw"
-              alt={t("Bateau blanc entretenu par South Boat Services, amarré à quai au port de Mandelieu", "White boat maintained by South Boat Services, moored at the dock in Mandelieu harbour")}
-              fetchpriority="high" decoding="async" />
-          </div>
-          <div className="ab-img stack">
-            <img className="en-hero-coque"
-              src={asset("images/entretien/coque-reflets-chantier.webp")}
-              srcSet={asset("images/entretien/coque-reflets-chantier-400.webp") + " 400w, " + asset("images/entretien/coque-reflets-chantier.webp") + " 800w"}
-              sizes="(max-width: 1024px) 45vw, 25vw"
-              alt={t("Reflets sur la coque lustrée d'un bateau posé sur ses supports au chantier", "Reflections on the polished hull of a boat resting on its stands in the boatyard")}
-              loading="lazy" decoding="async" />
+        {/* Vidéo d'ouverture (déc. 2026) : le bateau de l'avant vers l'arrière,
+            en boucle muette. Le cartouche est SOUS la vidéo, pour laisser la coque visible. */}
+        <div className="ab-hero-art en-hero-video">
+          <div className="en-hero-video-cadre">
+            <EnVideoBoucle src="videos/entretien-bateau-profil.mp4" poster="images/entretien/bateau-profil-poster.jpg" controles
+              label={t("Un bateau entretenu par South Boat Services, filmé de l'avant vers l'arrière au chantier", "A boat maintained by South Boat Services, filmed from bow to stern in the boatyard")} />
           </div>
           <div className="ab-badge en-badge">
             <strong>{t("À quai ou en carénage", "At the dock or ashore")}</strong>
@@ -579,7 +578,7 @@ function EntretienPage({ setPage }) {
             <h3>{t("L'intervention", "The work")}</h3>
             <p>{t("L'intervention peut se faire à quai ou en carénage, selon les prestations demandées.", "The work can be done at the dock or in the boatyard, depending on the services requested.")}</p>
             <div className="ab-step-video">
-              <EnVideoBoucle src="videos/entretien-bateau-chantier.mp4" poster="images/entretien/bateau-chantier-poster.jpg" controles
+              <EnVideoLecture src="videos/entretien-bateau-chantier.mp4" poster="images/entretien/bateau-chantier-poster.jpg" petit
                 label={t("Bateau sur ses supports au chantier, en carénage", "Boat on its stands in the boatyard")} />
             </div>
           </div>
@@ -588,6 +587,29 @@ function EntretienPage({ setPage }) {
             <h3>{t("Le bateau prêt à naviguer", "Ready to sail")}</h3>
             <p>{t("Chaque prestation est contrôlée avant de vous rendre le bateau, protégé et prêt pour vos prochaines sorties.", "Every job is checked before we hand the boat back to you, protected and ready for your next outings.")}</p>
           </div>
+        </div>
+      </section>
+
+      {/* VUES DE L'ARRIÈRE (déc. 2026) : deux miniatures, lecture au clic */}
+      <section className="en-section en-vues-arriere">
+        <div className="en-head">
+          <h2>{t("Deux vues de l'arrière du bateau", "Two views of the stern")}</h2>
+        </div>
+        <div className="en-vues-grille">
+          <figure className="en-vue">
+            <div className="en-vue-cadre">
+              <EnVideoLecture src="videos/entretien-vue-arriere.mp4" poster="images/entretien/vue-arriere-poster.jpg" petit
+                label={t("Vue d'ensemble de l'arrière du bateau au chantier, moteur hors-bord compris", "Overall view of the stern of the boat in the boatyard, outboard engine included")} />
+            </div>
+            <figcaption>{t("Vue d'ensemble", "Overall view")}</figcaption>
+          </figure>
+          <figure className="en-vue">
+            <div className="en-vue-cadre">
+              <EnVideoLecture src="videos/entretien-capot-moteur.mp4" poster="images/entretien/capot-moteur-poster.jpg" petit
+                label={t("Détail du capot moteur et de ses reflets", "Close-up of the engine cowling and its reflections")} />
+            </div>
+            <figcaption>{t("Détail du capot moteur", "Engine cowling close-up")}</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -701,8 +723,8 @@ function EnPrestation({ p, setPage }) {
     brand: { "@type": "Brand", name: "South Boat Services" },
   });
   window.useJsonLd("ld-video-prestation", p.video ? window.ficheVideo({
-    nom: p.titre + " : finition de la coque",
-    description: "Finition d'une coque de bateau après lustrage à Mandelieu-la-Napoule : retrait du ruban de masquage le long de la ligne de flottaison. South Boat Services.",
+    nom: p.videoNom || p.titre,
+    description: p.videoDescription || p.intro,
     fichier: p.video,
     vignette: p.videoPoster,
     duree: p.videoDuree || "PT24S",
@@ -734,10 +756,12 @@ function EnPrestation({ p, setPage }) {
           </div>
         </div>
         {p.video ? (
-          <div className="en-d-visuel avec-video">
-            <EnVideoLecture src={p.video} poster={p.videoPoster}
-              label={t("Finition de la coque : le ruban de masquage retiré le long de la ligne de flottaison", "Hull finish: masking tape peeled off along the waterline")} />
-          </div>
+          <figure className="en-d-video">
+            <div className="en-d-visuel avec-video">
+              <EnVideoLecture src={p.video} poster={p.videoPoster} label={t(p.videoLabel, p.videoLabel_en)} />
+            </div>
+            {p.videoLegende && <figcaption>{t(p.videoLegende, p.videoLegende_en)}</figcaption>}
+          </figure>
         ) : (
         <div className={"en-d-visuel" + (p.photo ? " avec-photo" : "")}>
           {p.photo ? (
@@ -760,6 +784,17 @@ function EnPrestation({ p, setPage }) {
         </ul>
         {p.note && <p className="en-note en-d-note">{t(p.note, p.note_en)}</p>}
       </section>
+
+      {p.videoDetail && (
+        <section className="en-section en-d-video-detail">
+          <div className="en-head">
+            <h2>{t(p.videoDetail.titre, p.videoDetail.titre_en)}</h2>
+          </div>
+          <div className="en-d-video-detail-cadre">
+            <EnVideoLecture src={p.videoDetail.src} poster={p.videoDetail.poster} label={t(p.videoDetail.label, p.videoDetail.label_en)} />
+          </div>
+        </section>
+      )}
 
       {p.id === "lustrage" && <EnNiveaux onDevis={devis.allerAuDevis} />}
 
