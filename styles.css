@@ -1822,7 +1822,7 @@ a.dest-card { display: block; }
 
 /* ---------- Atouts : trois colonnes de texte, sans pictos en tuile ---------- */
 .atouts-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
-.atout { border-top: 2px solid var(--ink); padding-top: 20px; }
+.atout { padding-top: 0; }
 .atout h3 { font-size: 22px; margin-bottom: 10px; }
 .atout p { font-size: 15px; line-height: 1.7; }
 .atout a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -1961,11 +1961,13 @@ a.dest-card { display: block; }
 .ab-step-video { position: relative; }
 
 /* Accueil Services : deux vues de l'arrière, miniatures au clic */
-.en-vues-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 20px; }
+.en-vues-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 260px)); gap: 20px; }
 .en-vue { margin: 0; }
 .en-vue-cadre { position: relative; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #0d1b22; }
 .en-vue figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
-@media (max-width: 640px) { .en-vues-grille { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .en-vues-grille { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* Bouton de lecture réduit (miniatures) */
 .en-video-lecture.petit .en-video-play { width: 54px; height: 54px; box-shadow: 0 0 0 6px rgba(255,255,255,0.28), 0 10px 24px -8px rgba(0,0,0,0.55); }

@@ -476,15 +476,11 @@ function EntretienPage({ setPage }) {
           </div>
         </div>
         {/* Vidéo d'ouverture (déc. 2026) : le bateau de l'avant vers l'arrière,
-            en boucle muette. Le cartouche est SOUS la vidéo, pour laisser la coque visible. */}
+            en boucle muette. Cartouche « À quai ou en carénage » retiré à la demande du client. */}
         <div className="ab-hero-art en-hero-video">
           <div className="en-hero-video-cadre">
             <EnVideoBoucle src="videos/entretien-bateau-profil.mp4" poster="images/entretien/bateau-profil-poster.jpg" controles
               label={t("Un bateau entretenu par South Boat Services, filmé de l'avant vers l'arrière au chantier", "A boat maintained by South Boat Services, filmed from bow to stern in the boatyard")} />
-          </div>
-          <div className="ab-badge en-badge">
-            <strong>{t("À quai ou en carénage", "At the dock or ashore")}</strong>
-            <span>{t("selon les prestations", "depending on the service")}</span>
           </div>
         </div>
       </section>
@@ -577,10 +573,6 @@ function EntretienPage({ setPage }) {
             <span className="ab-year">03</span>
             <h3>{t("L'intervention", "The work")}</h3>
             <p>{t("L'intervention peut se faire à quai ou en carénage, selon les prestations demandées.", "The work can be done at the dock or in the boatyard, depending on the services requested.")}</p>
-            <div className="ab-step-video">
-              <EnVideoLecture src="videos/entretien-bateau-chantier.mp4" poster="images/entretien/bateau-chantier-poster.jpg" petit
-                label={t("Bateau sur ses supports au chantier, en carénage", "Boat on its stands in the boatyard")} />
-            </div>
           </div>
           <div className="ab-step">
             <span className="ab-year">04</span>
@@ -590,18 +582,34 @@ function EntretienPage({ setPage }) {
         </div>
       </section>
 
-      {/* VUES DE L'ARRIÈRE (déc. 2026) : deux miniatures, lecture au clic */}
+      {/* LE BATEAU EN VIDÉO (déc. 2026) : quatre miniatures, lecture au clic.
+          La 1re était sous l'étape 03, les deux suivantes sur les cartes Lustrage et Antifouling ;
+          « Vue d'ensemble » de l'arrière retirée à la demande du client. */}
       <section className="en-section en-vues-arriere">
         <div className="en-head">
-          <h2>{t("Deux vues de l'arrière du bateau", "Two views of the stern")}</h2>
+          <h2>{t("Le bateau au chantier, en vidéo", "The boat in the boatyard, on video")}</h2>
         </div>
         <div className="en-vues-grille">
           <figure className="en-vue">
             <div className="en-vue-cadre">
-              <EnVideoLecture src="videos/entretien-vue-arriere.mp4" poster="images/entretien/vue-arriere-poster.jpg" petit
-                label={t("Vue d'ensemble de l'arrière du bateau au chantier, moteur hors-bord compris", "Overall view of the stern of the boat in the boatyard, outboard engine included")} />
+              <EnVideoLecture src="videos/entretien-bateau-chantier.mp4" poster="images/entretien/bateau-chantier-poster.jpg" petit
+                label={t("Bateau sur ses supports au chantier, en carénage", "Boat on its stands in the boatyard")} />
             </div>
-            <figcaption>{t("Vue d'ensemble", "Overall view")}</figcaption>
+            <figcaption>{t("Le bateau sur ses supports", "The boat on its stands")}</figcaption>
+          </figure>
+          <figure className="en-vue">
+            <div className="en-vue-cadre">
+              <EnVideoLecture src="videos/entretien-lustrage-ligne-coque.mp4" poster="images/entretien/lustrage-ligne-coque-poster.jpg" petit
+                label={t("L'avant du bateau au chantier, puis la ligne de la coque en gros plan", "The bow of the boat in the boatyard, then a close-up of the hull line")} />
+            </div>
+            <figcaption>{t("L'avant et la ligne de coque", "The bow and hull line")}</figcaption>
+          </figure>
+          <figure className="en-vue">
+            <div className="en-vue-cadre">
+              <EnVideoLecture src="videos/entretien-antifouling-coque.mp4" poster="images/entretien/antifouling-coque-poster.jpg" petit
+                label={t("Le bateau et sa coque au chantier, de profil puis de près", "The boat and its hull in the boatyard, side view then close up")} />
+            </div>
+            <figcaption>{t("La coque de profil", "The hull from the side")}</figcaption>
           </figure>
           <figure className="en-vue">
             <div className="en-vue-cadre">

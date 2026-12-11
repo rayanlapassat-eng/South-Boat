@@ -91,13 +91,11 @@ var ENTRETIEN = {
       photoAvant: null,
       // Vidéos (déc. 2026, muettes, format 4:5) :
       // videoCarte = clip en haut de la carte sur /entretien-bateau (lu au survol) ;
+      //   retiré des cartes à la demande du client (11/12/2026), les deux clips sont
+      //   maintenant dans le bloc vidéo plus bas sur la page (entretien.jsx) ;
       // video = grande vidéo à côté du titre de la fiche, lancée au clic ;
       // videoDetail = vidéo dans sa propre section, après « Ce que comprend la prestation ».
       // *Label = description lue par les lecteurs d'écran ; videoNom / videoDescription = pour Google.
-      videoCarte: "videos/entretien-lustrage-ligne-coque.mp4",
-      videoCartePoster: "images/entretien/lustrage-ligne-coque-poster.jpg",
-      videoCarteLabel: "L'avant du bateau au chantier, puis la ligne de la coque en gros plan",
-      videoCarteLabel_en: "The bow of the boat in the boatyard, then a close-up of the hull line",
       video: "videos/entretien-lustrage-finition.mp4",
       videoPoster: "images/entretien/lustrage-finition-poster.jpg",
       videoDuree: "PT24S",
@@ -154,10 +152,6 @@ var ENTRETIEN = {
       photoAvant: null,
       // Vidéos (déc. 2026) : mêmes champs que pour le lustrage.
       // L'application du produit n'est pas filmée : on montre le bateau au chantier.
-      videoCarte: "videos/entretien-antifouling-coque.mp4",
-      videoCartePoster: "images/entretien/antifouling-coque-poster.jpg",
-      videoCarteLabel: "Le bateau et sa coque au chantier, de profil puis de près",
-      videoCarteLabel_en: "The boat and its hull in the boatyard, side view then close up",
       video: "videos/entretien-antifouling-trois-quarts.mp4",
       videoPoster: "images/entretien/antifouling-trois-quarts-poster.jpg",
       videoDuree: "PT5S",

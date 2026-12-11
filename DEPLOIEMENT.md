@@ -189,7 +189,8 @@ des champs facultatifs dans le bloc de la prestation, tous en MP4 muet au format
 
 - `videoCarte` + `videoCartePoster` + `videoCarteLabel` : clip en haut de la
   carte sur /entretien-bateau, lu au survol de la souris (le clic ouvre la fiche ;
-  sur téléphone, seule l'image d'aperçu s'affiche) ;
+  sur téléphone, seule l'image d'aperçu s'affiche). **Plus utilisé** : le client
+  ne veut pas de vidéo sur les cartes (11/12/2026), le champ reste disponible ;
 - `video` + `videoPoster` + `videoDuree` (`"PT24S"`) + `videoLabel` : grande
   vidéo à côté du titre de la fiche, lancée au clic ; `videoLegende` ajoute une
   légende dessous ; `videoNom` / `videoDescription` servent à Google (VideoObject) ;
@@ -197,10 +198,12 @@ des champs facultatifs dans le bloc de la prestation, tous en MP4 muet au format
   section après « Ce que comprend la prestation » (ex. « Reflets sur le flanc »).
 
 Écrits directement dans `entretien.jsx` (page Services) : la vidéo d'ouverture
-(bateau de profil, en boucle muette, cartouche « À quai ou en carénage »
-dessous), la vidéo de l'étape 03 et le bloc « Deux vues de l'arrière du
-bateau » (lecture au clic). Originaux dans
-`Photo /Video polisage/neuf-videos-bateau-et-entretien/` (les 9 sont utilisés) ;
+(bateau de profil, en boucle muette, sans cartouche dessous) et le bloc « Le
+bateau au chantier, en vidéo » sous les étapes : 4 miniatures lues au clic
+(bateau sur ses supports, avant et ligne de coque, coque de profil, capot
+moteur). Originaux dans
+`Photo /Video polisage/neuf-videos-bateau-et-entretien/` (8 utilisés ;
+`entretien-vue-arriere.mp4` est retiré de la page à la demande du client) ;
 versions web : `ffmpeg -an -crf 25-26 -movflags +faststart`, largeur 640
 (cartes, miniatures) ou 960 (grandes vidéos).
 
@@ -211,7 +214,10 @@ Choix du client à garder (déc. 2026) : logo du menu Services en noir ;
 liseré lumineux à la couleur de l'univers au **survol** des deux cartes du
 portail (exception voulue à la règle « pas de halos ») ; titre du haut de
 /entretien-bateau volontairement simple (« Entretien et nettoyage de bateaux à
-Mandelieu »), le client trouvait l'ancien prétentieux.
+Mandelieu »), le client trouvait l'ancien prétentieux. Accueil Location
+allégé (11/12/2026) : plus d'encadré « Tarifs du Mochi » (les prix restent sur la
+fiche et dans « Des prix affichés »), textes courts, pas de barre au-dessus des
+trois atouts. Le client préfère une page épurée à une page très écrite.
 
 Les demandes de devis du formulaire arrivent sur la même adresse que la page
 Contact (service Web3Forms), avec l'objet « [Devis entretien South Boat] ».
