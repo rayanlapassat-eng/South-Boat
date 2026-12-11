@@ -1201,6 +1201,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .en-levels-wrap { background: var(--bg-soft); padding: 100px 32px; margin-top: 60px; }
 .en-levels-inner { max-width: 1280px; margin: 0 auto; }
 .en-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.en-levels-note { max-width: 760px; margin: 36px auto 0; text-align: center; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
 .en-level { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 28px; }
 .en-level-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
 .en-level-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
@@ -1341,8 +1342,8 @@ html:not([data-theme="dark"])[data-univers="entretien"] body {
 }
 html:not([data-theme="dark"])[data-univers="entretien"] .nav { background: rgba(250,249,246,0.88); }
 [data-univers="entretien"] .en-btn-light { color: var(--navy); }
-/* Textes en noir (30/11/2026), mais le logo du menu garde le vert. */
-html:not([data-theme="dark"])[data-univers="entretien"] .nav .logo { color: var(--navy); }
+/* Textes en noir (30/11/2026) ; logo du menu en noir aussi (11/12/2026). */
+html:not([data-theme="dark"])[data-univers="entretien"] .nav .logo { color: var(--ink); }
 /* Pied de page sur le vert #07737A (plus clair que l'ancien) : textes blancs
    plus opaques pour rester lisibles. */
 [data-univers="entretien"] .foot-cols a, [data-univers="entretien"] .foot-brand p { color: rgba(255,255,255,0.9); }
@@ -1908,3 +1909,40 @@ a.dest-card { display: block; }
   color: color-mix(in srgb, var(--accent) 68%, #000);
 }
 .mochi-fiche dt, .avis-carte figcaption { color: var(--ink-soft); }
+
+/* Portail : liseré lumineux à la couleur de chaque univers, au survol seulement (11/12/2026).
+   Bleu pour Location, vert d'eau éclairci pour Services (le #07737A seul
+   ne se verrait pas sur la vidéo sombre). */
+.portail-carte.location  { --glow-rgb: 91,174,220; }
+.portail-carte.entretien { --glow-rgb: 60,194,175; }
+.portail-carte:hover, .portail-carte:focus-visible {
+  border-color: rgba(var(--glow-rgb), 0.9);
+  box-shadow: 0 0 0 1px rgba(var(--glow-rgb), 0.35), 0 0 22px rgba(var(--glow-rgb), 0.45), 0 0 56px -6px rgba(var(--glow-rgb), 0.35), 0 24px 48px -24px rgba(0,0,0,0.5);
+}
+
+/* ---------- Vidéos Services (déc. 2026) ----------
+   Format 4:5 conservé partout, jamais recadré. */
+.en-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0d1b22; }
+.en-tuile-video { aspect-ratio: 4 / 5; background: #0d1b22; }
+.en-tuile-video > .en-video { position: absolute; inset: 0; }
+/* Étape 03 « L'intervention » : bateau sur ses supports */
+.ab-step-video { margin-top: 16px; width: 100%; max-width: 260px; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #0d1b22; }
+@media (max-width: 640px) { .ab-step-video { max-width: 340px; } }
+/* Fiche Lustrage : grande vidéo à droite du titre (sous le bouton sur téléphone) */
+.en-d-visuel.avec-video { height: auto; width: 100%; max-width: 440px; justify-self: end; aspect-ratio: 4 / 5; background: #0d1b22; }
+.en-video-lecture { position: absolute; inset: 0; }
+.en-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; padding-left: 4px; color: #fff; background: var(--accent); box-shadow: 0 0 0 8px rgba(255,255,255,0.28), 0 14px 34px -10px rgba(0,0,0,0.55); cursor: pointer; transition: transform .18s cubic-bezier(0.22,1,0.36,1), background-color .18s; }
+.en-video-play:hover { transform: translate(-50%, -50%) scale(1.06); }
+.en-video-play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (max-width: 900px) { .en-d-visuel.avec-video { justify-self: center; } }
+
+/* Accueil Services : cadrage des photos du haut (déc. 2026).
+   Grande photo : le bateau entier, la proue au-dessus du cartouche.
+   Petite photo : les reflets sur la coque, avec le haut du support. */
+.ab-img img.en-hero-quai  { object-position: 50% 62%; }
+.ab-img img.en-hero-coque { object-position: 50% 70%; }
+/* Téléphone : le cartouche passe en haut, sur le ciel, sinon il cache
+   presque toute la petite photo (les reflets sur la coque). */
+@media (max-width: 640px) {
+  .entretien .ab-hero-art .ab-badge { top: 14px; }
+}

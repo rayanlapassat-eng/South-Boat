@@ -203,7 +203,7 @@ window.useJsonLd = function useJsonLd(id, donnees) {
 
 // Fiche VideoObject : permet à Google d'afficher la vidéo en résultat enrichi.
 // Les URL doivent être absolues sur le domaine canonique.
-window.ficheVideo = function ficheVideo({ nom, description, fichier, vignette, duree }) {
+window.ficheVideo = function ficheVideo({ nom, description, fichier, vignette, duree, date }) {
   return {
     "@context": "https://schema.org",
     "@type": "VideoObject",
@@ -211,7 +211,7 @@ window.ficheVideo = function ficheVideo({ nom, description, fichier, vignette, d
     description: description,
     thumbnailUrl: ["https://south-boat.com/" + vignette],
     contentUrl: "https://south-boat.com/" + fichier,
-    uploadDate: "2026-07-30",
+    uploadDate: date || "2026-07-30",
     duration: duree,
     isFamilyFriendly: true,
     publisher: { "@type": "Organization", name: "South Boat", "@id": "https://south-boat.com/#business" },

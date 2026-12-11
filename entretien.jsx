@@ -160,6 +160,57 @@ function EnPhotos({ p, taille, alt, priorite }) {
   );
 }
 
+// ---------- Vidéos (déc. 2026) ----------
+// Toutes muettes, au format 4:5, jamais recadrées. Rien n'est téléchargé avant
+// que la vidéo n'approche de l'écran (preload="none").
+
+// Lecture automatique permise ? Non si le visiteur a demandé moins
+// d'animations ou s'il économise ses données : il garde alors l'image fixe.
+function enLectureAuto() {
+  const reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const co = navigator.connection;
+  const eco = !!co && (co.saveData === true || /^(slow-)?2g$/.test(co.effectiveType || ""));
+  return !reduit && !eco;
+}
+
+// Boucle courte (quelques secondes) : démarre à l'approche, pause hors écran.
+// `controles` : contrôles natifs quand la lecture auto est coupée. À éviter
+// dans une carte, où le lien couvre toute la surface.
+function EnVideoBoucle({ src, poster, label, controles }) {
+  const [auto] = useState(enLectureAuto);
+  const ref = window.usePauseHorsEcran(auto);
+  return (
+    <video ref={ref} className="en-video" src={asset(src)} poster={asset(poster)}
+      muted loop playsInline preload="none" aria-label={label}
+      {...(!auto && controles ? { controls: true } : {})} />
+  );
+}
+
+// Vidéo principale : image d'aperçu + bouton de lecture, lancée au clic.
+// Ensuite, contrôles natifs ; le plan entier reste visible (pas de recadrage).
+function EnVideoLecture({ src, poster, label }) {
+  const t = window.useT();
+  const ref = React.useRef(null);
+  const [lance, setLance] = useState(false);
+  const lancer = () => {
+    setLance(true);
+    const v = ref.current;
+    if (v) { v.controls = true; v.play().catch(() => {}); }
+  };
+  return (
+    <div className={"en-video-lecture" + (lance ? " lance" : "")}>
+      <video ref={ref} className="en-video" src={asset(src)} poster={asset(poster)}
+        muted playsInline preload="none" aria-label={label} />
+      {!lance && (
+        <button type="button" className="en-video-play" onClick={lancer}
+          aria-label={t("Lire la vidéo : ", "Play the video: ") + label}>
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ---------- Carte d'une prestation (accueil Services) ----------
 // Avec une photo renseignée, la photo remplace l'icône en haut de la carte.
 function EnTuile({ p, num, setPage, onDevis }) {
@@ -167,13 +218,18 @@ function EnTuile({ p, num, setPage, onDevis }) {
   const tarif = enTarif(p, t);
   return (
     <article className="en-tuile">
-      {p.photo && (
+      {p.videoCarte ? (
+        <span className="en-tuile-photo en-tuile-video">
+          <EnVideoBoucle src={p.videoCarte} poster={p.videoCartePoster}
+            label={t("Reflets sur la coque d'un bateau après lustrage", "Reflections on a boat hull after polishing")} />
+        </span>
+      ) : p.photo && (
         <span className="en-tuile-photo">
           <EnPhotos p={p} taille="carte" alt={t(p.titre, p.titre_en) + ", South Boat Services à Mandelieu"} />
         </span>
       )}
       <span className="en-tuile-haut">
-        {!p.photo && <span className="en-tuile-icone"><Icon name={p.icone || "outil"} size={20} /></span>}
+        {!p.photo && !p.videoCarte && <span className="en-tuile-icone"><Icon name={p.icone || "outil"} size={20} /></span>}
         <span className="en-num">{String(num).padStart(2, "0")} · {enCote(p, t)}</span>
       </span>
       <h3 className="en-tuile-titre">
@@ -209,7 +265,7 @@ function EnNiveaux({ onDevis }) {
             return (
             <article className="en-level" key={n.niveau}>
               <div className="en-level-top">
-                <span className="en-level-tag">{t("Niveau", "Level")} {n.niveau} · {t(n.passes, n.passes_en)}</span>
+                <span className="en-level-tag">{n.etiquette ? t(n.etiquette, n.etiquette_en) : <>{t("Niveau", "Level")} {n.niveau}</>} · {t(n.passes, n.passes_en)}</span>
               </div>
               <h3>{t(n.titre, n.titre_en)}</h3>
               <ul className="en-level-lignes">
@@ -225,6 +281,10 @@ function EnNiveaux({ onDevis }) {
             );
           })}
         </div>
+        <p className="en-levels-note">{t(
+          "Chaque prestation est adaptée à l'état, aux dimensions et aux caractéristiques de votre bateau. Un rendez-vous sur place permet d'évaluer les surfaces et de vous proposer la solution la plus adaptée.",
+          "Each service is tailored to the condition, size and features of your boat. An on-site visit lets us assess the surfaces and suggest the most suitable solution."
+        )}</p>
       </div>
     </section>
   );
@@ -405,20 +465,22 @@ function EntretienPage({ setPage }) {
           </div>
         </div>
         <div className="ab-hero-art">
+          {/* Photos du haut (déc. 2026) : WebP dans images/entretien/.
+              Cadrage réglé dans styles.css (.en-hero-quai / .en-hero-coque). */}
           <div className="ab-img main">
-            <img
-              src={asset("images/mochi/entretien-nettoyage-bateau-mandelieu.jpg")}
-              srcSet={asset("images/mochi/entretien-nettoyage-bateau-mandelieu-800.jpg") + " 800w, " + asset("images/mochi/entretien-nettoyage-bateau-mandelieu.jpg") + " 1600w"}
-              sizes="(max-width: 1024px) 90vw, 45vw"
-              alt={t("Poste de pilotage et sièges d'un bateau entretenu par South Boat au port de Mandelieu", "Helm station and seats of a boat maintained by South Boat in Mandelieu harbour")}
+            <img className="en-hero-quai"
+              src={asset("images/entretien/bateau-a-quai-mandelieu-800.webp")}
+              srcSet={asset("images/entretien/bateau-a-quai-mandelieu-800.webp") + " 800w, " + asset("images/entretien/bateau-a-quai-mandelieu.webp") + " 1200w"}
+              sizes="(max-width: 1024px) 70vw, 35vw"
+              alt={t("Bateau blanc entretenu par South Boat Services, amarré à quai au port de Mandelieu", "White boat maintained by South Boat Services, moored at the dock in Mandelieu harbour")}
               fetchpriority="high" decoding="async" />
           </div>
           <div className="ab-img stack">
-            <img
-              src={asset("images/mochi/interieur-bateau-mochi-location-800.jpg")}
-              srcSet={window.srcSetVignette(asset("images/mochi/interieur-bateau-mochi-location.jpg"))}
+            <img className="en-hero-coque"
+              src={asset("images/entretien/coque-reflets-chantier.webp")}
+              srcSet={asset("images/entretien/coque-reflets-chantier-400.webp") + " 400w, " + asset("images/entretien/coque-reflets-chantier.webp") + " 800w"}
               sizes="(max-width: 1024px) 45vw, 25vw"
-              alt={t("Le bateau Mochi de South Boat, propre et lustré, amarré au ponton devant des yachts", "South Boat's Mochi, clean and polished, moored at the pontoon in front of yachts")}
+              alt={t("Reflets sur la coque lustrée d'un bateau posé sur ses supports au chantier", "Reflections on the polished hull of a boat resting on its stands in the boatyard")}
               loading="lazy" decoding="async" />
           </div>
           <div className="ab-badge en-badge">
@@ -516,6 +578,10 @@ function EntretienPage({ setPage }) {
             <span className="ab-year">03</span>
             <h3>{t("L'intervention", "The work")}</h3>
             <p>{t("L'intervention peut se faire à quai ou en carénage, selon les prestations demandées.", "The work can be done at the dock or in the boatyard, depending on the services requested.")}</p>
+            <div className="ab-step-video">
+              <EnVideoBoucle src="videos/entretien-bateau-chantier.mp4" poster="images/entretien/bateau-chantier-poster.jpg" controles
+                label={t("Bateau sur ses supports au chantier, en carénage", "Boat on its stands in the boatyard")} />
+            </div>
           </div>
           <div className="ab-step">
             <span className="ab-year">04</span>
@@ -634,6 +700,14 @@ function EnPrestation({ p, setPage }) {
     areaServed: "Mandelieu-la-Napoule, Cannes, Côte d'Azur",
     brand: { "@type": "Brand", name: "South Boat Services" },
   });
+  window.useJsonLd("ld-video-prestation", p.video ? window.ficheVideo({
+    nom: p.titre + " : finition de la coque",
+    description: "Finition d'une coque de bateau après lustrage à Mandelieu-la-Napoule : retrait du ruban de masquage le long de la ligne de flottaison. South Boat Services.",
+    fichier: p.video,
+    vignette: p.videoPoster,
+    duree: p.videoDuree || "PT24S",
+    date: "2026-12-11",
+  }) : null);
 
   return (
     <main className="about-v2 entretien en-detail">
@@ -659,6 +733,12 @@ function EnPrestation({ p, setPage }) {
             <a className="btn btn-outline" href="tel:+33634491621"><Icon name="phone" size={16} /> 06 34 49 16 21</a>
           </div>
         </div>
+        {p.video ? (
+          <div className="en-d-visuel avec-video">
+            <EnVideoLecture src={p.video} poster={p.videoPoster}
+              label={t("Finition de la coque : le ruban de masquage retiré le long de la ligne de flottaison", "Hull finish: masking tape peeled off along the waterline")} />
+          </div>
+        ) : (
         <div className={"en-d-visuel" + (p.photo ? " avec-photo" : "")}>
           {p.photo ? (
             <EnPhotos p={p} taille="page" priorite alt={t(p.titre, p.titre_en) + ", South Boat Services à Mandelieu"} />
@@ -667,6 +747,7 @@ function EnPrestation({ p, setPage }) {
           )}
           <div className="en-d-prix"><EnPrix item={p} /></div>
         </div>
+        )}
       </section>
 
       <section className="en-section en-d-contenu">

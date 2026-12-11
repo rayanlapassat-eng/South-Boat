@@ -89,6 +89,14 @@ var ENTRETIEN = {
       icone: "lustrage",
       photo: null,
       photoAvant: null,
+      // Vidéos (déc. 2026, muettes, format 4:5) :
+      // videoCarte = boucle courte en haut de la carte sur /entretien-bateau ;
+      // video = grande vidéo en haut de la fiche, lancée au clic.
+      videoCarte: "videos/entretien-lustrage-reflets.mp4",
+      videoCartePoster: "images/entretien/lustrage-reflets-poster.jpg",
+      video: "videos/entretien-lustrage-finition.mp4",
+      videoPoster: "images/entretien/lustrage-finition-poster.jpg",
+      videoDuree: "PT24S",
       cote: "exterieur",
       titre: "Lustrage & rénovation esthétique",
       titre_en: "Polishing & cosmetic restoration",
@@ -195,15 +203,17 @@ var ENTRETIEN = {
       niveau: 1,
       titre: "Lustrage",
       titre_en: "Polish",
-      passes: "1 passe",
-      passes_en: "1 pass",
+      passes: "1 étape",
+      passes_en: "1 step",
       lignes: [
-        "Forfait lustrage.",
-        "Objectif : raviver l'état et l'éclat de la coque."
+        "Ravive la brillance et l'éclat des surfaces.",
+        "Atténue les légères traces d'oxydation.",
+        "Idéal pour les bateaux régulièrement entretenus."
       ],
       lignes_en: [
-        "Polishing package.",
-        "Goal: revive the condition and shine of the hull."
+        "Revives the gloss and shine of the surfaces.",
+        "Reduces light traces of oxidation.",
+        "Ideal for regularly maintained boats."
       ],
       aPartirDe: null,
       unite: ""
@@ -212,34 +222,36 @@ var ENTRETIEN = {
       niveau: 2,
       titre: "Polissage et lustrage",
       titre_en: "Polishing & buffing",
-      passes: "2 passes",
-      passes_en: "2 passes",
+      passes: "2 étapes",
+      passes_en: "2 steps",
       lignes: [
-        "Polissage suivi d'un lustrage.",
-        "Prestation adaptée selon l'état de la coque."
+        "Correction des micro-rayures et de l'oxydation superficielle.",
+        "Polissage mécanique suivi d'un lustrage de finition.",
+        "Restaure la brillance et la profondeur des couleurs."
       ],
       lignes_en: [
-        "Polishing followed by buffing.",
-        "Tailored to the condition of the hull."
+        "Corrects micro-scratches and surface oxidation.",
+        "Machine polishing followed by a finishing buff.",
+        "Restores the gloss and depth of the colours."
       ],
       aPartirDe: null,
       unite: ""
     },
     {
       niveau: 3,
-      titre: "Rénovation",
-      titre_en: "Restoration",
-      passes: "3 passes",
-      passes_en: "3 passes",
+      titre: "Rénovation complète",
+      titre_en: "Full restoration",
+      passes: "3 étapes",
+      passes_en: "3 steps",
       lignes: [
-        "Rénovation comprenant polissage et lustrage.",
-        "Travail adapté selon l'état de la coque.",
-        "Rénovation par ponçage, polissage mécanique et lustrage de finition pour un éclat optimal."
+        "Traitement des surfaces ternies, oxydées ou altérées.",
+        "Ponçage technique, polissage mécanique et lustrage de finition.",
+        "Restaure l'aspect et l'éclat du gelcoat."
       ],
       lignes_en: [
-        "Restoration including polishing and buffing.",
-        "Work tailored to the condition of the hull.",
-        "Restoration by sanding, machine polishing and finishing buff for optimal shine."
+        "Treatment of dull, oxidised or damaged surfaces.",
+        "Technical sanding, machine polishing and finishing buff.",
+        "Restores the look and shine of the gelcoat."
       ],
       aPartirDe: null,
       unite: ""
@@ -250,11 +262,18 @@ var ENTRETIEN = {
       titre_en: "Protection",
       passes: "En option",
       passes_en: "Optional",
+      // etiquette : remplace « Niveau 4 » sur la carte.
+      etiquette: "Finition",
+      etiquette_en: "Finish",
       lignes: [
-        "Option de protection des surfaces avec application d'une protection céramique ou Wax."
+        "Application d'une cire protectrice ou d'un traitement céramique.",
+        "Protection contre les UV, le sel et les agressions extérieures.",
+        "Préserve durablement la brillance et facilite l'entretien."
       ],
       lignes_en: [
-        "Optional surface protection with a ceramic coating or wax."
+        "Application of a protective wax or a ceramic coating.",
+        "Protection against UV, salt and outside wear.",
+        "Keeps the shine lasting and makes upkeep easier."
       ],
       aPartirDe: null,
       unite: ""
