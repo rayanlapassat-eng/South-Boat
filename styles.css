@@ -1750,7 +1750,12 @@ h4 { font-size: 15px; letter-spacing: 0; text-transform: none; font-weight: 500;
    Texte de fond à gauche (mesure ~68 caractères), tarifs à droite dans une
    carte collante : la grille de prix reste visible pendant la lecture. */
 .guide-loc-intro { max-width: 720px; margin-top: 12px; }
-.guide-loc-grille { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 64px; align-items: start; }
+.guide-loc-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; align-items: start; }
+.guide-loc-texte .guide-loc-actions { margin-top: 32px; }
+.guide-loc-texte .guide-loc-actions .btn { flex: 0 0 auto; }
+.guide-loc-texte .guide-loc-actions a.btn { text-decoration: none; }
+.guide-loc-texte .guide-loc-actions a.btn-primary { color: #fff; }
+.guide-loc-texte .guide-loc-actions a.btn-outline { color: var(--ink); }
 .guide-loc-texte { max-width: 680px; }
 .guide-loc-texte h3 { font-family: 'Fraunces', serif; font-weight: 400; font-size: 24px; line-height: 1.25; margin: 40px 0 12px; color: var(--ink); }
 .guide-loc-texte h3:first-child { margin-top: 0; }

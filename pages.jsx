@@ -110,11 +110,12 @@ function AvisClients() {
 // Proposé par le relecteur du site (déc. 2026) pour étoffer /location-bateau.
 // Tous les chiffres viennent des données du bateau (BOATS) et des CGV :
 // horaires des créneaux, skipper, acompte, caution, carburant, annulation.
+// Déc. 2026 : encadré « Tarifs du Mochi » retiré et textes raccourcis à la
+// demande du client (page jugée trop chargée). Les tarifs restent sur la fiche.
 function GuideLocation({ boat }) {
   const t = window.useT();
   if (!boat) return null;
   const nav = (page) => lienInterne(page);
-  const minuscule = (f) => (/^[A-Z]{2,}/.test(f) ? f : f.charAt(0).toLowerCase() + f.slice(1));
   return (
     <section className="section guide-loc" aria-labelledby="guide-loc-titre">
       <div className="section-head">
@@ -122,69 +123,45 @@ function GuideLocation({ boat }) {
           <p className="eyebrow">{t("Comment ça marche", "How it works")}</p>
           <h2 id="guide-loc-titre">{t("Louer un bateau à Mandelieu, mode d'emploi", "Renting a boat in Mandelieu, step by step")}</h2>
           <p className="lead guide-loc-intro">
-            {t(`Vous choisissez la durée, avec ou sans skipper, puis vous réservez en ligne. Voici l'essentiel à savoir avant d'embarquer sur le ${boat.name}.`,
-               `Pick the duration, with or without a skipper, then book online. Here is what to know before boarding the ${boat.name}.`)}
+            {t(`Durée, skipper, réservation : l'essentiel avant d'embarquer sur le ${boat.name}.`,
+               `Duration, skipper, booking: what to know before boarding the ${boat.name}.`)}
           </p>
         </div>
       </div>
       <div className="guide-loc-grille">
         <div className="guide-loc-texte">
           <h3>{t("Demi-journée ou journée complète", "Half day or full day")}</h3>
-          <p>{t(`Le ${boat.name} se loue à la demi-journée, le matin de 9h à 13h ou l'après-midi de 14h à 18h, ou à la journée complète, de 9h à 18h. Une demi-journée suffit pour vous baigner dans les calanques de l'Estérel, à quinze minutes du port. La journée complète vous laisse le temps de rejoindre les îles de Lérins ou le Cap d'Antibes et de déjeuner au mouillage.`,
-                `The ${boat.name} is available for a half day, in the morning from 9am to 1pm or in the afternoon from 2pm to 6pm, or for a full day from 9am to 6pm. A half day is enough for a swim in the Estérel calanques, fifteen minutes from the port. A full day gives you time to reach the Lérins Islands or Cap d'Antibes and have lunch at anchor.`)}</p>
+          <p>{t(`Le ${boat.name} se loue à la demi-journée (9h-13h ou 14h-18h) ou à la journée (9h-18h). Une demi-journée suffit pour les calanques de l'Estérel ; la journée laisse le temps de rejoindre Lérins ou le Cap d'Antibes et de déjeuner au mouillage.`,
+                `The ${boat.name} is rented for a half day (9am-1pm or 2pm-6pm) or a full day (9am-6pm). A half day is enough for the Estérel calanques; a full day leaves time to reach Lérins or Cap d'Antibes and lunch at anchor.`)}</p>
 
           <h3>{t("Avec ou sans skipper", "With or without a skipper")}</h3>
-          <p>{t(`Sans skipper, vous pilotez vous-même : il vous faut le permis bateau côtier en cours de validité, et seul son titulaire prend la barre. Une empreinte bancaire de ${fmtPrice(boat.preAuth)} sert de caution, sans rien débiter. Avec skipper, aucun permis ni caution : notre skipper s'occupe de la navigation et vous profitez de la sortie. Il coûte ${SKIPPER_DEMI} € la demi-journée et ${SKIPPER_JOUR} € la journée.`,
-                `Without a skipper, you take the helm yourself: you need a valid coastal boating licence, and only the licence holder may drive. A card hold of €${boat.preAuth.toLocaleString("en-GB")} acts as the security deposit, with nothing charged. With a skipper, no licence and no deposit: our skipper handles the navigation while you enjoy the day. The skipper costs €${SKIPPER_DEMI} for a half day and €${SKIPPER_JOUR} for a full day.`)}</p>
+          <p>{t(`Sans skipper, il vous faut le permis côtier, et seul son titulaire prend la barre ; une empreinte bancaire de ${fmtPrice(boat.preAuth)} sert de caution, sans rien débiter. Avec skipper (${SKIPPER_DEMI} € la demi-journée, ${SKIPPER_JOUR} € la journée), ni permis ni caution.`,
+                `Without a skipper, you need a coastal licence and only its holder may drive; a card hold of €${boat.preAuth.toLocaleString("en-GB")} acts as the deposit, with nothing charged. With a skipper (€${SKIPPER_DEMI} half day, €${SKIPPER_JOUR} full day), no licence and no deposit.`)}</p>
 
           <h3>{t("Ce qu'il faut prévoir", "What to bring")}</h3>
-          <p>{t(`Rendez-vous au quai visiteur du port de Mandelieu : l'équipe vous y accueille pour un briefing avant le départ. Le ${boat.name} embarque jusqu'à ${boat.capacity} personnes, enfants compris, sous la responsabilité des adultes. À bord, vous trouvez ${boat.features.map(minuscule).join(", ")}. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris dans le prix de la location (voir les CGV).`,
-                `Meet us at the visitor dock of Port de Mandelieu, where the team welcomes you for a briefing before departure. The ${boat.name} takes up to ${boat.capacity} people, children included, under adult supervision. On board you will find ${(boat.features_en || boat.features).map(minuscule).join(", ")}. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included in the rental price (see the terms and conditions).`)}</p>
+          <p>{t(`Rendez-vous au quai visiteur du port de Mandelieu pour le briefing. Le ${boat.name} embarque jusqu'à ${boat.capacity} personnes, enfants compris. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris (voir les CGV).`,
+                `Meet us at the visitor dock of Port de Mandelieu for the briefing. The ${boat.name} takes up to ${boat.capacity} people, children included. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included (see the terms and conditions).`)}</p>
 
           <h3>{t("Où aller depuis Mandelieu", "Where to go from Mandelieu")}</h3>
           <p>
             {t("Les ", "The ")}
             <a {...nav({ name: "itinerary", id: "esterel" })}>{t("calanques de roches rouges de l'Estérel", "red-rock calanques of the Estérel")}</a>
-            {t(" sont à quinze minutes de navigation. Les ", " are fifteen minutes away. The ")}
+            {t(" sont à quinze minutes, les ", " are fifteen minutes away, the ")}
             <a {...nav({ name: "itinerary", id: "lerins" })}>{t("îles de Lérins", "Lérins Islands")}</a>
-            {t(", Sainte-Marguerite et Saint-Honorat, se prêtent à la baignade et au déjeuner en mer, à une demi-heure du port. Le ", ", Sainte-Marguerite and Saint-Honorat, suit a swim and lunch at sea, half an hour from the port. ")}
+            {t(" à une demi-heure, pour la baignade et le déjeuner en mer. Le ", " half an hour away, for a swim and lunch at sea. ")}
             <a {...nav({ name: "itinerary", id: "cap-antibes" })}>{t("Cap d'Antibes", "Cap d'Antibes")}</a>
-            {t(" et la baie de Cannes complètent le programme sur une journée.", " and the bay of Cannes complete the options over a full day.")}
+            {t(" et la baie de Cannes se font sur une journée.", " and the bay of Cannes fit into a full day.")}
           </p>
 
           <h3>{t("Réservation et annulation", "Booking and cancellation")}</h3>
-          <p>{t(`Vous réservez en ligne et versez un acompte de ${fmtPrice(boat.deposit)}. L'annulation est gratuite jusqu'à 7 jours avant le départ ; entre 7 et 3 jours, nous retenons la moitié de l'acompte ; à moins de 3 jours, l'acompte n'est pas remboursé. Une question ? L'équipe répond du lundi au dimanche, de 8h à 19h.`,
-                `You book online and pay a deposit of €${boat.deposit}. Cancellation is free up to 7 days before departure; between 7 and 3 days, we keep half of the deposit; under 3 days, the deposit is non-refundable. Any questions? The team answers Monday to Sunday, 8am to 7pm.`)}</p>
-        </div>
-
-        <aside className="guide-loc-tarifs" aria-label={t(`Tarifs du ${boat.name}`, `${boat.name} rates`)}>
-          <h3>{t(`Tarifs du ${boat.name}`, `${boat.name} rates`)}</h3>
-          <dl className="guide-loc-table">
-            <div><dt>{t("Demi-journée, matin", "Half day, morning")}<span>9h-13h</span></dt><dd>{fmtPrice(boat.priceHalfDay)}</dd></div>
-            <div><dt>{t("Demi-journée, après-midi", "Half day, afternoon")}<span>14h-18h</span></dt><dd>{fmtPrice(boat.priceHalfDay)}</dd></div>
-            <div><dt>{t("Journée complète", "Full day")}<span>9h-18h</span></dt><dd>{fmtPrice(boat.price)}</dd></div>
-            <div><dt>{t("Skipper", "Skipper")}<span>{t("demi-journée / journée", "half day / full day")}</span></dt><dd>+{SKIPPER_DEMI} € / +{SKIPPER_JOUR} €</dd></div>
-            <div><dt>{t("Acompte à la réservation", "Booking deposit")}</dt><dd>{fmtPrice(boat.deposit)}</dd></div>
-            <div><dt>{t("Caution", "Security deposit")}<span>{t("sans skipper, empreinte CB", "without skipper, card hold")}</span></dt><dd>{fmtPrice(boat.preAuth)}</dd></div>
-          </dl>
-          {boat.options && boat.options.length > 0 && (
-            <>
-              <h4>{t("Options à bord", "Onboard extras")}</h4>
-              <ul className="guide-loc-options">
-                {boat.options.map((o) => (
-                  <li key={o.id}>
-                    <span>{t(o.label, o.label_en)}{o.slotOnly === "halfday" ? t(" (demi-journée, sur demande)", " (half day, on request)") : ""}</span>
-                    <span>{fmtPrice(o.price)}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <p>{t(`Réservation en ligne avec un acompte de ${fmtPrice(boat.deposit)}. Annulation gratuite jusqu'à 7 jours avant ; entre 7 et 3 jours, la moitié de l'acompte est retenue ; à moins de 3 jours, il n'est pas remboursé. L'équipe répond tous les jours, de 8h à 19h.`,
+                `Book online with a €${boat.deposit} deposit. Free cancellation up to 7 days before; between 7 and 3 days, half the deposit is kept; under 3 days, it is non-refundable. The team answers every day, 8am to 7pm.`)}</p>
           <div className="guide-loc-actions">
             <a className="btn btn-primary" {...nav({ name: "detail", id: boat.id })}>{t(`Réserver le ${boat.name}`, `Book the ${boat.name}`)}</a>
             <a className="btn btn-outline" {...nav({ name: "planning" })}>{t("Voir les disponibilités", "Check availability")}</a>
           </div>
-        </aside>
+        </div>
+
       </div>
     </section>
   );
@@ -274,8 +251,8 @@ function HomePage({ setPage, query, setQuery }) {
             {t("Location de bateau", "Boat rental")}<br />{t("à Mandelieu-la-Napoule", "in Mandelieu-la-Napoule")}
           </h1>
           <p className="hero-sub">
-            {t("Le Mochi, un day cruiser de 7,15 m pour huit personnes, part du port de Mandelieu à la demi-journée ou à la journée. Vous prenez la barre avec votre permis, ou vous la laissez à notre skipper.",
-               "The Mochi, a 7.15 m day cruiser for eight people, leaves Port de Mandelieu for a half day or a full day. Take the helm with your licence, or leave it to our skipper.")}
+            {t("Le large, en toute simplicité : une sélection de bateaux familiaux à louer au départ de Mandelieu, avec ou sans skipper, vers l'Estérel, Cannes et les îles de Lérins.",
+               "The open sea, made simple: a selection of family boats to rent from Mandelieu, with or without a skipper, to the Estérel, Cannes and the Lérins Islands.")}
           </p>
           <div className="hero-cta-row">
             <a className="btn btn-primary" {...lienInterne({ name: "catalog" })}>
@@ -305,8 +282,8 @@ function HomePage({ setPage, query, setQuery }) {
             <p className="eyebrow">{t("Notre bateau", "Our boat")}</p>
             <h2 id="mochi-titre">{t(`Le ${mochi.name}, day cruiser de ${mochi.length}`, `The ${mochi.name}, a ${mochi.length.replace(",", ".")} day cruiser`)}</h2>
             <p>
-              {t(`Le ${mochi.name} embarque jusqu'à ${mochi.capacity} personnes, enfants compris. Son moteur de ${mochi.enginePower} vous amène aux premières criques de l'Estérel en un quart d'heure. Le bimini garde le poste de pilotage à l'ombre, et l'échelle de bain vous attend à l'arrière dès que l'ancre est posée.`,
-                 `The ${mochi.name} takes up to ${mochi.capacity} people, children included. Its ${mochi.enginePower.replace("chevaux", "hp")} engine gets you to the first Estérel coves in a quarter of an hour. The bimini keeps the helm in the shade, and the swim ladder waits at the stern as soon as the anchor is down.`)}
+              {t(`Le ${mochi.name} embarque jusqu'à ${mochi.capacity} personnes, enfants compris. Son moteur de ${mochi.enginePower} rejoint les criques de l'Estérel en un quart d'heure, avec un bimini pour l'ombre et une échelle de bain à l'arrière.`,
+                 `The ${mochi.name} takes up to ${mochi.capacity} people, children included. Its ${mochi.enginePower.replace("chevaux", "hp")} engine reaches the Estérel coves in a quarter of an hour, with a bimini for shade and a swim ladder at the stern.`)}
             </p>
             <dl className="mochi-fiche">
               <div><dt>{t("Longueur", "Length")}</dt><dd>{mochi.length}</dd></div>
@@ -338,13 +315,13 @@ function HomePage({ setPage, query, setQuery }) {
         <div className="atouts-grille">
           <div className="atout">
             <h3>{t("Des prix affichés, sans devis", "Prices on the page, no quote")}</h3>
-            <p>{t(`La demi-journée coûte ${fmtPrice(mochi ? mochi.priceHalfDay : 320)}, la journée ${fmtPrice(mochi ? mochi.price : 435)}. Le skipper ajoute ${SKIPPER_DEMI} € ou ${SKIPPER_JOUR} €, et l'annulation reste gratuite jusqu'à sept jours avant la sortie. Le carburant consommé reste à votre charge.`,
-                  `A half day costs €${mochi ? mochi.priceHalfDay : 320}, a full day €${mochi ? mochi.price : 435}. A skipper adds €${SKIPPER_DEMI} or €${SKIPPER_JOUR}, and cancellation stays free up to seven days before the trip. You pay for the fuel you use.`)}</p>
+            <p>{t(`La demi-journée coûte ${fmtPrice(mochi ? mochi.priceHalfDay : 320)}, la journée ${fmtPrice(mochi ? mochi.price : 435)}. Skipper en option (+${SKIPPER_DEMI} € ou +${SKIPPER_JOUR} €), annulation gratuite jusqu'à sept jours avant. Carburant en plus.`,
+                  `A half day costs €${mochi ? mochi.priceHalfDay : 320}, a full day €${mochi ? mochi.price : 435}. Optional skipper (+€${SKIPPER_DEMI} or +€${SKIPPER_JOUR}), free cancellation up to seven days before. Fuel extra.`)}</p>
           </div>
           <div className="atout">
             <h3>{t("Un skipper du coin, si vous voulez", "A local skipper, if you want one")}</h3>
-            <p>{t("Sans permis, vous embarquez avec notre skipper. Il connaît les criques de l'Estérel et les mouillages de Lérins : vous profitez de la sortie. Avec votre permis côtier, vous prenez la barre après le briefing au quai.",
-                  "No licence? Our skipper comes aboard. Our skippers know the Estérel coves and the Lérins anchorages, so you just enjoy the day. With your coastal licence, you take the helm after the briefing on the dock.")}</p>
+            <p>{t("Sans permis, notre skipper vous emmène dans les criques de l'Estérel et aux mouillages de Lérins. Avec votre permis côtier, vous prenez la barre après le briefing.",
+                  "No licence? Our skipper takes you to the Estérel coves and the Lérins anchorages. With your coastal licence, you take the helm after the briefing.")}</p>
           </div>
           <div className="atout">
             <h3>{t("Un bateau suivi par des gens du métier", "A boat looked after by people in the trade")}</h3>
@@ -379,8 +356,8 @@ function HomePage({ setPage, query, setQuery }) {
           <div>
             <p className="eyebrow">{t("Exemple de journée", "A sample day")}</p>
             <h2 id="journee-titre">{t("De 9h à 18h, de l'Estérel à Lérins", "From 9am to 6pm, from the Estérel to Lérins")}</h2>
-            <p className="lead journee-intro">{t("Une journée complète possible, à adapter selon la météo et vos envies. Votre skipper, ou vous-même, décidez de l'ordre des escales.",
-                                                 "One possible full day, to adjust to the weather and your mood. Your skipper, or you, decide the order of the stops.")}</p>
+            <p className="lead journee-intro">{t("Une journée type, à adapter selon la météo et vos envies.",
+                                                 "A typical day, to adjust to the weather and your mood.")}</p>
           </div>
         </div>
         <ol className="journee-liste">
@@ -426,8 +403,8 @@ function HomePage({ setPage, query, setQuery }) {
             <p className="eyebrow">{t("Point de départ", "Departure point")}</p>
             <h2>{t("Quai visiteur du port de Mandelieu", "Visitor dock, Port de Mandelieu")}</h2>
             <p className="lead">
-              {t("Toutes les locations partent du quai visiteur du port de Mandelieu. Notre équipe vous y attend pour le briefing avant chaque sortie.",
-                 "Every rental leaves from the visitor dock of Port de Mandelieu. Our team meets you there for the briefing before each trip.")}
+              {t("Toutes les locations partent du quai visiteur, où l'équipe vous attend pour le briefing.",
+                 "Every rental leaves from the visitor dock, where the team meets you for the briefing.")}
             </p>
             <div className="departure-actions">
               <a className="btn btn-primary"

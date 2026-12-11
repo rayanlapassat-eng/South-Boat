@@ -390,7 +390,8 @@ function pathToPage(pathname, search) {
 }
 
 // ============ HELPERS ============
-const fmtPrice = (n) => `${n.toLocaleString("fr-FR")} €`;
+// Espace insécable avant « € » : le prix ne se coupe jamais en fin de ligne.
+const fmtPrice = (n) => `${n.toLocaleString("fr-FR")}\u00a0€`;
 
 const Star = ({ size = 14, filled = true }) =>
 <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5">
