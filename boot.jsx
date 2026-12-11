@@ -56,7 +56,7 @@ function seoDePage(page, universPage) {
   switch (page.name) {
     case "home":
       s.title = "Location de bateau à Mandelieu-la-Napoule | South Boat Location";
-      s.desc = "Louez le Mochi, day cruiser de 7,15 m pour 8 personnes, avec ou sans skipper, au départ du port de Mandelieu : Estérel, Lérins, Cannes. Dès 320 € la demi-journée.";
+      s.desc = "Location de bateaux familiaux, avec ou sans skipper, au départ du port de Mandelieu-la-Napoule : Estérel, Lérins, Cannes. Dès 320 € la demi-journée.";
       s.image = "images/drone/bateau-eau-turquoise-esterel-vue-drone.jpg";
       s.imageAlt = "Bateau South Boat au mouillage au-dessus des fonds turquoise de l'Estérel";
       break;

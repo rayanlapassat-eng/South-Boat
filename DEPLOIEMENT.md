@@ -218,7 +218,9 @@ portail (exception voulue à la règle « pas de halos ») ; titre du haut de
 Mandelieu »), le client trouvait l'ancien prétentieux. Accueil Location
 allégé (11/12/2026) : plus d'encadré « Tarifs du Mochi » (les prix restent sur la
 fiche et dans « Des prix affichés »), textes courts, pas de barre au-dessus des
-trois atouts, plus de section « Exemple de journée ». Le client préfère une page
+trois atouts, plus de section « Exemple de journée » ni de galerie « À bord du
+Mochi ». L'accueil Location ne cite plus le Mochi (présentation, guide, FAQ) : il
+parle des bateaux en général, le détail est sur chaque fiche. Le client préfère une page
 épurée à une page très écrite.
 
 Les demandes de devis du formulaire arrivent sur la même adresse que la page

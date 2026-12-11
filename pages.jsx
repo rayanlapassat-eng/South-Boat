@@ -13,8 +13,8 @@ const FAQ_ITEMS = [
   {
     q_fr: "Quel est le prix d'une location de bateau à Mandelieu ?",
     q_en: "How much does a boat rental in Mandelieu cost?",
-    a_fr: "Le Mochi (day cruiser, jusqu'à 8 personnes) est à partir de 435 € la journée complète et 320 € la demi-journée. Le skipper est en option (+150 € la demi-journée, +200 € la journée). Tarifs clairs, sans frais cachés.",
-    a_en: "The Mochi (day cruiser, up to 8 people) starts at €435 for a full day and €320 for a half day. A skipper is optional (+€150 half day, +€200 full day). Clear pricing, no hidden fees.",
+    a_fr: "Nos bateaux se louent à partir de 320 € la demi-journée et 435 € la journée complète ; le tarif de chaque bateau est sur sa fiche. Le skipper est en option (+150 € la demi-journée, +200 € la journée). Tarifs clairs, sans frais cachés.",
+    a_en: "Our boats start at €320 for a half day and €435 for a full day; each boat's rate is on its page. A skipper is optional (+€150 half day, +€200 full day). Clear pricing, no hidden fees.",
   },
   {
     q_fr: "D'où partent les locations de bateau ?",
@@ -31,8 +31,8 @@ const FAQ_ITEMS = [
   {
     q_fr: "Combien de personnes peuvent monter à bord ?",
     q_en: "How many people can come aboard?",
-    a_fr: "Le Mochi accueille jusqu'à 8 personnes. Les enfants sont les bienvenus, sous la responsabilité des adultes accompagnants.",
-    a_en: "The Mochi welcomes up to 8 people. Children are welcome, under the responsibility of accompanying adults.",
+    a_fr: "Cela dépend du bateau : le nombre de passagers est indiqué sur la fiche de chacun. Les enfants sont les bienvenus, sous la responsabilité des adultes accompagnants.",
+    a_en: "It depends on the boat: the number of passengers is shown on each boat's page. Children are welcome, under the responsibility of accompanying adults.",
   },
   {
     q_fr: "Quelle est la politique d'annulation ?",
@@ -63,15 +63,6 @@ const FAQ_ITEMS = [
 // Tarifs du skipper (identiques au tunnel de réservation, voir BookingPage).
 const SKIPPER_DEMI = 150;
 const SKIPPER_JOUR = 200;
-
-// Photos « À bord » de l'accueil Location : des photos du client, avec une
-// légende qui décrit vraiment l'image (lue par Google et les lecteurs d'écran).
-const PHOTOS_BORD = [
-  { src: "images/mochi/interieur-bateau-mochi-location.jpg", fr: "Le Mochi à quai : banquette arrière, échelle de bain et moteur de 150 chevaux.", en: "The Mochi at the dock: rear bench, swim ladder and 150 hp engine." },
-  { src: "images/mochi/cockpit-bateau-location-mandelieu.jpg", fr: "Le poste de pilotage, à l'ombre du bimini.", en: "The helm station, shaded by the bimini." },
-  { src: "images/mochi/coucher-soleil-bateau-esterel.jpg", fr: "Fin de journée face au soleil couchant sur l'Estérel.", en: "End of the day, facing the sunset over the Estérel." },
-  { src: "images/mochi/bateau-mer-cote-azur.jpg", fr: "Au mouillage au pied des collines boisées de la côte.", en: "At anchor below the wooded coastal hills." },
-];
 
 // ============ AVIS CLIENTS ============
 // Bloc prêt à l'emploi, VIDE tant que window.AVIS_CLIENTS (avis-clients.js)
@@ -172,7 +163,6 @@ function GuideLocation({ boat }) {
 function HomePage({ setPage, query, setQuery }) {
   const t = window.useT();
   const mochi = BOATS.find((b) => !b.comingSoon);
-  const aVenir = BOATS.filter((b) => b.comingSoon).length;
   // L'article mis en avant change tout seul chaque lundi (voir articles.js).
   const latestArticle = (window.articleDuMoment && window.articleDuMoment())
     || ((window.ARTICLES && window.ARTICLES.length > 0) ? window.ARTICLES[0] : null);
@@ -267,57 +257,38 @@ function HomePage({ setPage, query, setQuery }) {
         </div>
       </section>
 
-      {/* Le Mochi en grand plutôt qu'une grille de trois cartes dont deux
-          floutées « à venir » : une vraie photo, ses vraies caractéristiques. */}
-      {mochi && (
-        <section className="section mochi-focus" aria-labelledby="mochi-titre">
-          <figure className="mochi-focus-photo">
-            <img
-              src={asset("images/mochi/location-bateau-mandelieu-south-boat.jpg")}
-              srcSet={asset("images/mochi/location-bateau-mandelieu-south-boat-800.jpg") + " 800w, " + asset("images/mochi/location-bateau-mandelieu-south-boat.jpg") + " 1600w"}
-              sizes="(max-width: 900px) 100vw, 560px"
-              alt={t("Le Mochi au mouillage devant les villas de la côte, entre Théoule et l'Estérel", "The Mochi at anchor below the coastal villas, between Théoule and the Estérel")}
-              loading="lazy" decoding="async" />
-          </figure>
-          <div className="mochi-focus-texte">
-            <p className="eyebrow">{t("Notre bateau", "Our boat")}</p>
-            <h2 id="mochi-titre">{t(`Le ${mochi.name}, day cruiser de ${mochi.length}`, `The ${mochi.name}, a ${mochi.length.replace(",", ".")} day cruiser`)}</h2>
-            <p>
-              {t(`Le ${mochi.name} embarque jusqu'à ${mochi.capacity} personnes, enfants compris. Son moteur de ${mochi.enginePower} rejoint les criques de l'Estérel en un quart d'heure, avec un bimini pour l'ombre et une échelle de bain à l'arrière.`,
-                 `The ${mochi.name} takes up to ${mochi.capacity} people, children included. Its ${mochi.enginePower.replace("chevaux", "hp")} engine reaches the Estérel coves in a quarter of an hour, with a bimini for shade and a swim ladder at the stern.`)}
-            </p>
-            <dl className="mochi-fiche">
-              <div><dt>{t("Longueur", "Length")}</dt><dd>{mochi.length}</dd></div>
-              <div><dt>{t("Passagers", "Passengers")}</dt><dd>{mochi.capacity}</dd></div>
-              <div><dt>{t("Moteur", "Engine")}</dt><dd>{mochi.enginePower.replace("chevaux", "ch")}</dd></div>
-              <div><dt>{t("Année", "Year")}</dt><dd>{mochi.year}</dd></div>
-              <div><dt>{t("Catégorie", "Design category")}</dt><dd>{t("C, navigation côtière", "C, inshore")}</dd></div>
-              <div><dt>{t("Demi-journée", "Half day")}</dt><dd>{fmtPrice(mochi.priceHalfDay)}</dd></div>
-            </dl>
-            <p className="mochi-equipement">
-              <strong>{t("À bord : ", "On board: ")}</strong>
-              {(t.lang === "en" ? mochi.features_en : mochi.features).join(", ")}.
-            </p>
-            <div className="mochi-actions">
-              <a className="btn btn-primary" {...lienInterne({ name: "detail", id: mochi.id })}>
-                {t(`Voir la fiche du ${mochi.name}`, `See the ${mochi.name}`)} <Icon name="arrow" size={16} />
-              </a>
-              {aVenir > 0 && (
-                <a className="mochi-lien-flotte" {...lienInterne({ name: "catalog" })}>
-                  {t(`${aVenir === 1 ? "Un autre bateau arrive" : "D'autres bateaux arrivent"} bientôt dans la flotte`, `More boats are joining the fleet soon`)}
-                </a>
-              )}
-            </div>
+      {/* Présentation générale de la flotte (déc. 2026 : le client ne veut plus
+          que l'accueil parle du seul Mochi). Une vraie photo, peu de texte. */}
+      <section className="section mochi-focus" aria-labelledby="mochi-titre">
+        <figure className="mochi-focus-photo">
+          <img
+            src={asset("images/mochi/location-bateau-mandelieu-south-boat.jpg")}
+            srcSet={asset("images/mochi/location-bateau-mandelieu-south-boat-800.jpg") + " 800w, " + asset("images/mochi/location-bateau-mandelieu-south-boat.jpg") + " 1600w"}
+            sizes="(max-width: 900px) 100vw, 560px"
+            alt={t("Un bateau South Boat au mouillage devant les villas de la côte, entre Théoule et l'Estérel", "A South Boat at anchor below the coastal villas, between Théoule and the Estérel")}
+            loading="lazy" decoding="async" />
+        </figure>
+        <div className="mochi-focus-texte">
+          <p className="eyebrow">{t("Nos bateaux", "Our boats")}</p>
+          <h2 id="mochi-titre">{t("Des bateaux familiaux, faciles à prendre en main", "Family boats, easy to handle")}</h2>
+          <p>
+            {t("Pour sortir en famille ou entre amis : un bimini pour l'ombre, une échelle de bain à l'arrière, et les criques de l'Estérel à un quart d'heure du port.",
+               "For a day out with family or friends: a bimini for shade, a swim ladder at the stern, and the Estérel coves a quarter of an hour from the port.")}
+          </p>
+          <div className="mochi-actions">
+            <a className="btn btn-primary" {...lienInterne({ name: "catalog" })}>
+              {t("Voir nos bateaux", "See our boats")} <Icon name="arrow" size={16} />
+            </a>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="section atouts" aria-label={t("Pourquoi louer chez South Boat", "Why rent with South Boat")}>
         <div className="atouts-grille">
           <div className="atout">
             <h3>{t("Des prix affichés, sans devis", "Prices on the page, no quote")}</h3>
-            <p>{t(`La demi-journée coûte ${fmtPrice(mochi ? mochi.priceHalfDay : 320)}, la journée ${fmtPrice(mochi ? mochi.price : 435)}. Skipper en option (+${SKIPPER_DEMI} € ou +${SKIPPER_JOUR} €), annulation gratuite jusqu'à sept jours avant. Carburant en plus.`,
-                  `A half day costs €${mochi ? mochi.priceHalfDay : 320}, a full day €${mochi ? mochi.price : 435}. Optional skipper (+€${SKIPPER_DEMI} or +€${SKIPPER_JOUR}), free cancellation up to seven days before. Fuel extra.`)}</p>
+            <p>{t(`À partir de ${fmtPrice(mochi ? mochi.priceHalfDay : 320)} la demi-journée et ${fmtPrice(mochi ? mochi.price : 435)} la journée, selon le bateau. Skipper en option (+${SKIPPER_DEMI} € ou +${SKIPPER_JOUR} €), annulation gratuite jusqu'à sept jours avant. Carburant en plus.`,
+                  `From €${mochi ? mochi.priceHalfDay : 320} for a half day and €${mochi ? mochi.price : 435} for a full day, depending on the boat. Optional skipper (+€${SKIPPER_DEMI} or +€${SKIPPER_JOUR}), free cancellation up to seven days before. Fuel extra.`)}</p>
           </div>
           <div className="atout">
             <h3>{t("Un skipper du coin, si vous voulez", "A local skipper, if you want one")}</h3>
@@ -329,7 +300,7 @@ function HomePage({ setPage, query, setQuery }) {
             <p>
               {t("South Boat entretient aussi les bateaux des autres au port de Mandelieu, avec ", "South Boat also maintains other people's boats at Port de Mandelieu, through ")}
               <a {...lienInterne({ name: "entretien" })}>South Boat Services</a>
-              {t(". Notre équipe inspecte le Mochi avant chaque mise en location.", ". Our team inspects the Mochi before every rental.")}
+              {t(". Notre équipe inspecte chaque bateau avant sa mise en location.", ". Our team inspects every boat before it goes out.")}
             </p>
           </div>
         </div>
@@ -351,32 +322,6 @@ function HomePage({ setPage, query, setQuery }) {
       </section>
 
       <GuideLocation boat={mochi} />
-
-      <section className="section galerie-bord" aria-labelledby="galerie-titre">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">{t("En images", "In pictures")}</p>
-            <h2 id="galerie-titre">{t(`À bord du ${mochi ? mochi.name : "Mochi"}`, `Aboard the ${mochi ? mochi.name : "Mochi"}`)}</h2>
-          </div>
-          {mochi && (
-            <a className="btn btn-ghost" {...lienInterne({ name: "detail", id: mochi.id })}>
-              {t("Toutes les photos", "All photos")} <Icon name="arrow" size={16} />
-            </a>
-          )}
-        </div>
-        <div className="galerie-bord-grille">
-          {PHOTOS_BORD.map((ph) => (
-            <figure key={ph.src}>
-              <img
-                src={asset(window.photoTaille(ph.src, 800))}
-                srcSet={window.srcSetVignette(asset(ph.src))}
-                sizes="(max-width: 700px) 50vw, 300px"
-                alt={t(ph.fr, ph.en)} loading="lazy" decoding="async" />
-              <figcaption>{t(ph.fr, ph.en)}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
 
       <AvisClients />
 
