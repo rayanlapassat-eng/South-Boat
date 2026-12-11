@@ -161,6 +161,46 @@ Les réglages sont en bas de `articles.js` :
 | Qu'un article sorte de la rotation après une date (article d'événement) | `alaUneJusquau: "2026-09-20",` dans son bloc |
 | Arrêter complètement la rotation | `active: false` dans le bloc `ROTATION` |
 
+### La photo de la bannière Location : une par jour
+
+La grande photo derrière « Location de bateau à Mandelieu-la-Napoule »
+(`/location-bateau`) **change toute seule chaque nuit à minuit, heure de
+Paris**. Six photos de drone du client (août 2026, dossier `Photo /defilement`)
+passent dans l'ordre 0083 → 0120 → 0124 → 0130 → 0132 → 0140, puis le cycle
+recommence. Départ fixé au **11 décembre 2026** (photo 0083). Tous les
+visiteurs voient la même photo le même jour, quel que soit leur pays ; une
+page restée ouverte passe à la suivante à minuit sans rechargement. Rien à
+faire au quotidien, ni serveur ni tâche planifiée.
+
+- **La liste** : `index.html`, script `window.BANDEAU_LOCATION` (en haut du
+  `<head>`). C'est la seule : le préchargement de l'image et la page la lisent
+  tous les deux. Ne pas changer la date `debut`, sinon toute la suite se décale.
+- **Les images** : `images/bandeau/`, deux cadrages faits à la main par photo
+  (large pour ordinateur, vertical pour téléphone ≤ 700 px), deux tailles
+  chacun, plus un WebP à côté quand il pèse moins que le JPEG (sinon le
+  `.htaccess` sert le JPEG). Elles sont fabriquées par
+  `scripts/cadrer-bandeau.py`, qui ne touche jamais aux originaux et
+  convertit tout en sRGB (certains originaux DJI sont en Display P3 : le WebP
+  perdait ce profil et changeait les couleurs).
+- **Ajouter une photo** : la mettre dans `Photo /defilement`, ajouter sa
+  ligne de cadrage dans `scripts/cadrer-bandeau.py`, lancer
+  `python3 scripts/cadrer-bandeau.py <n° de prise de vue>`, contrôler le
+  rendu (texte lisible, bateau hors du titre et du logo), ajouter la ligne
+  dans `BANDEAU_LOCATION`, puis `npm run deploy`. Le cycle passe à 7 jours ;
+  la photo du jour peut changer le jour de la mise en ligne.
+- **Pré-rendu** : la photo est retirée du HTML figé (`data-runtime`), sinon
+  la page en cache montrerait la photo du jour du déploiement. React la remet
+  à l'ouverture ; un fond bleu nuit (`.home .hero-bg`) tient le titre lisible
+  en attendant. Si la photo du jour ne charge pas, l'ancienne photo fixe
+  (`images/drone/bateau-eau-turquoise-esterel-vue-drone`) s'affiche pour la
+  journée.
+- **Cadrages, ce qu'on sait** : sur ordinateur, bateau vers 45-58 % de la
+  largeur et à hauteur du bouton (le logo est vers 79 %). Plus haut, il passe
+  sous le paragraphe sur les fenêtres de ~800 px de large ; plus bas, il sort
+  de la bannière sur tablette verticale. Dans une fenêtre en paysage de moins
+  de 700 px (téléphone couché), le cadrage vertical montre sa bande du milieu
+  et le bateau arrive à hauteur du texte, comme avec l'ancienne photo.
+
 ### Univers Entretien : prestations, photos et prix « à partir de »
 Les pages **/entretien-bateau** et **/entretien-bateau/&lt;id&gt;** lisent leurs prestations dans **`entretien-prestations.js`**
 (fichier texte simple, comme `articles.js`). Tant qu'aucun montant n'est

@@ -159,9 +159,53 @@ function GuideLocation({ boat }) {
   );
 }
 
+// ============ PHOTO DU JOUR (bannière /location-bateau) ============
+// La liste des photos, la date de départ et le calcul « quel jour est-il à
+// Paris » sont dans index.html (window.BANDEAU_LOCATION), partagés avec le
+// préchargement de l'image. Ici, on suit le jour : passage à la photo suivante
+// à minuit pile si la page est ouverte, et revérification au retour sur
+// l'onglet (minuterie gelée en veille) ou depuis le cache arrière/avant.
+function usePhotoDuJour() {
+  const b = window.BANDEAU_LOCATION;
+  const [jour, setJour] = useState(() => (b ? b.jour() : null));
+  useEffect(() => {
+    if (!b) return undefined;
+    let minuterie;
+    const maj = () => {
+      // Un seul instant pour les deux calculs : sinon, à minuit pile, on
+      // pourrait garder la photo de la veille et viser le minuit suivant.
+      const maintenant = new Date();
+      setJour(b.jour(maintenant));
+      clearTimeout(minuterie);
+      // Au plus tard dans une heure, pour rester juste les nuits de changement d'heure.
+      minuterie = setTimeout(maj, Math.min(b.msAvantMinuit(maintenant), 3600000) + 500);
+    };
+    const auRetour = () => { if (document.visibilityState === "visible") maj(); };
+    maj();
+    document.addEventListener("visibilitychange", auRetour);
+    window.addEventListener("focus", maj);
+    window.addEventListener("pageshow", maj);
+    return () => {
+      clearTimeout(minuterie);
+      document.removeEventListener("visibilitychange", auRetour);
+      window.removeEventListener("focus", maj);
+      window.removeEventListener("pageshow", maj);
+    };
+  }, []);
+  const p = b && jour !== null ? b.photos[b.rangDe(jour)] : null;
+  return p ? { ...p, dossier: b.dossier, jour } : null;
+}
+
 // ============ HOME ============
 function HomePage({ setPage, query, setQuery }) {
   const t = window.useT();
+  const photoDuJour = usePhotoDuJour();
+  // Si la photo du jour ne se charge pas, on revient à l'ancienne photo fixe,
+  // pour ce jour-là seulement (l'échec est noté avec le numéro du jour) : le
+  // lendemain, on retente la photo suivante.
+  const [jourEnEchec, setJourEnEchec] = useState(null);
+  const photo = photoDuJour && photoDuJour.jour !== jourEnEchec ? photoDuJour : null;
+  const f = photo ? photo.dossier + photo.nom : null;
   const mochi = BOATS.find((b) => !b.comingSoon);
   // L'article mis en avant change tout seul chaque lundi (voir articles.js).
   const latestArticle = (window.articleDuMoment && window.articleDuMoment())
@@ -212,14 +256,33 @@ function HomePage({ setPage, query, setQuery }) {
     <main className="home">
       <section className="hero">
         <div className="hero-bg">
-          {/* Prise de vue par drone du client (août 2026) : le bateau à la
-              verticale, au mouillage au-dessus des fonds turquoise de l'Estérel.
-              Sur téléphone, un recadrage vertical dédié place le bateau dans le
-              tiers bas : sinon le cadrage large le ramène au milieu de l'écran,
-              exactement là où passe le texte, et la coque blanche avale le
-              paragraphe. C'est du cadrage éditorial, pas une simple taille :
-              d'où <picture> plutôt qu'une entrée de plus dans le srcset. */}
-          <picture>
+          {/* Photo du jour (une sur six, prises par drone par le client en
+              août 2026), voir usePhotoDuJour. Chacune a deux cadrages faits à
+              la main : large pour ordinateur, vertical pour téléphone (bascule
+              à 700 px, comme le préchargement d'index.html). Le sujet y est
+              placé hors du titre et du logo ; c'est du cadrage éditorial, pas
+              une simple taille : d'où <picture> plutôt qu'un srcset.
+              data-runtime : le pré-rendu retire cette photo du HTML figé, sinon
+              la page en cache garderait la photo du jour du déploiement ; React
+              la remet à l'ouverture, avec celle du jour.
+              En dessous, l'ancienne photo fixe : secours si la photo du jour ne
+              se charge pas (ou si index.html n'a pas fourni la liste). */}
+          {photo ? (
+            <picture key={photo.nom} data-runtime="">
+              <source
+                media="(max-width: 700px)"
+                srcSet={asset(f + "-portrait-720.jpg") + " 720w, " + asset(f + "-portrait.jpg") + " 1080w"}
+                sizes="100vw" />
+              <img
+                src={asset(f + ".jpg")}
+                srcSet={asset(f + "-800.jpg") + " 800w, " + asset(f + ".jpg") + " 2400w"}
+                sizes="100vw"
+                alt={t(photo.alt_fr, photo.alt_en)}
+                fetchpriority="high" decoding="async"
+                onError={() => setJourEnEchec(photo.jour)} />
+            </picture>
+          ) : (
+          <picture data-runtime="">
             <source
               media="(max-width: 700px)"
               srcSet={asset("images/drone/bateau-eau-turquoise-esterel-vue-drone-portrait-800.jpg") + " 800w, " + asset("images/drone/bateau-eau-turquoise-esterel-vue-drone-portrait.jpg") + " 1200w"}
@@ -231,6 +294,7 @@ function HomePage({ setPage, query, setQuery }) {
               alt={t("Bateau South Boat vu du ciel à la verticale, au mouillage au-dessus des fonds turquoise de l'Estérel, au départ de Mandelieu-la-Napoule", "South Boat seen from directly above, at anchor over the turquoise seabed of the Estérel, departing from Mandelieu-la-Napoule")}
               fetchpriority="high" decoding="async" />
           </picture>
+          )}
           <div className="hero-overlay hero-overlay-grad" />
           {/* Logo du client posé sur la photo, à droite du bateau, comme sur le
               portail. Décoratif : le logo de la barre de navigation porte déjà

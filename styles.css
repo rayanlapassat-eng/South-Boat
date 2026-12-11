@@ -96,6 +96,10 @@ p { margin: 0; color: var(--ink-soft); }
 /* ===== HERO ===== */
 .hero { position: relative; padding: 80px 32px 60px; min-height: 600px; display: flex; flex-direction: column; }
 .hero-bg { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0); }
+/* /location-bateau : la photo du jour n'est pas dans le HTML pré-rendu (React
+   l'ajoute, voir usePhotoDuJour). D'ici là, et pendant son chargement, un fond
+   bleu nuit garde le titre blanc lisible. */
+.home .hero-bg { background-color: #0a2540; }
 /* Prise de vue à la verticale : le bateau est au centre du cadre, on garde donc
    un cadrage centré quel que soit le recadrage imposé par la fenêtre. */
 .hero-bg img { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; object-position: center 50%; will-change: transform; z-index: 0; }

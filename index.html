@@ -16,30 +16,103 @@
 })();
 </script>
 
+<!-- BANNIÈRE DE /location-bateau : UNE PHOTO PAR JOUR.
+     La photo derrière « Location de bateau à Mandelieu-la-Napoule » change
+     chaque nuit à minuit, heure de Paris, et tous les visiteurs voient la même
+     le même jour, quel que soit leur fuseau. Ce script est la SEULE liste :
+     le préchargement ci-dessous et HomePage (pages.jsx) la lisent tous les deux.
+
+     Ajouter une photo : la cadrer avec scripts/cadrer-bandeau.py, qui dépose
+     dans images/bandeau/ ses quatre fichiers (+ un WebP à côté de chacun
+     quand il est plus léger que le JPEG) :
+       <nom>.jpg (2400×1350)            <nom>-800.jpg (800×450)
+       <nom>-portrait.jpg (1080×1920)   <nom>-portrait-720.jpg (720×1280)
+     puis ajouter une ligne en bas de « photos ». Le cycle s'allonge tout seul
+     (la photo affichée peut donc changer le jour de la mise en ligne).
+     Ne pas changer « debut », sinon toute la suite se décale. -->
+<script>
+window.BANDEAU_LOCATION = (function () {
+  var debut = "2026-12-11"; // ce jour-là : la première photo (0083), puis une par jour
+  var photos = [
+    // [nom des fichiers, texte alternatif FR, texte alternatif EN]  (n° de prise de vue DJI)
+    ["calanque-esterel-bateau-mouillage", "Bateau au mouillage dans une calanque de l'Estérel, entre roches rouges et pinède, vu par drone", "Boat at anchor in an Estérel cove, between red rocks and pine woods, drone view"], // 0083
+    ["bateau-large-rochers-rouges-esterel", "Bateau en mer au large des rochers rouges de l'Estérel, vu du ciel", "Boat at sea off the red rocks of the Estérel, seen from above"], // 0120
+    ["bateau-eau-bleue-crique-esterel-vue-drone", "Bateau sur l'eau bleue d'une crique de l'Estérel, vu du ciel", "Boat on the blue water of an Estérel cove, seen from above"], // 0124
+    ["rochers-rouges-eau-turquoise-esterel", "Rochers rouges de l'Estérel dans une eau turquoise, vus par drone", "Red rocks of the Estérel in turquoise water, drone view"], // 0130
+    ["rocher-rouge-mer-esterel-vue-drone", "Rocher rouge de l'Estérel au bord d'une mer bleu profond, vu du ciel", "A red Estérel rock meeting the deep blue sea, seen from above"], // 0132
+    ["bateau-eau-turquoise-crique-esterel", "Bateau au mouillage dans l'eau turquoise d'une crique de l'Estérel, vu du ciel", "Boat at anchor in the turquoise water of an Estérel cove, seen from above"], // 0140
+  ].map(function (p) { return { nom: p[0], alt_fr: p[1], alt_en: p[2] }; });
+
+  // Date et heure civiles de Paris d'un instant donné. Sans Intl ni fuseaux
+  // (navigateur très ancien) : l'heure locale du visiteur.
+  var fmt = null;
+  try {
+    fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23",
+      year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+  } catch (e) {}
+  function paris(d) {
+    if (fmt && fmt.formatToParts) {
+      var o = {};
+      fmt.formatToParts(d).forEach(function (x) { o[x.type] = +x.value; });
+      return { a: o.year, m: o.month, j: o.day, h: o.hour % 24, mn: o.minute, s: o.second };
+    }
+    return { a: d.getFullYear(), m: d.getMonth() + 1, j: d.getDate(), h: d.getHours(), mn: d.getMinutes(), s: d.getSeconds() };
+  }
+  var JOUR = 86400000;
+  var d0 = debut.split("-");
+  var jourDebut = Date.UTC(+d0[0], +d0[1] - 1, +d0[2]) / JOUR;
+  // Numéro du jour : nombre de jours (date civile de Paris) depuis « debut ».
+  function jour(d) {
+    var t = paris(d || new Date());
+    return Date.UTC(t.a, t.m - 1, t.j) / JOUR - jourDebut;
+  }
+  // Rang de la photo d'un jour : son numéro modulo le nombre de photos
+  // (juste aussi pour une date antérieure à « debut »).
+  function rangDe(n) { return ((n % photos.length) + photos.length) % photos.length; }
+  function index(d) { return rangDe(jour(d)); }
+  // Millisecondes jusqu'au prochain minuit de Paris. Une nuit de changement
+  // d'heure, l'écart peut être d'une heure : HomePage revérifie au moins
+  // toutes les heures, le changement de photo reste donc à l'heure.
+  function msAvantMinuit(d) {
+    d = d || new Date();
+    var t = paris(d);
+    return ((23 - t.h) * 3600 + (59 - t.mn) * 60 + (60 - t.s)) * 1000 - d.getMilliseconds();
+  }
+  return { dossier: "images/bandeau/", photos: photos, jour: jour, rangDe: rangDe, index: index, msAvantMinuit: msAvantMinuit };
+})();
+</script>
+
 <!-- Perf : précharge l'image de fond (élément LCP) du portail « / » et de
      l'accueil Location « /location-bateau ». Même srcset ET même point de bascule
      que les balises <picture>, sinon le téléphone précharge une image que le
      rendu n'utilisera pas : deux fois le trafic, et le LCP n'y gagne rien.
+     Sur /location-bateau, c'est la photo du jour (BANDEAU_LOCATION ci-dessus),
+     dans la seule variante qui convient à l'écran du visiteur.
      La balise ajoutée porte data-runtime : le pré-rendu la retire du HTML figé,
-     ce script la recrée chez le visiteur selon la taille de son écran. -->
+     ce script la recrée chez le visiteur selon la taille de son écran et le jour. -->
 <script>
 (function () {
   var base = location.pathname.indexOf("/South-Boat") === 0 ? "/South-Boat/" : "/";
-  var p = location.pathname.slice(base.length - 1).replace(/\/+$/, "") || "/";
+  // Préprod GitHub Pages : une adresse ouverte directement passe par 404.html,
+  // qui la range dans sessionStorage.redirect et renvoie à la racine ; l'adresse
+  // n'est remise qu'après ce script (plus bas). On lit donc celle qui attend.
+  var chemin = location.pathname;
+  try { if (sessionStorage.redirect) chemin = new URL(sessionStorage.redirect).pathname; } catch (e) {}
+  var p = chemin.slice(base.length - 1).replace(/\/+$/, "") || "/";
   var portail = p === "/";
   if (!portail && p !== "/location-bateau") return;
   var portrait = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
   var href, srcset;
-  if (portrait) {
-    // Portail et Location partagent le même recadrage vertical sur téléphone.
+  if (!portail) {
+    var b = window.BANDEAU_LOCATION, f = base + b.dossier + b.photos[b.index()].nom;
+    if (portrait) { href = f + "-portrait.jpg"; srcset = f + "-portrait-720.jpg 720w, " + f + "-portrait.jpg 1080w"; }
+    else { href = f + ".jpg"; srcset = f + "-800.jpg 800w, " + f + ".jpg 2400w"; }
+  } else if (portrait) {
     var v = base + "images/drone/bateau-eau-turquoise-esterel-vue-drone-portrait";
-    href = v + ".jpg"; srcset = v + "-800.jpg 800w, " + v + ".jpg " + (portail ? "900w" : "1200w");
-  } else if (portail) {
+    href = v + ".jpg"; srcset = v + "-800.jpg 800w, " + v + ".jpg 900w";
+  } else {
     var n = base + "images/drone/bateau-navigation-poster-video";
     href = n + ".jpg"; srcset = n + "-800.jpg 800w, " + n + ".jpg 2000w";
-  } else {
-    var h = base + "images/drone/bateau-eau-turquoise-esterel-vue-drone";
-    href = h + ".jpg"; srcset = h + "-800.jpg 800w, " + h + ".jpg 2400w";
   }
   var l = document.createElement("link");
   l.rel = "preload"; l.as = "image"; l.href = href;
@@ -99,7 +172,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="fonts/fraunces-latin.woff2" crossorigin/>
 <link rel="stylesheet" href="fonts.css?v=20261203a"/>
-<link rel="stylesheet" href="styles.css?v=20261211f"/>
+<link rel="stylesheet" href="styles.css?v=20261211g"/>
 
 <!-- JSON-LD présent sur TOUTES les pages : l'entreprise et le site.
      Les données propres à une page (Product pour le bateau, Service pour
@@ -243,7 +316,7 @@
 <script defer src="avis-clients.js?v=20261203a"></script>
 <script defer src="dist/tweaks-panel.js?v=20260716a"></script>
 <script defer src="dist/app.js?v=20261211c"></script>
-<script defer src="dist/pages.js?v=20261211g"></script>
+<script defer src="dist/pages.js?v=20261212f"></script>
 <script defer src="dist/planning.js?v=20261203a"></script>
 <script defer src="dist/fireworks.js?v=20261203a"></script>
 <script defer src="dist/entretien.js?v=20261211e"></script>
