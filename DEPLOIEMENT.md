@@ -184,7 +184,8 @@ visuel coloré), remplacer `photo: null,` par son chemin, par exemple
 `-800.jpg` à côté (voir § 1 bis). Le libellé du bouton se change dans `court`.
 **Ne jamais modifier un `id`** : c'est l'adresse de la page, connue de Google.
 
-Pour mettre une **vidéo** (déc. 2026, en place sur Lustrage et Antifouling),
+Pour mettre une **vidéo** (déc. 2026 ; **le client ne veut aucune vidéo sur les
+cartes ni dans les fiches** depuis le 11/12/2026, champs retirés des données),
 des champs facultatifs dans le bloc de la prestation, tous en MP4 muet au format 4:5 :
 
 - `videoCarte` + `videoCartePoster` + `videoCarteLabel` : clip en haut de la
@@ -217,7 +218,8 @@ portail (exception voulue à la règle « pas de halos ») ; titre du haut de
 Mandelieu »), le client trouvait l'ancien prétentieux. Accueil Location
 allégé (11/12/2026) : plus d'encadré « Tarifs du Mochi » (les prix restent sur la
 fiche et dans « Des prix affichés »), textes courts, pas de barre au-dessus des
-trois atouts. Le client préfère une page épurée à une page très écrite.
+trois atouts, plus de section « Exemple de journée ». Le client préfère une page
+épurée à une page très écrite.
 
 Les demandes de devis du formulaire arrivent sur la même adresse que la page
 Contact (service Web3Forms), avec l'objet « [Devis entretien South Boat] ».

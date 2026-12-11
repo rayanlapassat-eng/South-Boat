@@ -89,28 +89,14 @@ var ENTRETIEN = {
       icone: "lustrage",
       photo: null,
       photoAvant: null,
-      // Vidéos (déc. 2026, muettes, format 4:5) :
+      // Vidéos (déc. 2026, muettes, format 4:5). Le client ne veut AUCUNE vidéo
+      // sur les cartes ni sur les fiches (11/12/2026) : champs gardés pour mémoire.
       // videoCarte = clip en haut de la carte sur /entretien-bateau (lu au survol) ;
       //   retiré des cartes à la demande du client (11/12/2026), les deux clips sont
       //   maintenant dans le bloc vidéo plus bas sur la page (entretien.jsx) ;
       // video = grande vidéo à côté du titre de la fiche, lancée au clic ;
       // videoDetail = vidéo dans sa propre section, après « Ce que comprend la prestation ».
       // *Label = description lue par les lecteurs d'écran ; videoNom / videoDescription = pour Google.
-      video: "videos/entretien-lustrage-finition.mp4",
-      videoPoster: "images/entretien/lustrage-finition-poster.jpg",
-      videoDuree: "PT24S",
-      videoLabel: "Finition de la coque : le ruban de masquage retiré le long de la ligne de flottaison",
-      videoLabel_en: "Hull finish: masking tape peeled off along the waterline",
-      videoNom: "Lustrage : finition de la coque",
-      videoDescription: "Finition d'une coque de bateau après lustrage à Mandelieu-la-Napoule : retrait du ruban de masquage le long de la ligne de flottaison. South Boat Services.",
-      videoDetail: {
-        titre: "Reflets sur le flanc",
-        titre_en: "Reflections along the side",
-        src: "videos/entretien-lustrage-flanc.mp4",
-        poster: "images/entretien/lustrage-flanc-poster.jpg",
-        label: "L'arrière du bateau puis le flanc et ses reflets, au chantier",
-        label_en: "The stern of the boat, then the side and its reflections, in the boatyard"
-      },
       cote: "exterieur",
       titre: "Lustrage & rénovation esthétique",
       titre_en: "Polishing & cosmetic restoration",
@@ -152,15 +138,6 @@ var ENTRETIEN = {
       photoAvant: null,
       // Vidéos (déc. 2026) : mêmes champs que pour le lustrage.
       // L'application du produit n'est pas filmée : on montre le bateau au chantier.
-      video: "videos/entretien-antifouling-trois-quarts.mp4",
-      videoPoster: "images/entretien/antifouling-trois-quarts-poster.jpg",
-      videoDuree: "PT5S",
-      videoLegende: "Vue de la coque et de la carène au chantier",
-      videoLegende_en: "The hull and its bottom, in the boatyard",
-      videoLabel: "Le bateau vu de trois quarts sur ses supports au chantier : coque et carène",
-      videoLabel_en: "Three-quarter view of the boat on its stands in the boatyard: hull and bottom",
-      videoNom: "Antifouling : la coque et la carène au chantier",
-      videoDescription: "Un bateau posé sur ses supports au chantier, à Mandelieu-la-Napoule, avant le traitement antifouling de sa carène. South Boat Services.",
       cote: "exterieur",
       titre: "Traitement antifouling",
       titre_en: "Antifouling treatment",

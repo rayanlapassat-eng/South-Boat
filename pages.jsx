@@ -139,8 +139,8 @@ function GuideLocation({ boat }) {
                 `Without a skipper, you need a coastal licence and only its holder may drive; a card hold of €${boat.preAuth.toLocaleString("en-GB")} acts as the deposit, with nothing charged. With a skipper (€${SKIPPER_DEMI} half day, €${SKIPPER_JOUR} full day), no licence and no deposit.`)}</p>
 
           <h3>{t("Ce qu'il faut prévoir", "What to bring")}</h3>
-          <p>{t(`Rendez-vous au quai visiteur du port de Mandelieu pour le briefing. Le ${boat.name} embarque jusqu'à ${boat.capacity} personnes, enfants compris. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris (voir les CGV).`,
-                `Meet us at the visitor dock of Port de Mandelieu for the briefing. The ${boat.name} takes up to ${boat.capacity} people, children included. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included (see the terms and conditions).`)}</p>
+          <p>{t(`Le ${boat.name} embarque jusqu'à ${boat.capacity} personnes, enfants compris. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris (voir les CGV).`,
+                `The ${boat.name} takes up to ${boat.capacity} people, children included. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included (see the terms and conditions).`)}</p>
 
           <h3>{t("Où aller depuis Mandelieu", "Where to go from Mandelieu")}</h3>
           <p>
@@ -350,24 +350,6 @@ function HomePage({ setPage, query, setQuery }) {
       </section>
 
       <GuideLocation boat={mochi} />
-
-      <section className="section journee" aria-labelledby="journee-titre">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">{t("Exemple de journée", "A sample day")}</p>
-            <h2 id="journee-titre">{t("De 9h à 18h, de l'Estérel à Lérins", "From 9am to 6pm, from the Estérel to Lérins")}</h2>
-            <p className="lead journee-intro">{t("Une journée type, à adapter selon la météo et vos envies.",
-                                                 "A typical day, to adjust to the weather and your mood.")}</p>
-          </div>
-        </div>
-        <ol className="journee-liste">
-          <li><time>9h00</time><div><strong>{t("Accueil au quai visiteur", "Welcome at the visitor dock")}</strong><p>{t("Briefing de sécurité, prise en main du bateau, gilets à bord. Le réservoir est plein au départ.", "Safety briefing, handover of the boat, life jackets on board. The tank is full when you leave.")}</p></div></li>
-          <li><time>9h20</time><div><strong>{t("Premières criques de l'Estérel", "First Estérel coves")}</strong><p>{t("Cap à l'ouest. Les roches rouges arrivent après un quart d'heure : première baignade, masque et tuba depuis l'échelle de bain.", "Head west. The red rocks appear after a quarter of an hour: first swim, mask and snorkel from the ladder.")}</p></div></li>
-          <li><time>12h30</time><div><strong>{t("Déjeuner aux îles de Lérins", "Lunch at the Lérins Islands")}</strong><p>{t("Mouillage sur le plateau du Milieu, entre Sainte-Marguerite et Saint-Honorat, sur des fonds clairs. En été, mieux vaut arriver tôt.", "Anchor on the Plateau du Milieu, between Sainte-Marguerite and Saint-Honorat, over clear shallows. In summer, arrive early.")}</p></div></li>
-          <li><time>15h00</time><div><strong>{t("Tour de Saint-Honorat, puis la baie de Cannes", "Around Saint-Honorat, then the bay of Cannes")}</strong><p>{t("Le monastère fortifié vu depuis l'eau, puis retour tranquille le long de la baie.", "The fortified monastery seen from the water, then an easy cruise back along the bay.")}</p></div></li>
-          <li><time>17h45</time><div><strong>{t("Retour au port de Mandelieu", "Back at Port de Mandelieu")}</strong><p>{t("L'équipe vous aide à amarrer le bateau. La location se termine à 18h.", "The team helps you moor the boat. The rental ends at 6pm.")}</p></div></li>
-        </ol>
-      </section>
 
       <section className="section galerie-bord" aria-labelledby="galerie-titre">
         <div className="section-head">
