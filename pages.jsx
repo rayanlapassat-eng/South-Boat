@@ -112,6 +112,7 @@ function AvisClients() {
 // horaires des créneaux, skipper, acompte, caution, carburant, annulation.
 // Déc. 2026 : encadré « Tarifs du Mochi » retiré et textes raccourcis à la
 // demande du client (page jugée trop chargée). Les tarifs restent sur la fiche.
+// Le guide parle des bateaux en général, plus du seul Mochi (client, 11/12/2026).
 function GuideLocation({ boat }) {
   const t = window.useT();
   if (!boat) return null;
@@ -123,24 +124,24 @@ function GuideLocation({ boat }) {
           <p className="eyebrow">{t("Comment ça marche", "How it works")}</p>
           <h2 id="guide-loc-titre">{t("Louer un bateau à Mandelieu, mode d'emploi", "Renting a boat in Mandelieu, step by step")}</h2>
           <p className="lead guide-loc-intro">
-            {t(`Durée, skipper, réservation : l'essentiel avant d'embarquer sur le ${boat.name}.`,
-               `Duration, skipper, booking: what to know before boarding the ${boat.name}.`)}
+            {t("Durée, skipper, réservation : l'essentiel avant d'embarquer.",
+               "Duration, skipper, booking: what to know before boarding.")}
           </p>
         </div>
       </div>
       <div className="guide-loc-grille">
         <div className="guide-loc-texte">
           <h3>{t("Demi-journée ou journée complète", "Half day or full day")}</h3>
-          <p>{t(`Le ${boat.name} se loue à la demi-journée (9h-13h ou 14h-18h) ou à la journée (9h-18h). Une demi-journée suffit pour les calanques de l'Estérel ; la journée laisse le temps de rejoindre Lérins ou le Cap d'Antibes et de déjeuner au mouillage.`,
-                `The ${boat.name} is rented for a half day (9am-1pm or 2pm-6pm) or a full day (9am-6pm). A half day is enough for the Estérel calanques; a full day leaves time to reach Lérins or Cap d'Antibes and lunch at anchor.`)}</p>
+          <p>{t(`Nos bateaux se louent à la demi-journée (9h-13h ou 14h-18h) ou à la journée (9h-18h). Une demi-journée suffit pour les calanques de l'Estérel ; la journée laisse le temps de rejoindre Lérins ou le Cap d'Antibes et de déjeuner au mouillage.`,
+                `Our boats are rented for a half day (9am-1pm or 2pm-6pm) or a full day (9am-6pm). A half day is enough for the Estérel calanques; a full day leaves time to reach Lérins or Cap d'Antibes and lunch at anchor.`)}</p>
 
           <h3>{t("Avec ou sans skipper", "With or without a skipper")}</h3>
-          <p>{t(`Sans skipper, il vous faut le permis côtier, et seul son titulaire prend la barre ; une empreinte bancaire de ${fmtPrice(boat.preAuth)} sert de caution, sans rien débiter. Avec skipper (${SKIPPER_DEMI} € la demi-journée, ${SKIPPER_JOUR} € la journée), ni permis ni caution.`,
-                `Without a skipper, you need a coastal licence and only its holder may drive; a card hold of €${boat.preAuth.toLocaleString("en-GB")} acts as the deposit, with nothing charged. With a skipper (€${SKIPPER_DEMI} half day, €${SKIPPER_JOUR} full day), no licence and no deposit.`)}</p>
+          <p>{t(`Sans skipper, il vous faut le permis côtier, et seul son titulaire prend la barre ; une empreinte bancaire sert de caution, sans rien débiter (montant indiqué sur la fiche du bateau). Avec skipper (${SKIPPER_DEMI} € la demi-journée, ${SKIPPER_JOUR} € la journée), ni permis ni caution.`,
+                `Without a skipper, you need a coastal licence and only its holder may drive; a card hold acts as the deposit, with nothing charged (amount shown on each boat's page). With a skipper (€${SKIPPER_DEMI} half day, €${SKIPPER_JOUR} full day), no licence and no deposit.`)}</p>
 
           <h3>{t("Ce qu'il faut prévoir", "What to bring")}</h3>
-          <p>{t(`Le ${boat.name} embarque jusqu'à ${boat.capacity} personnes, enfants compris. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris (voir les CGV).`,
-                `The ${boat.name} takes up to ${boat.capacity} people, children included. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included (see the terms and conditions).`)}</p>
+          <p>{t(`Le nombre de passagers, enfants compris, est indiqué sur la fiche de chaque bateau. Apportez maillots, serviettes, crème solaire et de quoi boire. Le carburant consommé n'est pas compris (voir les CGV).`,
+                `Each boat's page shows how many passengers it takes, children included. Bring swimwear, towels, sunscreen and something to drink. Fuel used is not included (see the terms and conditions).`)}</p>
 
           <h3>{t("Où aller depuis Mandelieu", "Where to go from Mandelieu")}</h3>
           <p>
@@ -154,10 +155,10 @@ function GuideLocation({ boat }) {
           </p>
 
           <h3>{t("Réservation et annulation", "Booking and cancellation")}</h3>
-          <p>{t(`Réservation en ligne avec un acompte de ${fmtPrice(boat.deposit)}. Annulation gratuite jusqu'à 7 jours avant ; entre 7 et 3 jours, la moitié de l'acompte est retenue ; à moins de 3 jours, il n'est pas remboursé. L'équipe répond tous les jours, de 8h à 19h.`,
-                `Book online with a €${boat.deposit} deposit. Free cancellation up to 7 days before; between 7 and 3 days, half the deposit is kept; under 3 days, it is non-refundable. The team answers every day, 8am to 7pm.`)}</p>
+          <p>{t(`Réservation en ligne avec un acompte. Annulation gratuite jusqu'à 7 jours avant ; entre 7 et 3 jours, la moitié de l'acompte est retenue ; à moins de 3 jours, il n'est pas remboursé. L'équipe répond tous les jours, de 8h à 19h.`,
+                `Book online with a deposit. Free cancellation up to 7 days before; between 7 and 3 days, half the deposit is kept; under 3 days, it is non-refundable. The team answers every day, 8am to 7pm.`)}</p>
           <div className="guide-loc-actions">
-            <a className="btn btn-primary" {...nav({ name: "detail", id: boat.id })}>{t(`Réserver le ${boat.name}`, `Book the ${boat.name}`)}</a>
+            <a className="btn btn-primary" {...nav({ name: "catalog" })}>{t("Voir nos bateaux", "See our boats")}</a>
             <a className="btn btn-outline" {...nav({ name: "planning" })}>{t("Voir les disponibilités", "Check availability")}</a>
           </div>
         </div>
