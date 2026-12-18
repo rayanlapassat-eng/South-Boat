@@ -22,26 +22,10 @@
 header("Content-Type: application/json; charset=utf-8");
 header("X-Content-Type-Options: nosniff");
 
-// ---------- Chargement de la config (hors public_html en priorité) ----------
-$configCandidates = [
-    __DIR__ . "/../cal-config.php",          // une marche au-dessus de public_html
-    __DIR__ . "/../../cal-config.php",       // deux marches au-dessus
-    __DIR__ . "/cal-config.php",             // fallback (à éviter en prod)
-];
-$configLoaded = false;
-foreach ($configCandidates as $path) {
-    if (is_file($path)) { require $path; $configLoaded = true; break; }
-}
-if (!$configLoaded) {
-    http_response_code(500);
-    echo json_encode(["error" => "Configuration manquante : créez cal-config.php (voir cal-config.example.php)"]);
-    exit;
-}
-
-if (!defined("CAL_API_KEY") || !isset($EVENT_TYPE_IDS) || !is_array($EVENT_TYPE_IDS)) {
-    http_response_code(500);
-    echo json_encode(["error" => "Configuration invalide : CAL_API_KEY ou EVENT_TYPE_IDS manquants"]);
-    exit;
+require __DIR__ . "/sb-lib.php";
+$EVENT_TYPE_IDS = sb_config_cal();
+if ($EVENT_TYPE_IDS === null) {
+    sb_json(500, ["error" => "Configuration manquante ou invalide : cal-config.php (voir cal-config.example.php)"]);
 }
 
 $action = isset($_GET["action"]) ? $_GET["action"] : "";
@@ -51,48 +35,6 @@ $method = $_SERVER["REQUEST_METHOD"];
 if ($action === "ping") {
     echo json_encode(["ok" => true]);
     exit;
-}
-
-// ---------- Normalisation téléphone → format international E.164 ----------
-// Cal.com exige un numéro au format international (+33...) ; un « 06... » brut
-// serait rejeté (invalid_number) et bloquerait la réservation.
-function normalize_phone($raw) {
-    $p = preg_replace('/[\s.\-()]/', '', (string) $raw);
-    if ($p === "") return "";
-    if (strpos($p, "00") === 0) { $p = "+" . substr($p, 2); }        // 0033... → +33...
-    if (isset($p[0]) && $p[0] === "+") {
-        return "+" . preg_replace('/\D/', "", substr($p, 1));         // garde + et chiffres
-    }
-    if (preg_match('/^0\d{9}$/', $p)) { return "+33" . substr($p, 1); } // FR 10 chiffres
-    return $p;                                                        // au mieux : tel quel
-}
-
-// ---------- Helper cURL ----------
-function cal_request($method, $path, $body = null, $apiVersion = "2024-09-04") {
-    $ch = curl_init("https://api.cal.eu/v2" . $path);
-    $headers = [
-        "Authorization: Bearer " . CAL_API_KEY,
-        "Content-Type: application/json",
-        "cal-api-version: " . $apiVersion,
-    ];
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CUSTOMREQUEST  => $method,
-        CURLOPT_HTTPHEADER     => $headers,
-        CURLOPT_TIMEOUT        => 15,
-    ]);
-    if ($body !== null) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
-    }
-    $resp = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    if ($resp === false) {
-        $err = curl_error($ch);
-        curl_close($ch);
-        return [502, json_encode(["error" => "Cal.com unreachable: " . $err])];
-    }
-    curl_close($ch);
-    return [$code ?: 502, $resp];
 }
 
 // ---------- /slots ----------
@@ -139,31 +81,7 @@ if ($action === "book" && $method === "POST") {
         exit;
     }
 
-    // Cal.com v2 exige des métadonnées dont TOUTES les valeurs sont des chaînes.
-    // On stringifie donc chaque valeur (les nombres comme boatId/adults échoueraient sinon).
-    $metadata = new stdClass();
-    if (isset($input["metadata"]) && is_array($input["metadata"]) && count($input["metadata"]) > 0) {
-        $metadata = [];
-        foreach ($input["metadata"] as $k => $v) {
-            if (is_bool($v))        { $metadata[$k] = $v ? "true" : "false"; }
-            elseif (is_scalar($v))  { $metadata[$k] = (string) $v; }
-            else                    { $metadata[$k] = json_encode($v); }
-        }
-    }
-
-    $body = [
-        "eventTypeId" => $EVENT_TYPE_IDS[$key],
-        "start"       => $input["start"], // ISO 8601 UTC
-        "attendee"    => [
-            "name"        => $input["name"],
-            "email"       => $input["email"],
-            "timeZone"    => "Europe/Paris",
-            "language"    => "fr",
-            "phoneNumber" => normalize_phone(isset($input["phone"]) ? $input["phone"] : ""),
-        ],
-        "metadata"    => $metadata,
-    ];
-    list($code, $resp) = cal_request("POST", "/bookings", $body, "2024-08-13");
+    list($code, $resp) = sb_reserver_cal($EVENT_TYPE_IDS[$key], $input);
     http_response_code($code);
     echo $resp;
     exit;

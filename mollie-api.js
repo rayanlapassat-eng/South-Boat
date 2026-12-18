@@ -3,28 +3,31 @@
 // En local (sans PHP), un mode mock prend le relais pour que le tunnel reste testable :
 //   createPayment renvoie { mock:true } (pas de redirection),
 //   getStatus renvoie { paid:true } (paiement simulé réussi).
+// Jamais de simulation sur le vrai site (voir SIMULATION_PERMISE).
 (function () {
   var PROXY = "mollie-proxy.php"; // résolu via <base href> (cf. index.html)
+  // Simulation autorisée UNIQUEMENT sur le poste de travail et la préprod.
+  // Sur le vrai site, un serveur muet est une panne : on le dit, on ne simule rien.
+  var SIMULATION_PERMISE = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.github\.io)$/.test(window.location.hostname);
   var mockMode = null;
 
+  // Répond true (simulation) ou false (serveur présent) ; échoue si le vrai
+  // site ne joint pas son serveur. L'échec n'est pas mémorisé : on peut réessayer.
   function detectMock() {
     if (mockMode !== null) return Promise.resolve(mockMode);
-    return fetch(PROXY + "?action=ping", { method: "GET" })
-      .then(function (r) {
-        if (!r.ok) { mockMode = true; return mockMode; }
-        return r.text().then(function (txt) {
-          try {
-            var parsed = JSON.parse(txt);
-            mockMode = !(parsed && parsed.ok === true);
-          } catch (e) { mockMode = true; }
-          return mockMode;
-        });
-      })
-      .catch(function () { mockMode = true; return mockMode; });
+    return fetch(PROXY + "?action=ping")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }) // pas de PHP (source renvoyée en texte) ou réseau coupé
+      .then(function (rep) {
+        if (rep && rep.ok === true) return (mockMode = false);
+        if (SIMULATION_PERMISE) return (mockMode = true);
+        throw new Error("Service momentanément indisponible. Réessayez dans quelques minutes.");
+      });
   }
 
   // Crée un paiement Mollie et renvoie l'URL de redirection (checkout).
-  // opts : { amount, method, boatName, boatId, returnUrl, reference }
+  // opts : { method, boatName, boatId, returnUrl, reference, booking, mail }
+  // (le montant de l'acompte est fixé par le serveur)
   function createPayment(opts) {
     return detectMock().then(function (useMock) {
       if (useMock) {
@@ -46,23 +49,22 @@
       }).catch(function (e) {
         return { ok: false, error: String(e.message || e) };
       });
-    });
+    }).catch(function (e) { return { ok: false, error: String(e.message || e) }; });
   }
 
-  // Lit le statut d'un paiement. Renvoie { paid: bool, status }.
+  // Lit le statut d'un paiement. Le serveur en profite pour réserver le créneau
+  // si le paiement est payé (voir sb_finaliser dans sb-lib.php).
+  // ok:false = réponse inconnue (réseau, serveur), surtout PAS « paiement refusé ».
   function getStatus(paymentId) {
     return detectMock().then(function (useMock) {
-      if (useMock) {
-        return { ok: true, mock: true, paid: true, status: "paid" };
-      }
-      return fetch(PROXY + "?action=status&id=" + encodeURIComponent(paymentId))
-        .then(function (r) {
-          return r.json().catch(function () { return {}; }).then(function (body) {
-            if (!r.ok || !body) return { ok: false, paid: false, status: "unknown" };
-            return { ok: true, paid: !!body.paid, status: body.status || "unknown" };
-          });
-        }).catch(function () { return { ok: false, paid: false, status: "unknown" }; });
-    });
+      if (useMock) return { ok: true, mock: true, paid: true, status: "paid", reservation: "faite", mailSent: true };
+      return fetch(PROXY + "?action=status&id=" + encodeURIComponent(paymentId)).then(function (r) {
+        return r.json().then(function (body) {
+          if (!r.ok || !body || !body.status) return { ok: false };
+          return { ok: true, paid: !!body.paid, status: body.status, reservation: body.reservation, mailSent: !!body.mailSent };
+        });
+      });
+    }).catch(function () { return { ok: false }; });
   }
 
   window.MollieAPI = {

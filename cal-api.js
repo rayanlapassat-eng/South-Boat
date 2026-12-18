@@ -4,26 +4,23 @@
 (function () {
   // Chemin relatif : résolu via <base href> (cf. index.html) → marche en racine et en sous-dossier.
   var PROXY = "cal-proxy.php";
+  // Simulation autorisée UNIQUEMENT sur le poste de travail et la préprod.
+  // Sur le vrai site, un serveur muet est une panne : on le dit, on ne simule rien.
+  var SIMULATION_PERMISE = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.github\.io)$/.test(window.location.hostname);
   var mockMode = null;
 
+  // Répond true (simulation) ou false (serveur présent) ; échoue si le vrai
+  // site ne joint pas son serveur. L'échec n'est pas mémorisé : on peut réessayer.
   function detectMock() {
     if (mockMode !== null) return Promise.resolve(mockMode);
-    return fetch(PROXY + "?action=ping", { method: "GET" })
-      .then(function (r) {
-        if (!r.ok) { mockMode = true; return mockMode; }
-        return r.text().then(function (txt) {
-          // Si le serveur ne sait pas exécuter PHP, il renvoie le source en texte
-          // (commence par "<?php"). On bascule alors en mode mock.
-          try {
-            var parsed = JSON.parse(txt);
-            mockMode = !(parsed && parsed.ok === true);
-          } catch (e) {
-            mockMode = true;
-          }
-          return mockMode;
-        });
-      })
-      .catch(function () { mockMode = true; return mockMode; });
+    return fetch(PROXY + "?action=ping")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }) // pas de PHP (source renvoyée en texte) ou réseau coupé
+      .then(function (rep) {
+        if (rep && rep.ok === true) return (mockMode = false);
+        if (SIMULATION_PERMISE) return (mockMode = true);
+        throw new Error("Service momentanément indisponible. Réessayez dans quelques minutes.");
+      });
   }
 
   // Renvoie { 'YYYY-MM-DD': 'ISO start time' } pour le mois demandé
@@ -90,7 +87,7 @@
       }).catch(function (e) {
         return { ok: false, error: String(e.message || e) };
       });
-    });
+    }).catch(function (e) { return { ok: false, error: String(e.message || e) }; });
   }
 
   window.CalAPI = {

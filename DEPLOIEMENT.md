@@ -105,6 +105,41 @@ cwebp -q 80 photo-400.jpg -o photo-400.jpg.webp
 `South-Boat-standalone.html`, ce fichier...). Le script n'y copie que le
 nécessaire.
 
+## 1 ter. Paiement et réservation : comment ça marche
+
+1. Le client choisit un créneau (lu dans Cal.eu), remplit ses coordonnées, choisit carte ou Apple Pay.
+2. `mollie-proxy.php` revérifie que le créneau est libre, fixe lui-même l'acompte
+   (`SB_ACOMPTES` dans `sb-lib.php`), range la réservation dans `sb-reservations/`, puis ouvre le paiement Mollie.
+3. Dès que Mollie annonce « payé », **le serveur** réserve dans Cal et écrit à contact@south-boat.com,
+   même si le client a fermé la page. Les coordonnées rangées sont alors effacées.
+4. Créneau refusé par Cal après paiement : e-mail « [À TRAITER] Acompte payé, créneau non réservé ».
+   À traiter à la main (autre date, ou remboursement dans Mollie).
+
+- **Changer l'acompte ou ajouter un bateau** : modifier `deposit` dans `app.jsx` **et** `SB_ACOMPTES` dans `sb-lib.php`.
+- **`sb-reservations/`** est créé tout seul à côté de `public_html/` (à défaut dedans, bloqué par le `.htaccess`).
+  Ne pas le supprimer : il contient les paiements en cours. Les fiches de plus de 30 jours s'effacent seules.
+- **Wero** retiré le 19/12/2026 : absent des moyens listés par Mollie. Pour le remettre : l'activer dans Mollie,
+  puis l'ajouter dans `pages.jsx` (moyens de paiement) et dans `mollie-proxy.php` (moyens autorisés).
+- **Sunset (19h-22h30)** retiré de la page Disponibilités : aucun événement Cal ne correspond, le bouton
+  menait à une réservation en journée complète. Pour le vendre, créer d'abord l'événement dans Cal.
+- **Pas de simulation en ligne** : le faux paiement n'existe plus que sur le poste de travail et la préprod.
+- **Virement** : le créneau est réservé dès la déclaration du client, avant réception de l'argent.
+- **Caution Swikly** : un clic sur le lien suffit à continuer. Vérifier dans Swikly avant la sortie.
+
+Tester sans rien toucher de réel (faux Mollie, faux Cal, faux mails) :
+
+```bash
+npm run build && node scripts/tester-reservation.mjs
+```
+
+### Passer aux vrais paiements
+
+1. Téléverser `deploy/`, en laissant la clé `test_...` sur le serveur.
+2. Faire une réservation de test complète : elle doit apparaître dans Cal et un e-mail « [TEST] » doit arriver.
+   Refaire le test en fermant l'onglet juste après avoir payé. Annuler ensuite ces réservations dans Cal.
+3. Mettre la clé `live_...` dans `mollie-config.php` **sur le serveur** (au 18/12/2026 il avait encore une clé de test).
+4. Faire une vraie réservation, vérifier Cal et l'e-mail, puis rembourser dans Mollie.
+
 ## 2. Les deux domaines (south-boat.com + south-boat.fr)
 
 Faites pointer **les deux** noms de domaine (DNS) vers le même hébergement.
@@ -113,6 +148,8 @@ Le fichier `.htaccess` redirige automatiquement en 301 :
 - `south-boat.fr` → `south-boat.com`
 - `www.south-boat.com` → `south-boat.com`
 - `http://` → `https://`
+
+> ⚠️ Au 18/12/2026, `south-boat.fr` pointe encore chez IONOS et son https échoue : changer sa zone DNS.
 
 → Tout le référencement est concentré sur **une seule URL canonique** : `https://south-boat.com`.
 

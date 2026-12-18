@@ -23,7 +23,7 @@ const BOATS = [
   port: "Mandelieu",
   price: 435,
   priceHalfDay: 320,
-  deposit: 90,
+  deposit: 90, // à changer aussi dans sb-lib.php (SB_ACOMPTES) : c'est le serveur qui fixe le montant payé
   preAuth: 1500,
   options: [
     { id: "buoy", label: "Bouée tractée", label_en: "Towed inflatable", price: 30 },

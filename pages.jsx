@@ -954,22 +954,6 @@ function PayLogo({ brand }) {
       </span>
     );
   }
-  if (brand === "wero") {
-    return (
-      <span style={wrap}>
-        <svg viewBox="0 0 38 24" width="38" height="24" aria-hidden="true">
-          <defs>
-            <linearGradient id="weroGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ff2d78" />
-              <stop offset="1" stopColor="#7b2ff7" />
-            </linearGradient>
-          </defs>
-          <rect x="0.5" y="0.5" width="37" height="23" rx="3.5" fill="url(#weroGrad)" />
-          <text x="19" y="16" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="9" fontWeight="700" fill="#fff">wero</text>
-        </svg>
-      </span>
-    );
-  }
   if (brand === "virement") {
     return (
       <span style={wrap}>
@@ -1070,9 +1054,15 @@ Pré-remplir le contrat avec ces informations pour le Jour-J.
 // ============ CAL.COM DATE PICKER ============
 // Sélecteur de date "maison" alimenté par cal-api.js (proxy PHP → Cal.com).
 // En l'absence de proxy (dev local), cal-api.js bascule en mode mock.
-function CalDatePicker({ eventKey, value, onChange, t }) {
+// `start` : heure de début (ISO) du créneau retenu. À chaque chargement, la date
+// déjà choisie (page Disponibilités, ou autre type de créneau) est revérifiée :
+// soit elle reçoit son heure de début, soit elle est retirée si elle est prise.
+function CalDatePicker({ eventKey, value, start, onChange, t }) {
   const today = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
-  const [view, setView] = useState({ y: today.getFullYear(), m: today.getMonth() });
+  const [view, setView] = useState(() => {
+    const [y, m] = /^\d{4}-\d{2}/.test(value || "") ? value.split("-").map(Number) : [today.getFullYear(), today.getMonth() + 1];
+    return { y, m: m - 1 };
+  });
   const [slots, setSlots] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -1080,9 +1070,14 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
   useEffect(() => {
     if (!eventKey || !window.CalAPI) return;
     let cancelled = false;
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setSlots({});
     window.CalAPI.fetchAvailableSlots(eventKey, view.y, view.m)
-      .then((s) => { if (!cancelled) setSlots(s); })
+      .then((s) => {
+        if (cancelled) return;
+        setSlots(s);
+        const moisAffiche = view.y + "-" + String(view.m + 1).padStart(2, "0");
+        if (value && value.startsWith(moisAffiche) && s[value] !== start) onChange(s[value] ? value : "", s[value] || "");
+      })
       .catch((e) => { if (!cancelled) setError(String(e.message || e)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -1138,7 +1133,7 @@ function CalDatePicker({ eventKey, value, onChange, t }) {
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#fafbfc", border: "1px solid #e5e7eb", display: "inline-block" }} />{t("Indisponible", "Unavailable")}</span>
       </div>
       {loading && <p style={{ fontSize: 12, color: "#5b6b7a", marginTop: 10, marginBottom: 0 }}>{t("Chargement des disponibilités…", "Loading availability…")}</p>}
-      {error && <p style={{ fontSize: 12, color: "#a83232", marginTop: 10, marginBottom: 0 }}>{error}</p>}
+      {error && <p data-runtime="1" style={{ fontSize: 12, color: "#a83232", marginTop: 10, marginBottom: 0 }}>{error}</p>}
     </div>
   );
 }
@@ -1171,11 +1166,10 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
   });
   const [bookingError, setBookingError] = useState("");
   const [bookingPending, setBookingPending] = useState(false);
-  // Paiement Mollie (carte / Apple Pay / Wero)
+  // Paiement Mollie (carte / Apple Pay)
   const [molliePaying, setMolliePaying] = useState(false);   // redirection en cours
   const [mollieError, setMollieError] = useState("");
-  const [mollieReturn, setMollieReturn] = useState(null);    // null | "checking" | "paid" | "failed"
-  const finalizeOnceRef = useRef(false);
+  const [mollieReturn, setMollieReturn] = useState(null);    // null | "checking" | "failed" | "unknown" | "unbooked" (payé, créneau non réservé)
 
   // Options dynamiques par bateau (sinon defaults génériques) — filtrées par type de créneau
   const allExtras = boat.options && boat.options.length > 0
@@ -1230,7 +1224,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
       if (!data.slot) { setErrorMsg(t("Veuillez choisir un type de créneau.", "Please select a slot type.")); return false; }
       if (data.slot === "halfday" && !data.period) { setErrorMsg(t("Veuillez choisir Matin ou Après-midi.", "Please choose Morning or Afternoon.")); return false; }
       if (!data.date) { setErrorMsg(t("Veuillez choisir une date de réservation.", "Please choose a booking date.")); return false; }
-      if (!data.slotConfirmed) { setErrorMsg(t("Veuillez confirmer que vous avez sélectionné votre créneau dans le calendrier.", "Please confirm you have selected your slot in the calendar.")); return false; }
+      if (!data.slotConfirmed || !data.calStart) { setErrorMsg(t("Veuillez confirmer que vous avez sélectionné votre créneau dans le calendrier.", "Please confirm you have selected your slot in the calendar.")); return false; }
     }
     if (step === 2) {
       if (data.adults < 1) { setErrorMsg(t("Au moins 1 adulte requis.", "At least 1 adult required.")); return false; }
@@ -1281,18 +1275,18 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
     return true;
   };
 
-  // Crée la réservation Cal.com (bloque le créneau) + envoie l'email interne à South Boat.
-  // Lit l'état `data` courant. Renvoie true si la réservation a bien été créée.
-  const finalizeBooking = async () => {
-      if (!data.calStart) {
-        setErrorMsg(t("Créneau introuvable. Revenez à l'étape 1 et resélectionnez la date.", "Slot not found. Go back to step 1 and reselect the date."));
-        return false;
-      }
-      const eventKey = data.slot === "day" ? "fullday" : (data.period === "pm" ? "halfday-pm" : "halfday-am");
-      const fullName = (data.billing.firstName + " " + data.billing.lastName).trim() || data.billing.email;
-      setBookingPending(true); setBookingError("");
-      const res = await window.CalAPI.createBooking({
-        event: eventKey,
+  // Réservation Cal.com + e-mail interne, à partir de l'état courant.
+  // Carte / Apple Pay : envoyés au serveur, qui s'en sert dès que Mollie confirme le paiement.
+  // Virement : utilisés ici, par finalizeBooking().
+  const prepareBooking = () => {
+    const fullName = (data.billing.firstName + " " + data.billing.lastName).trim() || data.billing.email;
+    const slotLabel = data.slot === "day"
+      ? "Journée complète"
+      : "Demi-journée" + (data.period ? " (" + (data.period === "pm" ? "après-midi" : "matin") + ")" : "");
+    const paymentLabels = { cb: "Carte bancaire", applepay: "Apple Pay", virement: "Virement bancaire" };
+    return {
+      booking: {
+        event: data.slot === "day" ? "fullday" : (data.period === "pm" ? "halfday-pm" : "halfday-am"),
         start: data.calStart,
         name: fullName,
         email: data.billing.email,
@@ -1307,63 +1301,70 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
           crew: data.crew,
           paymentMethod: data.paymentMethod,
         },
-      });
-      setBookingPending(false);
-      if (!res.ok) {
-        setBookingError(res.error || t("Impossible de réserver le créneau dans Cal.com.", "Could not book the slot in Cal.com."));
-        setErrorMsg(t("Le créneau n'a pas pu être bloqué. Essayez une autre date.", "The slot could not be locked. Try another date."));
-        return false;
-      }
-      // Email interne complet envoyé à South Boat (contact@south-boat.com) pour TOUTE réservation réelle,
-      // avec toutes les coordonnées nécessaires au contrat du Jour-J + le justificatif de virement si fourni.
-      // On n'envoie pas en mode mock (dev local sans proxy) pour ne pas polluer la boîte mail pendant les tests.
-      if (!res.mock) {
-        try {
-          const slotLabel = data.slot === "day"
-            ? "Journée complète"
-            : "Demi-journée" + (data.period ? " (" + (data.period === "pm" ? "après-midi" : "matin") + ")" : "");
-          const paymentLabels = { cb: "Carte bancaire", creditcard: "Carte bancaire", applepay: "Apple Pay", wero: "Wero", paypal: "PayPal", paybybank: "Pay by Bank", virement: "Virement bancaire" };
-          const message = INTERNAL_EMAIL_TEMPLATE.body({
-            boatName: boat.name,
-            dateLong: fmtLong(data.date, "fr"),
-            slot: slotLabel,
-            adults: data.adults,
-            children: data.children,
-            itinerary: selectedItinerary ? selectedItinerary.name : "",
-            total: fmtPrice(total),
-            deposit: fmtPrice(deposit),
-            preAuth: fmtPrice(preAuth),
-            paymentMethod: paymentLabels[data.paymentMethod] || data.paymentMethod || "-",
-            billing: data.billing,
-            permit: data.permit,
-            permitDifferent: data.permitDifferent,
-            withSkipper: data.crew === "with",
-          });
-          const hasProof = !!(data.transferProof && data.paymentMethod === "virement");
-          const sendInternalEmail = async (withAttachment) => {
-            const formData = new FormData();
-            formData.append("access_key", "867b6825-3025-4db9-88a7-56b7f25342f8");
-            formData.append("subject", `[South Boat] Nouvelle réservation - ${boat.name} - ${fullName}`);
-            formData.append("from_name", fullName);
-            formData.append("email", data.billing.email);
-            formData.append("message", withAttachment ? message : message + "\n\n(Justificatif de virement non joint automatiquement : pièce jointe refusée par le service d'envoi. Le contacter directement pour l'obtenir si besoin.)");
-            if (withAttachment && hasProof) {
-              formData.append("attachment", data.transferProof, data.transferProof.name);
-            }
-            const mailRes = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData });
-            const mailBody = await mailRes.json().catch(() => null);
-            return mailRes.ok && mailBody && mailBody.success;
-          };
-          const ok = await sendInternalEmail(true);
-          if (!ok) {
-            console.warn("[South Boat] Échec de l'envoi de l'email de réservation (avec pièce jointe), nouvelle tentative sans pièce jointe");
-            const okRetry = hasProof ? await sendInternalEmail(false) : false;
-            if (!okRetry) console.warn("[South Boat] Échec de l'envoi de l'email de réservation à South Boat, même sans pièce jointe");
-          }
-        } catch (err) { console.warn("[South Boat] Erreur lors de l'envoi de l'email de réservation", err); }
-      }
-      return true;
+      },
+      mail: {
+        subject: `[South Boat] Nouvelle réservation - ${boat.name} - ${fullName}`,
+        message: INTERNAL_EMAIL_TEMPLATE.body({
+          boatName: boat.name,
+          dateLong: fmtLong(data.date, "fr"),
+          slot: slotLabel,
+          adults: data.adults,
+          children: data.children,
+          itinerary: selectedItinerary ? selectedItinerary.name : "",
+          total: fmtPrice(total),
+          deposit: fmtPrice(deposit),
+          preAuth: fmtPrice(preAuth),
+          paymentMethod: paymentLabels[data.paymentMethod] || data.paymentMethod || "-",
+          billing: data.billing,
+          permit: data.permit,
+          permitDifferent: data.permitDifferent,
+          withSkipper: data.crew === "with",
+        }),
+      },
+    };
   };
+
+  // E-mail interne par Web3Forms (virement, ou secours si le serveur n'a pas pu envoyer le sien).
+  // Un échec est noté en console, jamais montré au client : la réservation est déjà faite.
+  const sendInternalEmail = async ({ booking, mail }, proof) => {
+    const envoyer = async (fichier) => {
+      const formData = new FormData();
+      formData.append("access_key", "867b6825-3025-4db9-88a7-56b7f25342f8");
+      formData.append("subject", mail.subject);
+      formData.append("from_name", booking.name);
+      formData.append("email", booking.email);
+      formData.append("message", proof && !fichier ? mail.message + "\n\n(Justificatif de virement non joint automatiquement : pièce jointe refusée par le service d'envoi. Le contacter directement pour l'obtenir si besoin.)" : mail.message);
+      if (fichier) formData.append("attachment", fichier, fichier.name);
+      const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData });
+      const body = await res.json().catch(() => null);
+      return !!(res.ok && body && body.success);
+    };
+    try {
+      if (await envoyer(proof)) return;
+      if (proof && await envoyer(null)) return;
+      console.warn("[South Boat] Échec de l'envoi de l'email de réservation à South Boat");
+    } catch (err) { console.warn("[South Boat] Erreur lors de l'envoi de l'email de réservation", err); }
+  };
+
+  // Virement (et aperçu local) : réserve le créneau dans Cal.com puis prévient South Boat.
+  // Renvoie true si la réservation a bien été créée.
+  const finalizeBooking = async () => {
+    const resa = prepareBooking();
+    setBookingPending(true); setBookingError("");
+    const res = await window.CalAPI.createBooking(resa.booking);
+    setBookingPending(false);
+    if (!res.ok) {
+      setBookingError(res.error || t("Impossible de réserver le créneau dans Cal.com.", "Could not book the slot in Cal.com."));
+      setErrorMsg(t("Le créneau n'a pas pu être bloqué. Essayez une autre date.", "The slot could not be locked. Try another date."));
+      return false;
+    }
+    // Pas d'e-mail en simulation (poste de travail, préprod).
+    if (!res.mock) await sendInternalEmail(resa, data.paymentMethod === "virement" ? data.transferProof : null);
+    return true;
+  };
+
+  // Paiement parti ou à vérifier : on ne laisse ni repayer, ni changer la réservation.
+  const paymentLocked = molliePaying || ["checking", "unknown", "unbooked"].includes(mollieReturn);
 
   const goNext = async () => {
     if (!validateStep()) return;
@@ -1377,26 +1378,21 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
   };
   const goPrev = () => { setErrorMsg(""); setFieldErrors({}); setStep((s) => (withSkipper && s === 6 ? 4 : Math.max(1, s - 1))); };
 
-  // ----- Paiement Mollie : lancement (carte / Apple Pay / Wero) -----
+  // ----- Paiement Mollie : lancement (carte / Apple Pay) -----
   const startMolliePayment = async () => {
     setMollieError("");
-    const methodMap = { cb: "creditcard", applepay: "applepay", wero: "wero" };
-    const mMethod = methodMap[data.paymentMethod];
+    const mMethod = { cb: "creditcard", applepay: "applepay" }[data.paymentMethod];
     if (!mMethod) return;
     setMolliePaying(true);
-    // On mémorise l'état du tunnel pour le restaurer au retour de Mollie.
-    try {
-      const snapshot = { ...data, transferProof: null };
-      localStorage.setItem("sb_mollie_pending", JSON.stringify({ boatId: boat.id, data: snapshot, ts: Date.now() }));
-    } catch (e) {}
-    const returnUrl = window.location.origin + window.pageToPath({ name: "booking", id: boat.id }) + "?mollie=return";
+    const resa = prepareBooking();
     const res = await window.MollieAPI.createPayment({
-      amount: deposit,
       method: mMethod,
       boatName: boat.name,
       boatId: boat.id,
-      returnUrl: returnUrl,
+      returnUrl: window.location.origin + window.pageToPath({ name: "booking", id: boat.id }) + "?mollie=return",
       reference: ((data.billing.lastName || "") + " " + (data.date || "")).trim(),
+      booking: resa.booking,
+      mail: resa.mail,
     });
     if (res && res.mock) {
       // Aperçu local (sans PHP) : pas de redirection réelle, on simule un paiement réussi.
@@ -1409,11 +1405,16 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
       setMollieError((res && res.error) || t("Impossible de démarrer le paiement. Réessayez.", "Could not start the payment. Please try again."));
       return;
     }
-    try { localStorage.setItem("sb_mollie_payment_id", res.paymentId || ""); } catch (e) {}
+    // On mémorise l'état du tunnel pour le restaurer au retour de Mollie.
+    try {
+      localStorage.setItem("sb_mollie_pending", JSON.stringify({ data: { ...data, transferProof: null }, resa }));
+      localStorage.setItem("sb_mollie_payment_id", res.paymentId);
+    } catch (e) {}
     window.location.href = res.checkoutUrl;
   };
 
-  // ----- Retour depuis Mollie : restaure le tunnel + vérifie le statut -----
+  // ----- Retour depuis Mollie : restaure le tunnel + demande au serveur où en est le paiement -----
+  // C'est le serveur qui réserve le créneau (cf. sb-lib.php) : ici on ne fait qu'afficher le résultat.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mollie") !== "return") return;
@@ -1422,39 +1423,42 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
       pending = JSON.parse(localStorage.getItem("sb_mollie_pending") || "null");
       pid = localStorage.getItem("sb_mollie_payment_id") || "";
     } catch (e) {}
-    // On nettoie l'URL (retire ?mollie=return) sans recharger la page.
-    try { window.history.replaceState({}, "", window.pageToPath({ name: "booking", id: boat.id })); } catch (e) {}
     if (!pending || !pending.data || !pid) return;
-    // Restauration de l'état au moment du départ vers Mollie.
     setData((d) => ({ ...d, ...pending.data, transferProof: null }));
     setStep(6);
     setMollieReturn("checking");
-    window.MollieAPI.getStatus(pid).then((res) => {
+    let cancelled = false;
+    (async () => {
+      // Le client revient parfois avant que Mollie ait fini : quelques essais avant de conclure.
+      let res = { ok: false };
+      for (let essai = 0; essai < 6 && !cancelled; essai++) {
+        if (essai) await new Promise((r) => setTimeout(r, 2000));
+        res = await window.MollieAPI.getStatus(pid);
+        if (res.ok && (res.paid || ["failed", "canceled", "expired"].includes(res.status))) break;
+      }
+      if (cancelled) return;
+      // Résultat inconnu : on garde tout, recharger la page relance la vérification.
+      if (!res.ok || (!res.paid && !["failed", "canceled", "expired"].includes(res.status))) { setMollieReturn("unknown"); return; }
       try {
         localStorage.removeItem("sb_mollie_pending");
         localStorage.removeItem("sb_mollie_payment_id");
+        window.history.replaceState({}, "", window.pageToPath({ name: "booking", id: boat.id }));
       } catch (e) {}
-      if (res && res.paid) {
-        setData((d) => ({ ...d, paymentDone: true }));
-        setMollieReturn("paid");
-      } else {
+      if (!res.paid) {
         setMollieReturn("failed");
         setErrorMsg(t("Le paiement n'a pas abouti ou a été annulé. Vous pouvez réessayer.", "The payment did not go through or was canceled. You can try again."));
+        return;
       }
-    });
+      const reservee = res.reservation === "faite";
+      if (!res.mailSent && !res.mock) {
+        const { booking, mail } = pending.resa;
+        sendInternalEmail({ booking, mail: reservee ? mail : { subject: "[À TRAITER] Acompte payé, créneau non réservé - " + booking.name, message: "Paiement Mollie : " + pid + "\n\n" + mail.message } });
+      }
+      if (reservee) { setData((d) => ({ ...d, paymentDone: true })); setStep(7); }
+      setMollieReturn(reservee ? null : "unbooked");
+    })();
+    return () => { cancelled = true; };
   }, []);
-
-  // ----- Après un paiement Mollie confirmé : on finalise la réservation puis on passe à la confirmation -----
-  useEffect(() => {
-    if (mollieReturn === "paid" && data.paymentDone && step === 6 && !bookingPending && !finalizeOnceRef.current) {
-      finalizeOnceRef.current = true;
-      (async () => {
-        const ok = await finalizeBooking();
-        if (ok) { setStep(7); setErrorMsg(""); setFieldErrors({}); }
-        else { finalizeOnceRef.current = false; } // échec Cal.com : on autorise un nouvel essai manuel
-      })();
-    }
-  }, [mollieReturn, data.paymentDone, step, bookingPending]);
 
   // Scroll back to top whenever we change step (fixes "Options" not scrolling up)
   useEffect(() => {
@@ -1534,14 +1538,14 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   <button
                     type="button"
                     className={"seg-btn" + (data.slot === "halfday" ? " active" : "")}
-                    onClick={() => setData({ ...data, slot: "halfday", period: data.period || "am", extras: data.extras.filter((eId) => { const ex = allExtras.find((x) => x.id === eId); return !ex || !ex.slotOnly || ex.slotOnly === "halfday"; }) })}>
+                    onClick={() => data.slot !== "halfday" && setData({ ...data, calStart: "", slotConfirmed: false, slot: "halfday", period: data.period || "am", extras: data.extras.filter((eId) => { const ex = allExtras.find((x) => x.id === eId); return !ex || !ex.slotOnly || ex.slotOnly === "halfday"; }) })}>
                     <strong>{t("Demi-journée", "Half day")}</strong>
                     <span>4h · {fmtPrice(boat.priceHalfDay || Math.round(boat.price * 0.6))}</span>
                   </button>
                   <button
                     type="button"
                     className={"seg-btn" + (data.slot === "day" ? " active" : "")}
-                    onClick={() => setData({ ...data, slot: "day", period: "", extras: data.extras.filter((eId) => { const ex = allExtras.find((x) => x.id === eId); return !ex || !ex.slotOnly || ex.slotOnly === "day"; }) })}>
+                    onClick={() => data.slot !== "day" && setData({ ...data, calStart: "", slotConfirmed: false, slot: "day", period: "", extras: data.extras.filter((eId) => { const ex = allExtras.find((x) => x.id === eId); return !ex || !ex.slotOnly || ex.slotOnly === "day"; }) })}>
                     <strong>{t("Journée complète", "Full day")}</strong>
                     <span>9h-18h · {fmtPrice(boat.price)}</span>
                   </button>
@@ -1554,14 +1558,14 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       <button
                         type="button"
                         className={"seg-btn" + (data.period === "am" ? " active" : "")}
-                        onClick={() => setData({ ...data, slot: "halfday", period: "am" })}>
+                        onClick={() => data.period !== "am" && setData({ ...data, calStart: "", slotConfirmed: false, slot: "halfday", period: "am" })}>
                         <strong>{t("Matin", "Morning")}</strong>
                         <span>9h-13h</span>
                       </button>
                       <button
                         type="button"
                         className={"seg-btn" + (data.period === "pm" ? " active" : "")}
-                        onClick={() => setData({ ...data, slot: "halfday", period: "pm" })}>
+                        onClick={() => data.period !== "pm" && setData({ ...data, calStart: "", slotConfirmed: false, slot: "halfday", period: "pm" })}>
                         <strong>{t("Après-midi", "Afternoon")}</strong>
                         <span>14h-18h</span>
                       </button>
@@ -1575,10 +1579,11 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     <CalDatePicker
                       eventKey={eventKey}
                       value={data.date}
-                      onChange={(iso, startISO) => setData({ ...data, date: iso, calStart: startISO || "", slotConfirmed: true })}
+                      start={data.calStart}
+                      onChange={(iso, startISO) => setData((d) => ({ ...d, date: iso, calStart: startISO || "", slotConfirmed: !!startISO }))}
                       t={t}
                     />
-                    {data.date && (
+                    {data.date && data.calStart && (
                       <div style={{ background: "#f0f7ff", border: "1px solid #cfe2f5", padding: "12px 16px", borderRadius: 4, marginTop: 14, fontSize: 14, color: "#0a2540" }}>
                         <strong>{t("Créneau sélectionné", "Selected slot")} :</strong>{" "}
                         {fmtLong(data.date, t.lang)}
@@ -1908,10 +1913,9 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                 {[
                   { id: "cb", label: t("Carte bancaire", "Credit card"), logo: <PayLogo brand="cb" /> },
                   { id: "applepay", label: "Apple Pay", logo: <PayLogo brand="applepay" /> },
-                  { id: "wero", label: "Wero", logo: <PayLogo brand="wero" /> },
                   { id: "virement", label: t("Virement bancaire", "Bank transfer"), logo: <PayLogo brand="virement" /> },
                 ].map((m) => {
-                  const enabled = true;
+                  const enabled = !paymentLocked;
                   const active = data.paymentMethod === m.id;
                   return (
                     <button
@@ -1919,7 +1923,6 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                       type="button"
                       disabled={!enabled}
                       onClick={() => enabled && setData((d) => ({ ...d, paymentMethod: m.id }))}
-                      title={!enabled ? t("Bientôt disponible", "Coming soon") : undefined}
                       style={{
                         border: active ? "1.5px solid var(--ink, #0a2540)" : "1px solid #e5e7eb",
                         borderRadius: 4,
@@ -1957,7 +1960,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                     {t("Récapitulatif", "Summary")}
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
-                    <span style={{ fontSize: 14 }}>{({ cb: t("Carte bancaire", "Credit card"), applepay: "Apple Pay", wero: "Wero" })[data.paymentMethod]}</span>
+                    <span style={{ fontSize: 14 }}>{({ cb: t("Carte bancaire", "Credit card"), applepay: "Apple Pay" })[data.paymentMethod]}</span>
                     <strong style={{ fontSize: 22 }}>{fmtPrice(deposit)}</strong>
                   </div>
 
@@ -1970,6 +1973,18 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
                   {mollieReturn === "checking" ? (
                     <div style={{ textAlign: "center", padding: "10px 0", fontSize: 14, color: "var(--muted, #5b6b7a)" }}>
                       {t("Vérification du paiement en cours…", "Verifying payment…")}
+                    </div>
+                  ) : mollieReturn === "unbooked" || mollieReturn === "unknown" ? (
+                    <div role="alert" style={{ background: "#fffaeb", border: "1px solid #fedf89", color: "#7a4a00", borderRadius: 4, padding: "12px 14px", fontSize: 14, lineHeight: 1.55 }}>
+                      <strong style={{ display: "block", marginBottom: 4 }}>
+                        {mollieReturn === "unbooked"
+                          ? t("Votre acompte est bien reçu, mais votre créneau n'est pas encore confirmé.", "Your deposit was received, but your slot is not confirmed yet.")
+                          : t("Nous n'arrivons pas à vérifier votre paiement pour le moment.", "We can't verify your payment right now.")}
+                      </strong>
+                      {mollieReturn === "unbooked"
+                        ? t("Ne payez pas une deuxième fois. South Boat vous recontacte pour confirmer ce créneau, en proposer un autre ou vous rembourser.", "Please do not pay again. South Boat will contact you to confirm this slot, offer another one or refund you.")
+                        : t("Ne payez pas une deuxième fois. Rechargez cette page dans quelques minutes.", "Please do not pay again. Reload this page in a few minutes.")}{" "}
+                      {t("Une question ?", "Any questions?")} <a href="mailto:contact@south-boat.com" style={{ color: "inherit" }}>contact@south-boat.com</a>
                     </div>
                   ) : data.paymentDone ? (
                     <div style={{ background: "#ecfdf3", border: "1px solid #a6f4c5", color: "#067647", borderRadius: 4, padding: "12px 14px", fontSize: 14, fontWeight: 600, textAlign: "center" }}>
@@ -2148,7 +2163,7 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
             const isStr = (v) => v && String(v).trim().length > 0;
             let stepIncomplete = false;
             if (step === 1) {
-              stepIncomplete = !data.slot || (data.slot === "halfday" && !data.period) || !data.date || !data.slotConfirmed;
+              stepIncomplete = !data.slot || (data.slot === "halfday" && !data.period) || !data.date || !data.slotConfirmed || !data.calStart;
             } else if (step === 2) {
               stepIncomplete = data.adults < 1 || (data.adults + data.children > boat.capacity) || (data.crew === "with" && !data.itinerary);
             } else if (step === 4) {
@@ -2162,13 +2177,13 @@ function BookingPage({ id, setPage, initialDate, initialSlot }) {
             }
             const nextDisabled =
               stepIncomplete ||
-              bookingPending ||
+              bookingPending || paymentLocked ||
               (step === 5 && !data.preAuthDone) ||
               (step === 6 && (!data.paymentDone || (data.paymentMethod === "virement" && !data.transferProof)));
             return (
               <div className="step-actions" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
                 <div style={{ display: "flex", gap: 10, justifyContent: "space-between" }}>
-                  <button className="btn btn-outline" onClick={goPrev} disabled={step === 1}>{t("Précédent", "Previous")}</button>
+                  <button className="btn btn-outline" onClick={goPrev} disabled={step === 1 || paymentLocked || bookingPending}>{t("Précédent", "Previous")}</button>
                   <button
                     className="btn btn-primary"
                     onClick={goNext}

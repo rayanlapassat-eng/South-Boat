@@ -1,32 +1,16 @@
 /* global React, BOATS, fmtPrice, Icon, Footer, Breadcrumb */
 /* var : scripts classiques séparés partageant la portée globale (cf. app.jsx). */
-var { useState, useMemo } = React;
+var { useState, useEffect, useMemo } = React;
 
 // ============ DATA ============
-// Réservations réelles par bateau, indexées par jour ISO. status: "booked" | "option" | "maintenance"
-// slot: "am" (matin) | "pm" (après-midi) | "full" (journée entière). Si slot omis, considéré "full".
-// À BRANCHER sur Cal.com (même source que le tunnel de réservation) pour refléter la vraie disponibilité.
-// Tant que la source réelle n'est pas connectée, on n'affiche AUCUNE réservation fictive :
-// pas de faux noms de clients ni de fausses indisponibilités. Exemple de format :
-//   const RESERVATIONS = { 1: [{ date: "2026-07-15", slot: "full", status: "booked", client: "…" }] };
-const RESERVATIONS = {};
-
+// Les disponibilités viennent de Cal.com (cal-api.js), comme dans le tunnel de
+// réservation : un créneau est libre si Cal le propose. `event` = clé Cal.
 const SLOTS = [
-  { id: "am", label: "Matin", hours: "9h – 13h" },
-  { id: "pm", label: "Après-midi", hours: "14h – 18h" },
-  { id: "sunset", label: "Sunset", hours: "19h – 22h30" },
+  { id: "am", label: "Matin", hours: "9h – 13h", event: "halfday-am" },
+  { id: "pm", label: "Après-midi", hours: "14h – 18h", event: "halfday-pm" },
+  { id: "full", label: "Journée complète", hours: "9h – 18h", event: "fullday" },
 ];
-
-const STATUS_COLOR = {
-  booked: "var(--navy)",
-  option: "#5BAEDC",
-  maintenance: "#C9D5E2",
-};
-const STATUS_LABEL = {
-  booked: "Réservé",
-  option: "En option",
-  maintenance: "Indisponible",
-};
+const cleMois = (y, m) => y + "-" + String(m + 1).padStart(2, "0");
 
 // ============ HELPERS ============
 // Format ISO local (YYYY-MM-DD) SANS conversion UTC : évite le décalage d'un jour que
@@ -57,20 +41,25 @@ function PlanningPage({ setPage, initialDate }) {
   const [viewMode, setViewMode] = useState("month"); // "month" | "week"
   const bookableBoats = BOATS.filter((b) => !b.comingSoon);
   const [selectedBoatId, setSelectedBoatId] = useState(bookableBoats[0]?.id ?? null);
-  const [pickerDay, setPickerDay] = useState(null); // { date, amInfo, pmInfo }
+  const [pickerDay, setPickerDay] = useState(null); // { date }
 
-  // Build map iso -> [{boatId, status, client, slot}]
-  const dayMap = useMemo(() => {
-    const map = new Map();
-    bookableBoats.forEach((b) => {
-      (RESERVATIONS[b.id] || []).forEach((r) => {
-        if (b.id !== selectedBoatId) return;
-        if (!map.has(r.date)) map.set(r.date, []);
-        map.get(r.date).push({ boatId: b.id, status: r.status, client: r.client, slot: r.slot || "full" });
-      });
+  // Créneaux libres par mois : { "2026-12": { am: { iso: début }, pm: {...}, full: {...} } } ou "erreur".
+  const [dispo, setDispo] = useState({});
+  // Mois à l'écran (une semaine peut être à cheval sur deux mois).
+  const moisVus = viewMode === "week"
+    ? [...new Set([weekStart, addDays(weekStart, 6)].map((d) => cleMois(d.getFullYear(), d.getMonth())))]
+    : [cleMois(view.y, view.m)];
+  useEffect(() => {
+    let annule = false;
+    moisVus.filter((cle) => !dispo[cle] || dispo[cle] === "erreur").forEach((cle) => {
+      const [y, m] = cle.split("-").map(Number);
+      Promise.all(SLOTS.map((s) => window.CalAPI.fetchAvailableSlots(s.event, y, m - 1)))
+        .then(([am, pm, full]) => ({ am, pm, full }), () => "erreur")
+        .then((r) => { if (!annule) setDispo((d) => ({ ...d, [cle]: r })); });
     });
-    return map;
-  }, [selectedBoatId]);
+    return () => { annule = true; };
+  }, [moisVus.join()]);
+  const enErreur = moisVus.some((cle) => dispo[cle] === "erreur");
 
   const first = new Date(view.y, view.m, 1);
   const last = new Date(view.y, view.m + 1, 0);
@@ -79,23 +68,6 @@ function PlanningPage({ setPage, initialDate }) {
   for (let i = 0; i < startOff; i++) cells.push(null);
   for (let i = 1; i <= last.getDate(); i++) cells.push(new Date(view.y, view.m, i));
   const monthName = first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-
-  const considered = bookableBoats.filter((b) => b.id === selectedBoatId);
-
-  // ===== STATS =====
-  const stats = useMemo(() => {
-    const daysInMonth = last.getDate();
-    let availableDays = 0, bookedDays = 0;
-    for (let i = 1; i <= daysInMonth; i++) {
-      const iso = isoLocal(new Date(view.y, view.m, i));
-      const items = dayMap.get(iso) || [];
-      const blockedBoats = new Set(items.map((it) => it.boatId));
-      const availableCount = considered.filter((b) => !blockedBoats.has(b.id)).length;
-      if (availableCount > 0) availableDays += 1;
-      if (availableCount < considered.length) bookedDays += 1;
-    }
-    return { availableDays, bookedDays, total: daysInMonth };
-  }, [view, dayMap, considered, last]);
 
   const goPrev = () => {
     if (viewMode === "week") setWeekStart(addDays(weekStart, -7));
@@ -120,43 +92,22 @@ function PlanningPage({ setPage, initialDate }) {
     return `${s} – ${e}`;
   })();
 
-  // For a given date + slot, return list of items occupying that slot
-  const itemsForSlot = (d, slotId) => {
-    const iso = isoLocal(d);
-    const items = dayMap.get(iso) || [];
-    if (slotId === "full") return items;
-    return items.filter((it) => it.slot === "full" || it.slot === slotId);
-  };
+  // État d'un créneau : passé, libre, complet, ou inconnu (Cal n'a pas encore répondu).
   const slotStatus = (d, slotId) => {
     const isPast = d < today;
-    const items = itemsForSlot(d, slotId);
-    const blocked = new Set(items.map((it) => it.boatId));
-    const availableBoats = considered.filter((b) => !blocked.has(b.id));
-    return { isPast, items, availableBoats, fullyBooked: availableBoats.length === 0 };
+    const mois = dispo[cleMois(d.getFullYear(), d.getMonth())];
+    const connu = !!mois && mois !== "erreur";
+    const libre = connu && !isPast && !!mois[slotId][isoLocal(d)];
+    return { isPast, connu, libre };
   };
   const handleSlotClick = (d, slotId, info) => {
-    if (info.isPast || info.fullyBooked) return;
-    const boat = info.availableBoats[0];
-    if (boat) setPage({ name: "booking", id: boat.id, date: isoLocal(d), slot: slotId });
+    if (info.libre) setPage({ name: "booking", id: selectedBoatId, date: isoLocal(d), slot: slotId });
   };
 
-  const dayStatus = (d) => {
-    if (!d) return null;
-    const iso = isoLocal(d);
-    const items = dayMap.get(iso) || [];
-    const isPast = d < today;
-    const blocked = new Set(items.map((it) => it.boatId));
-    const availableBoats = considered.filter((b) => !blocked.has(b.id));
-    const inOption = items.some((it) => it.status === "option");
-    return { iso, isPast, items, availableBoats, inOption, fullyBooked: availableBoats.length === 0 };
-  };
-
-  const handleDayClick = (info) => {
-    if (!info || info.isPast || info.fullyBooked) return;
-    // navigate to booking on the first available boat for that date
-    const boat = info.availableBoats[0];
-    if (boat) setPage({ name: "booking", id: boat.id, date: info.iso });
-  };
+  // Compteurs du mois : jours à venir seulement.
+  const joursAVenir = cells.filter((d) => d && d >= today);
+  const statsConnues = !!dispo[cleMois(view.y, view.m)] && dispo[cleMois(view.y, view.m)] !== "erreur";
+  const joursLibres = joursAVenir.filter((d) => SLOTS.some((s) => slotStatus(d, s.id).libre)).length;
 
   return (
     <main className="planning planning-v2">
@@ -229,12 +180,12 @@ function PlanningPage({ setPage, initialDate }) {
 
         <div className="planning-stats">
           <div className="pstat">
-            <span className="pstat-num">{stats.availableDays}</span>
+            <span className="pstat-num">{statsConnues ? joursLibres : "–"}</span>
             <span className="pstat-lbl">Jours disponibles</span>
           </div>
           <div className="pstat">
-            <span className="pstat-num">{stats.bookedDays}</span>
-            <span className="pstat-lbl">Jours occupés</span>
+            <span className="pstat-num">{statsConnues ? joursAVenir.length - joursLibres : "–"}</span>
+            <span className="pstat-lbl">Jours complets</span>
           </div>
         </div>
       </section>
@@ -269,6 +220,12 @@ function PlanningPage({ setPage, initialDate }) {
         </div>
       </section>
 
+      {enErreur && (
+        <p role="alert" data-runtime="1" style={{ textAlign: "center", color: "#8A1F1F", margin: "0 20px 18px" }}>
+          Les disponibilités ne s'affichent pas pour le moment. Rechargez la page dans quelques minutes ou appelez-nous.
+        </p>
+      )}
+
       {viewMode === "week" && (
         <section className="planning-week">
           <div className="pw-grid">
@@ -291,25 +248,16 @@ function PlanningPage({ setPage, initialDate }) {
                 </div>
                 {weekDays.map((d, di) => {
                   const info = slotStatus(d, slot.id);
-                  let stateCls = " avail";
-                  if (info.isPast) stateCls = " past";
-                  else if (info.fullyBooked) stateCls = " booked";
-                  else if (info.items.length > 0) stateCls = " partial";
-                  const titleText = info.items.length
-                    ? info.items.map((it) => `${(BOATS.find((b) => b.id === it.boatId)?.name) || "-"} : ${STATUS_LABEL[it.status]}`).join("\n")
-                    : "Disponible";
+                  const etat = info.isPast ? "Passé" : !info.connu ? "…" : info.libre ? "Disponible" : "Complet";
+                  const stateCls = info.isPast || !info.connu ? " past" : info.libre ? " avail" : " booked";
                   return (
                     <button
                       key={di}
                       className={"pw-cell" + stateCls}
-                      disabled={info.isPast || info.fullyBooked}
+                      disabled={!info.libre}
                       onClick={() => handleSlotClick(d, slot.id, info)}
-                      title={titleText}>
-                      {info.fullyBooked
-                        ? <span className="pw-state">{info.items[0]?.client || STATUS_LABEL[info.items[0]?.status] || "Réservé"}</span>
-                        : info.items.length > 0
-                          ? <span className="pw-state">{info.availableBoats.length}/{considered.length} dispo</span>
-                          : <span className="pw-state">Disponible</span>}
+                      title={etat}>
+                      <span className="pw-state">{etat}</span>
                     </button>
                   );
                 })}
@@ -319,8 +267,7 @@ function PlanningPage({ setPage, initialDate }) {
 
           <div className="pc-legend">
             <span className="pc-lg"><i className="pc-dot avail" /> Disponible</span>
-            <span className="pc-lg"><i className="pc-dot partial" /> Partiellement</span>
-            <span className="pc-lg"><i className="pc-dot booked" /> Réservé</span>
+            <span className="pc-lg"><i className="pc-dot booked" /> Complet</span>
             <span className="pc-lg"><i className="pc-dot past" /> Passé</span>
           </div>
         </section>
@@ -335,36 +282,30 @@ function PlanningPage({ setPage, initialDate }) {
           {cells.map((d, i) => {
             if (!d) return <span key={i} className="pc-cell empty" />;
             const isToday = d.getTime() === today.getTime();
-            const amInfo = slotStatus(d, "am");
-            const pmInfo = slotStatus(d, "pm");
-            const isPast = amInfo.isPast;
-            const amBooked = amInfo.fullyBooked;
-            const pmBooked = pmInfo.fullyBooked;
+            const infos = SLOTS.map((s) => slotStatus(d, s.id));
+            const { isPast, connu } = infos[0];
+            const nbLibres = infos.filter((x) => x.libre).length;
             let cls = "pc-day";
             let stateLabel = "";
-            if (isPast) { cls += " past"; stateLabel = ""; }
-            else if (amBooked && pmBooked) { cls += " booked"; stateLabel = "Complet"; }
-            else if (amBooked || pmBooked) { cls += " partial"; stateLabel = "Partiel"; }
+            if (isPast || !connu) cls += " past";
+            else if (nbLibres === 0) { cls += " booked"; stateLabel = "Complet"; }
+            else if (nbLibres < SLOTS.length) { cls += " partial"; stateLabel = "Partiel"; }
             else { cls += " avail"; stateLabel = "Libre"; }
             if (isToday) cls += " today";
             const localIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
             if (highlightISO && localIso === highlightISO) cls += " highlight";
             const titleText = isPast
               ? "Date passée"
-              : (amBooked && pmBooked)
-                ? "Matin et après-midi réservés"
-                : amBooked
-                  ? "Matin réservé · Après-midi disponible"
-                  : pmBooked
-                    ? "Matin disponible · Après-midi réservé"
-                    : "Matin et après-midi disponibles";
+              : !connu
+                ? "Disponibilité en cours de chargement"
+                : SLOTS.map((s, k) => s.label + (infos[k].libre ? " : disponible" : " : complet")).join("\n");
             return (
               <button
                 key={i}
                 type="button"
                 className={cls}
-                disabled={isPast || (amBooked && pmBooked)}
-                onClick={() => setPickerDay({ date: d, amInfo, pmInfo })}
+                disabled={nbLibres === 0}
+                onClick={() => setPickerDay({ date: d })}
                 title={titleText}>
                 <span className="pc-day-num">{d.getDate()}</span>
                 <span className="pc-day-state">{stateLabel}</span>
@@ -395,11 +336,11 @@ function PlanningPage({ setPage, initialDate }) {
       <Footer />
 
       {pickerDay && (() => {
-        const { date, amInfo, pmInfo } = pickerDay;
+        const { date } = pickerDay;
         const dateLabel = date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
         const close = () => setPickerDay(null);
         const pick = (slotId, info) => {
-          if (info.fullyBooked || info.isPast) return;
+          if (!info.libre) return;
           close();
           handleSlotClick(date, slotId, info);
         };
@@ -409,26 +350,22 @@ function PlanningPage({ setPage, initialDate }) {
               <h3>Choisissez votre créneau</h3>
               <p className="pc-modal-sub">{dateLabel}</p>
               <div className="pc-modal-slots">
-                {[
-                  { id: "am", label: "Matin", hours: "9h – 13h", info: amInfo },
-                  { id: "pm", label: "Après-midi", hours: "14h – 18h", info: pmInfo },
-                  { id: "sunset", label: "Sunset", hours: "19h – 22h30", info: slotStatus(date, "sunset") },
-                  { id: "full", label: "Journée complète", hours: "9h – 22h30", info: slotStatus(date, "full") },
-                ].map((s) => {
-                  const booked = s.info.fullyBooked;
+                {SLOTS.map((s) => {
+                  const info = slotStatus(date, s.id);
+                  const booked = !info.libre;
                   return (
                     <button
                       key={s.id}
                       type="button"
                       className={"pc-modal-slot " + (booked ? "booked" : "avail")}
                       disabled={booked}
-                      onClick={() => pick(s.id, s.info)}>
+                      onClick={() => pick(s.id, info)}>
                       <span className="ms-left">
                         <span className="ms-name">{s.label}</span>
                         <br />
                         <span className="ms-hours">{s.hours}</span>
                       </span>
-                      <span className="ms-state">{booked ? "Réservé" : "Disponible"}</span>
+                      <span className="ms-state">{booked ? "Complet" : "Disponible"}</span>
                     </button>
                   );
                 })}

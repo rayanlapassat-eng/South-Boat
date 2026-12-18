@@ -44,7 +44,7 @@ const SITE = "https://south-boat.com";
 const FICHIERS = [
   ".htaccess", "robots.txt", "sitemap.xml", "styles.css", "fonts.css",
   "articles.js", "entretien-prestations.js", "avis-clients.js",
-  "cal-api.js", "mollie-api.js", "cal-proxy.php", "mollie-proxy.php",
+  "cal-api.js", "mollie-api.js", "cal-proxy.php", "mollie-proxy.php", "sb-lib.php",
 ];
 const DOSSIERS = ["dist", "vendor", "fonts", "images", "videos"];
 const SECRETS = ["cal-config.php", "mollie-config.php"];
@@ -256,7 +256,7 @@ async function main() {
   }
 
   // 5) Contrôles d'ensemble.
-  for (const s of SECRETS) if (fs.existsSync(path.join(SORTIE, s))) erreurs.push(`FICHIER DE CLÉS COPIÉ PAR ERREUR : ${s}`);
+  for (const s of [...SECRETS, "sb-reservations"]) if (fs.existsSync(path.join(SORTIE, s))) erreurs.push(`FICHIER DE CLÉS COPIÉ PAR ERREUR : ${s}`);
   for (const a of assetsDemandes) if (!fs.existsSync(path.join(SORTIE, decodeURIComponent(a)))) erreurs.push(`Fichier utilisé par le site mais absent de deploy/ : ${a}`);
 
   // Liens internes : chaque lien doit mener à une page pré-rendue ou à un fichier existant.

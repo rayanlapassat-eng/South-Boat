@@ -3,206 +3,139 @@
  * mollie-proxy.php — Pont serveur South Boat <-> API Mollie v2
  *
  * La clé API vit dans mollie-config.php (idéalement HORS public_html).
- * Voir mollie-config.example.php.
+ * Voir mollie-config.example.php. Le travail commun est dans sb-lib.php.
  *
  * Endpoints :
- *   GET  mollie-proxy.php?action=ping
- *        -> 200 { ok: true }  (détection du mode prod côté front, comme cal-proxy)
+ *   GET  ?action=ping            -> { ok: true }
  *
- *   POST mollie-proxy.php?action=create
- *        body JSON : { amount, method, boatName, boatId, returnUrl, reference }
- *          amount    : montant de l'acompte en euros (nombre, ex: 90)
- *          method    : "creditcard" | "applepay" | "wero"
- *          returnUrl : URL absolue de retour sur le site après paiement
- *        -> { ok:true, paymentId, checkoutUrl, status }
+ *   POST ?action=create
+ *        body JSON : { method, boatId, boatName, returnUrl, reference, booking, mail }
+ *          method  : "creditcard" | "applepay"
+ *          booking : { event, start, name, email, phone, metadata } (réservation Cal)
+ *          mail    : { subject, message } (e-mail interne envoyé une fois payé)
+ *        Vérifie que le créneau est encore libre, fixe le montant côté serveur
+ *        (SB_ACOMPTES), range la réservation, puis crée le paiement.
+ *        -> { ok, paymentId, checkoutUrl, status }
  *
- *   GET  mollie-proxy.php?action=status&id=tr_xxxxx
- *        -> { ok:true, paymentId, status, paid: bool }
- *
- *   POST mollie-proxy.php?action=webhook
- *        Mollie envoie "id=tr_xxxxx". On confirme le paiement côté Mollie et on
- *        répond 200. (Source de vérité recommandée par Mollie ; ici on vérifie
- *        aussi le statut au retour du client, ce webhook sert de filet.)
+ *   GET  ?action=status&id=tr_x  -> { ok, paymentId, status, paid, reservation, mailSent }
+ *   POST ?action=webhook         (appelé par Mollie, corps « id=tr_x »)
+ *        Les deux passent par sb_finaliser() : dès que le paiement est payé, le
+ *        créneau est réservé et South Boat prévenu, même si le client a fermé
+ *        la page. Si Cal ou Mollie ne répond pas, le webhook renvoie une erreur
+ *        et Mollie rappelle plus tard.
  */
 
 header("Content-Type: application/json; charset=utf-8");
 header("X-Content-Type-Options: nosniff");
+header("Cache-Control: no-store");
 
-// ---------- Chargement de la config (hors public_html en priorité) ----------
-$configCandidates = [
-    __DIR__ . "/../mollie-config.php",       // une marche au-dessus de public_html
-    __DIR__ . "/../../mollie-config.php",     // deux marches au-dessus
-    __DIR__ . "/mollie-config.php",           // fallback (protégé par .htaccess)
-];
-$configLoaded = false;
-foreach ($configCandidates as $path) {
-    if (is_file($path)) { require $path; $configLoaded = true; break; }
-}
-if (!$configLoaded || !defined("MOLLIE_API_KEY")) {
-    http_response_code(500);
-    echo json_encode(["error" => "Configuration manquante : créez mollie-config.php (voir mollie-config.example.php)"]);
-    exit;
+require __DIR__ . "/sb-lib.php";
+$config = sb_chemin_config("mollie-config.php");
+if ($config) require $config;
+if (!defined("MOLLIE_API_KEY")) {
+    sb_json(500, ["error" => "Configuration manquante : créez mollie-config.php (voir mollie-config.example.php)"]);
 }
 
 $action = isset($_GET["action"]) ? $_GET["action"] : "";
 $method = $_SERVER["REQUEST_METHOD"];
 
-// ---------- Ping (détection mode prod côté front) ----------
-if ($action === "ping") {
-    echo json_encode(["ok" => true]);
-    exit;
-}
+if ($action === "ping") sb_json(200, ["ok" => true]);
 
-// ---------- Helper cURL vers l'API Mollie ----------
-function mollie_request($httpMethod, $path, $body = null) {
-    $ch = curl_init("https://api.mollie.com/v2" . $path);
-    $headers = [
-        "Authorization: Bearer " . MOLLIE_API_KEY,
-        "Content-Type: application/json",
-    ];
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CUSTOMREQUEST  => $httpMethod,
-        CURLOPT_HTTPHEADER     => $headers,
-        CURLOPT_TIMEOUT        => 20,
-    ]);
-    if ($body !== null) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
-    }
-    $resp = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    if ($resp === false) {
-        $err = curl_error($ch);
-        curl_close($ch);
-        return [502, ["error" => "Mollie injoignable : " . $err]];
-    }
-    curl_close($ch);
-    $decoded = json_decode($resp, true);
-    return [$code ?: 502, is_array($decoded) ? $decoded : ["raw" => $resp]];
-}
-
-// URL absolue de CE fichier (pour construire le webhookUrl automatiquement).
-function self_base_url() {
-    $https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off")
-        || (isset($_SERVER["HTTP_X_FORWARDED_PROTO"]) && $_SERVER["HTTP_X_FORWARDED_PROTO"] === "https");
-    $scheme = $https ? "https" : "http";
-    $host = isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : "";
-    $dir  = rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
-    return $scheme . "://" . $host . $dir;
-}
-
-// ---------- /create : création d'un paiement ----------
+// ---------- /create ----------
 if ($action === "create" && $method === "POST") {
-    $raw = file_get_contents("php://input");
-    $input = json_decode($raw, true);
-    if (!is_array($input)) {
-        http_response_code(400);
-        echo json_encode(["error" => "JSON invalide"]);
-        exit;
+    $in = json_decode(file_get_contents("php://input"), true);
+    if (!is_array($in)) sb_json(400, ["error" => "JSON invalide"]);
+    $txt = function ($tab, $cle) { return isset($tab[$cle]) && is_scalar($tab[$cle]) ? trim((string) $tab[$cle]) : ""; };
+
+    $payMethod = $txt($in, "method");
+    if (!in_array($payMethod, ["creditcard", "applepay"], true)) {
+        sb_json(400, ["error" => "Moyen de paiement non autorisé"]);
+    }
+    $boatId = (int) $txt($in, "boatId");
+    if (!isset(SB_ACOMPTES[$boatId])) sb_json(400, ["error" => "Bateau inconnu"]);
+
+    // Retour uniquement vers ce site.
+    $host      = isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : "";
+    $returnUrl = $txt($in, "returnUrl");
+    $u         = parse_url($returnUrl);
+    $uHost     = ($u && isset($u["host"])) ? $u["host"] . (isset($u["port"]) ? ":" . $u["port"] : "") : "";
+    if ($uHost === "" || strcasecmp($uHost, $host) !== 0 || !in_array($u["scheme"], ["http", "https"], true)) {
+        sb_json(400, ["error" => "returnUrl invalide"]);
     }
 
-    $amount    = isset($input["amount"]) ? (float) $input["amount"] : 0;
-    $payMethod = isset($input["method"]) ? $input["method"] : "";
-    $returnUrl = isset($input["returnUrl"]) ? trim($input["returnUrl"]) : "";
-    $boatName  = isset($input["boatName"]) ? $input["boatName"] : "";
-    $reference = isset($input["reference"]) ? $input["reference"] : "";
-
-    // Méthodes autorisées (celles validées par Mollie pour ce compte).
-    $allowedMethods = ["creditcard", "applepay", "wero"];
-    if (!in_array($payMethod, $allowedMethods, true)) {
-        http_response_code(400);
-        echo json_encode(["error" => "Moyen de paiement non autorisé : " . $payMethod]);
-        exit;
+    $b     = isset($in["booking"]) && is_array($in["booking"]) ? $in["booking"] : [];
+    $mail  = isset($in["mail"]) && is_array($in["mail"]) ? $in["mail"] : [];
+    $resa  = [
+        "event" => $txt($b, "event"), "start" => $txt($b, "start"), "name" => $txt($b, "name"),
+        "email" => $txt($b, "email"), "phone" => $txt($b, "phone"),
+        "metadata" => isset($b["metadata"]) && is_array($b["metadata"]) ? $b["metadata"] : [],
+    ];
+    $sujet   = mb_substr($txt($mail, "subject"), 0, 200);
+    $message = mb_substr($txt($mail, "message"), 0, 10000);
+    if ($resa["name"] === "" || !filter_var($resa["email"], FILTER_VALIDATE_EMAIL) || strtotime($resa["start"]) === false || $sujet === "" || $message === "") {
+        sb_json(400, ["error" => "Réservation incomplète : revenez à la première étape et choisissez de nouveau votre date."]);
     }
 
-    // Garde-fou montant.
-    $min = defined("MOLLIE_MIN_AMOUNT") ? MOLLIE_MIN_AMOUNT : 1;
-    $max = defined("MOLLIE_MAX_AMOUNT") ? MOLLIE_MAX_AMOUNT : 10000;
-    if ($amount < $min || $amount > $max) {
-        http_response_code(400);
-        echo json_encode(["error" => "Montant hors limites (" . $min . "–" . $max . " €)"]);
-        exit;
+    // Pas de paiement sans créneau libre ni endroit où ranger la réservation.
+    $ids = sb_config_cal();
+    if ($ids === null || !isset($ids[$resa["event"]])) sb_json(500, ["error" => "Réservation indisponible pour le moment."]);
+    $libre = sb_creneau_libre($ids[$resa["event"]], $resa["start"]);
+    if ($libre === null)  sb_json(503, ["error" => "Le calendrier ne répond pas. Réessayez dans quelques minutes, rien n'a été débité."]);
+    if ($libre === false) sb_json(409, ["error" => "Ce créneau vient d'être réservé. Choisissez une autre date, rien n'a été débité."]);
+
+    $dossier = sb_dossier();
+    $tmp     = $dossier ? $dossier . "/" . bin2hex(random_bytes(12)) . ".json" : "";
+    $fiche   = json_encode(["etat" => "pending", "booking" => $resa, "mail" => ["subject" => $sujet, "message" => $message]],
+        JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($tmp === "" || file_put_contents($tmp, $fiche) === false) {
+        error_log("South Boat : dossier sb-reservations impossible à écrire");
+        sb_json(500, ["error" => "Réservation indisponible pour le moment."]);
     }
+    @chmod($tmp, 0600);
+    sb_purger($dossier);
 
-    // returnUrl doit être une URL http(s) absolue.
-    if (!preg_match('#^https?://#i', $returnUrl)) {
-        http_response_code(400);
-        echo json_encode(["error" => "returnUrl invalide"]);
-        exit;
-    }
-
-    $webhookUrl = self_base_url() . "/mollie-proxy.php?action=webhook";
-    // Mollie refuse un webhook en localhost : on ne l'envoie que si l'hôte est public.
-    $host = isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : "";
-    $isLocal = preg_match('/(localhost|127\.0\.0\.1|::1)/i', $host);
-
-    $description = "South Boat - acompte" . ($boatName !== "" ? " " . $boatName : "");
-    if ($reference !== "") { $description .= " (" . $reference . ")"; }
-    // Mollie limite la description ; on tronque par prudence.
-    $description = mb_substr($description, 0, 100);
-
-    $body = [
-        "amount"      => ["currency" => "EUR", "value" => number_format($amount, 2, ".", "")],
-        "description" => $description,
+    $boatName    = $txt($in, "boatName");
+    $reference   = $txt($in, "reference");
+    $description = "South Boat - acompte" . ($boatName !== "" ? " " . $boatName : "") . ($reference !== "" ? " (" . $reference . ")" : "");
+    $corps = [
+        "amount"      => ["currency" => "EUR", "value" => number_format(SB_ACOMPTES[$boatId], 2, ".", "")],
+        "description" => mb_substr($description, 0, 100),
         "redirectUrl" => $returnUrl,
         "method"      => $payMethod,
-        "metadata"    => ["boat" => (string) $boatName, "reference" => (string) $reference],
+        "metadata"    => ["boat" => mb_substr($boatName, 0, 80), "reference" => mb_substr($reference, 0, 80)],
     ];
-    if (!$isLocal) { $body["webhookUrl"] = $webhookUrl; }
-
-    list($code, $data) = mollie_request("POST", "/payments", $body);
-    if ($code < 200 || $code >= 300) {
-        http_response_code($code);
-        $msg = isset($data["detail"]) ? $data["detail"] : (isset($data["error"]) ? $data["error"] : "Erreur Mollie");
-        echo json_encode(["error" => $msg, "status" => $code]);
-        exit;
+    // Mollie refuse un webhook en localhost. Toujours en https ailleurs : une
+    // redirection http -> https ferait perdre l'appel.
+    if (!preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i', $host)) {
+        $corps["webhookUrl"] = "https://" . $host . rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/") . "/mollie-proxy.php?action=webhook";
     }
 
+    list($code, $data) = mollie_request("POST", "/payments", $corps);
+    $id       = isset($data["id"]) ? $data["id"] : "";
     $checkout = isset($data["_links"]["checkout"]["href"]) ? $data["_links"]["checkout"]["href"] : "";
-    echo json_encode([
-        "ok"          => true,
-        "paymentId"   => isset($data["id"]) ? $data["id"] : "",
-        "checkoutUrl" => $checkout,
-        "status"      => isset($data["status"]) ? $data["status"] : "",
-    ]);
-    exit;
+    if ($code < 200 || $code >= 300 || $checkout === "" || !preg_match('/^tr_[A-Za-z0-9]+$/', $id)
+        || !rename($tmp, $dossier . "/" . $id . ".json")) {
+        @unlink($tmp);
+        error_log("South Boat : création du paiement Mollie refusée (" . $code . ") " . (isset($data["detail"]) ? $data["detail"] : ""));
+        sb_json(502, ["error" => "Le paiement n'a pas pu démarrer. Réessayez ou choisissez un autre moyen de paiement."]);
+    }
+    sb_json(200, ["ok" => true, "paymentId" => $id, "checkoutUrl" => $checkout, "status" => isset($data["status"]) ? $data["status"] : ""]);
 }
 
-// ---------- /status : lecture du statut d'un paiement ----------
-if ($action === "status" && $method === "GET") {
-    $id = isset($_GET["id"]) ? $_GET["id"] : "";
-    if ($id === "" || !preg_match('/^tr_[A-Za-z0-9]+$/', $id)) {
-        http_response_code(400);
-        echo json_encode(["error" => "Identifiant de paiement invalide"]);
-        exit;
+// ---------- /status (retour du client) et /webhook (Mollie) ----------
+if (($action === "status" && $method === "GET") || ($action === "webhook" && $method === "POST")) {
+    $webhook = $action === "webhook";
+    $id = $webhook ? (isset($_POST["id"]) ? $_POST["id"] : "") : (isset($_GET["id"]) ? $_GET["id"] : "");
+    if (!is_string($id) || !preg_match('/^tr_[A-Za-z0-9]+$/', $id)) {
+        sb_json($webhook ? 200 : 400, ["error" => "Identifiant de paiement invalide"]);
     }
-    list($code, $data) = mollie_request("GET", "/payments/" . rawurlencode($id));
-    if ($code < 200 || $code >= 300) {
-        http_response_code($code);
-        echo json_encode(["error" => "Paiement introuvable", "status" => $code]);
-        exit;
+    $bilan = sb_finaliser($id);
+    if (isset($bilan["erreur"])) {
+        sb_json($webhook && $bilan["erreur"] === 404 ? 200 : $bilan["erreur"], ["error" => "Paiement introuvable ou Mollie injoignable"]);
     }
-    $status = isset($data["status"]) ? $data["status"] : "";
-    echo json_encode([
-        "ok"        => true,
-        "paymentId" => $id,
-        "status"    => $status,
-        "paid"      => ($status === "paid"),
-    ]);
-    exit;
+    // Code d'erreur pour le webhook = Mollie rappellera automatiquement.
+    if ($webhook) sb_json($bilan["reservation"] === "attente" ? 503 : 200, ["ok" => $bilan["reservation"] !== "attente"]);
+    sb_json(200, ["ok" => true, "paymentId" => $id] + $bilan);
 }
 
-// ---------- /webhook : notification serveur-à-serveur de Mollie ----------
-if ($action === "webhook" && $method === "POST") {
-    $id = isset($_POST["id"]) ? $_POST["id"] : "";
-    if ($id !== "" && preg_match('/^tr_[A-Za-z0-9]+$/', $id)) {
-        // On relit le paiement pour confirmer (bonne pratique Mollie).
-        mollie_request("GET", "/payments/" . rawurlencode($id));
-    }
-    // Toujours 200 pour que Mollie n'insiste pas.
-    echo json_encode(["ok" => true]);
-    exit;
-}
-
-http_response_code(404);
-echo json_encode(["error" => "Action inconnue"]);
+sb_json(404, ["error" => "Action inconnue"]);

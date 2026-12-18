@@ -10,9 +10,12 @@ ErrorDocument 404 /404.html
 # Filet de sécurité si PHP venait à ne plus s'exécuter (sinon la clé fuiterait
 # en clair). Idéalement, ces fichiers vivent HORS de public_html.
 # ============================================================
-<FilesMatch "^(mollie|cal)-config\.php$">
+<FilesMatch "^((mollie|cal)-config|sb-lib)\.php$">
   Require all denied
 </FilesMatch>
+# Réservations en attente de paiement (si le dossier n'a pas pu être créé hors
+# de public_html) : coordonnées de clients, jamais servies.
+RewriteRule ^sb-reservations(/|$) - [F,L]
 
 # ============================================================
 # SEO — Domaine canonique unique : https://south-boat.com
