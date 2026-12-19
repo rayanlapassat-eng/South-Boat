@@ -9,11 +9,12 @@
  *   GET  ?action=ping            -> { ok: true }
  *
  *   POST ?action=create
- *        body JSON : { method, boatId, boatName, returnUrl, reference, booking, mail }
+ *        body JSON : { method, boatId, boatName, returnUrl, reference, booking, mail, previous }
  *          method  : "creditcard" | "applepay"
  *          booking : { event, start, name, email, phone, metadata } (réservation Cal)
  *          mail    : { subject, message } (e-mail interne envoyé une fois payé)
- *        Vérifie que le créneau est encore libre, fixe le montant côté serveur
+ *          previous : numéro du paiement déjà ouvert par ce navigateur, s'il y en a un
+ *        Vérifie que le créneau est libre et que personne d'autre ne le paie, fixe le montant côté serveur
  *        (SB_ACOMPTES), range la réservation, puis crée le paiement.
  *        -> { ok, paymentId, checkoutUrl, status }
  *
@@ -21,8 +22,8 @@
  *   POST ?action=webhook         (appelé par Mollie, corps « id=tr_x »)
  *        Les deux passent par sb_finaliser() : dès que le paiement est payé, le
  *        créneau est réservé et South Boat prévenu, même si le client a fermé
- *        la page. Si Cal ou Mollie ne répond pas, le webhook renvoie une erreur
- *        et Mollie rappelle plus tard.
+ *        la page. Si Cal ou Mollie ne répond pas, ou si l'e-mail à South Boat
+ *        n'est pas parti, le webhook renvoie une erreur et Mollie rappelle.
  */
 
 header("Content-Type: application/json; charset=utf-8");
@@ -79,20 +80,42 @@ if ($action === "create" && $method === "POST") {
     // Pas de paiement sans créneau libre ni endroit où ranger la réservation.
     $ids = sb_config_cal();
     if ($ids === null || !isset($ids[$resa["event"]])) sb_json(500, ["error" => "Réservation indisponible pour le moment."]);
+    $dossier = sb_dossier();
+    if (!$dossier || !($verrou = sb_verrou($dossier))) {
+        error_log("South Boat : dossier sb-reservations impossible à écrire");
+        sb_json(500, ["error" => "Réservation indisponible pour le moment."]);
+    }
+    // D'abord les paiements en cours, ensuite Cal : dans l'autre ordre, une
+    // réservation faite entre les deux passerait inaperçue.
+    $sien = null;
+    $tenu = sb_creneau_tenu($dossier, $resa["event"], $resa["start"], $txt($in, "previous"), $sien);
+    if ($tenu === null) sb_json(503, ["error" => "Le paiement ne répond pas. Réessayez dans quelques minutes, rien n'a été débité."]);
+    if ($tenu)          sb_json(409, ["error" => SB_MSG_TENU]);
     $libre = sb_creneau_libre($ids[$resa["event"]], $resa["start"]);
     if ($libre === null)  sb_json(503, ["error" => "Le calendrier ne répond pas. Réessayez dans quelques minutes, rien n'a été débité."]);
     if ($libre === false) sb_json(409, ["error" => "Ce créneau vient d'être réservé. Choisissez une autre date, rien n'a été débité."]);
 
-    $dossier = sb_dossier();
-    $tmp     = $dossier ? $dossier . "/" . bin2hex(random_bytes(12)) . ".json" : "";
-    $fiche   = json_encode(["etat" => "pending", "booking" => $resa, "mail" => ["subject" => $sujet, "message" => $message]],
+    // Le client a déjà ouvert ce paiement (retour arrière) : on lui rend le même, avec
+    // ses dernières informations, pour qu'il ne puisse pas payer deux fois.
+    if ($sien) {
+        list($f, $r, $p) = $sien;
+        if ($r["method"] === $payMethod && $r["booking"]["event"] === $resa["event"] && strtotime($r["booking"]["start"]) === strtotime($resa["start"]) && !empty($p["_links"]["checkout"]["href"])) {
+            $fh = @fopen($f, "r+");
+            $r  = $fh && flock($fh, LOCK_EX) ? sb_lire($fh) : null;
+            if (!$r || $r["etat"] !== "pending") sb_json(409, ["error" => SB_MSG_TENU]);
+            sb_ecrire($fh, ["booking" => $resa, "mail" => ["subject" => $sujet, "message" => $message]] + $r);
+            sb_json(200, ["ok" => true, "paymentId" => $p["id"], "checkoutUrl" => $p["_links"]["checkout"]["href"], "status" => $p["status"]]);
+        }
+    }
+
+    $tmp     = $dossier . "/" . bin2hex(random_bytes(12)) . ".json";
+    $fiche   = json_encode(["etat" => "pending", "method" => $payMethod, "booking" => $resa, "mail" => ["subject" => $sujet, "message" => $message]],
         JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-    if ($tmp === "" || file_put_contents($tmp, $fiche) === false) {
+    if (file_put_contents($tmp, $fiche) === false) {
         error_log("South Boat : dossier sb-reservations impossible à écrire");
         sb_json(500, ["error" => "Réservation indisponible pour le moment."]);
     }
     @chmod($tmp, 0600);
-    sb_purger($dossier);
 
     $boatName    = $txt($in, "boatName");
     $reference   = $txt($in, "reference");
@@ -134,7 +157,7 @@ if (($action === "status" && $method === "GET") || ($action === "webhook" && $me
         sb_json($webhook && $bilan["erreur"] === 404 ? 200 : $bilan["erreur"], ["error" => "Paiement introuvable ou Mollie injoignable"]);
     }
     // Code d'erreur pour le webhook = Mollie rappellera automatiquement.
-    if ($webhook) sb_json($bilan["reservation"] === "attente" ? 503 : 200, ["ok" => $bilan["reservation"] !== "attente"]);
+    if ($webhook) sb_json($bilan["fini"] ? 200 : 503, ["ok" => $bilan["fini"]]);
     sb_json(200, ["ok" => true, "paymentId" => $id] + $bilan);
 }
 

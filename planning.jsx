@@ -51,7 +51,8 @@ function PlanningPage({ setPage, initialDate }) {
     : [cleMois(view.y, view.m)];
   useEffect(() => {
     let annule = false;
-    moisVus.filter((cle) => !dispo[cle] || dispo[cle] === "erreur").forEach((cle) => {
+    // Relu à chaque changement de mois : un créneau a pu être pris entre-temps.
+    moisVus.forEach((cle) => {
       const [y, m] = cle.split("-").map(Number);
       Promise.all(SLOTS.map((s) => window.CalAPI.fetchAvailableSlots(s.event, y, m - 1)))
         .then(([am, pm, full]) => ({ am, pm, full }), () => "erreur")

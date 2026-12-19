@@ -46,8 +46,9 @@
       var params = new URLSearchParams({
         action: "slots",
         event: eventKey,
-        from: first.toISOString(),
-        to: last.toISOString(),
+        // Mois entier à l'heure de Paris, quel que soit le fuseau du visiteur.
+        from: new Date(Date.UTC(year, month, 0)).toISOString(),
+        to: new Date(Date.UTC(year, month + 1, 1)).toISOString(),
       });
       return fetch(PROXY + "?" + params.toString()).then(function (r) {
         if (!r.ok) throw new Error("Cal.com slots fetch failed (" + r.status + ")");
@@ -57,7 +58,9 @@
         // (anciennes versions : champ 'time' — on garde un fallback).
         var slots = (data && data.data) || {};
         var out = {};
+        var mois = year + "-" + String(month + 1).padStart(2, "0");
         Object.keys(slots).forEach(function (day) {
+          if (day.indexOf(mois) !== 0) return;
           var arr = slots[day];
           if (Array.isArray(arr) && arr.length > 0) out[day] = arr[0].start || arr[0].time;
         });

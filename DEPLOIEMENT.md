@@ -108,22 +108,29 @@ nécessaire.
 ## 1 ter. Paiement et réservation : comment ça marche
 
 1. Le client choisit un créneau (lu dans Cal.eu), remplit ses coordonnées, choisit carte ou Apple Pay.
-2. `mollie-proxy.php` revérifie que le créneau est libre, fixe lui-même l'acompte
+2. `mollie-proxy.php` revérifie que le créneau est libre **et qu'aucun autre client n'est en train de le payer**, fixe lui-même l'acompte
    (`SB_ACOMPTES` dans `sb-lib.php`), range la réservation dans `sb-reservations/`, puis ouvre le paiement Mollie.
 3. Dès que Mollie annonce « payé », **le serveur** réserve dans Cal et écrit à contact@south-boat.com,
-   même si le client a fermé la page. Les coordonnées rangées sont alors effacées.
+   même si le client a fermé la page. Les coordonnées rangées sont effacées une fois l'e-mail parti.
+   Si Cal ou l'envoi d'e-mail est en panne, Mollie rappelle et le serveur recommence, sans réserver deux fois
+   (la réservation Cal porte le numéro du paiement, champ `paiement`).
 4. Créneau refusé par Cal après paiement : e-mail « [À TRAITER] Acompte payé, créneau non réservé ».
    À traiter à la main (autre date, ou remboursement dans Mollie).
 
 - **Changer l'acompte ou ajouter un bateau** : modifier `deposit` dans `app.jsx` **et** `SB_ACOMPTES` dans `sb-lib.php`.
 - **`sb-reservations/`** est créé tout seul à côté de `public_html/` (à défaut dedans, bloqué par le `.htaccess`).
-  Ne pas le supprimer : il contient les paiements en cours. Les fiches de plus de 30 jours s'effacent seules.
+  Ne pas le supprimer : il contient les paiements en cours. Les fiches de plus de 30 jours s'effacent seules,
+  sauf si leur e-mail n'est jamais parti (il est retenté à la visite suivante, au plus une fois par heure).
 - **Wero** retiré le 19/12/2026 : absent des moyens listés par Mollie. Pour le remettre : l'activer dans Mollie,
   puis l'ajouter dans `pages.jsx` (moyens de paiement) et dans `mollie-proxy.php` (moyens autorisés).
 - **Sunset (19h-22h30)** retiré de la page Disponibilités : aucun événement Cal ne correspond, le bouton
   menait à une réservation en journée complète. Pour le vendre, créer d'abord l'événement dans Cal.
 - **Pas de simulation en ligne** : le faux paiement n'existe plus que sur le poste de travail et la préprod.
-- **Virement** : le créneau est réservé dès la déclaration du client, avant réception de l'argent.
+- **Paiement abandonné** : le créneau reste bloqué pour les autres jusqu'à ce que Mollie fasse expirer le paiement.
+- **Virement** : le créneau est réservé dès la déclaration du client, avant réception de l'argent. L'e-mail et Cal
+  disent « à vérifier » : contrôler le compte, et annuler dans Cal si rien n'arrive.
+- **Clé Mollie de test** : un faux paiement réserve vraiment dans Cal, avec « [TEST] » devant le nom. Ne pas laisser
+  la clé de test en ligne une fois les essais finis.
 - **Caution Swikly** : un clic sur le lien suffit à continuer. Vérifier dans Swikly avant la sortie.
 
 Tester sans rien toucher de réel (faux Mollie, faux Cal, faux mails) :

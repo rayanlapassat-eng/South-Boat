@@ -11,7 +11,7 @@
  *
  *   POST cal-proxy.php?action=book
  *        body JSON : { event, start, name, email, phone, metadata }
- *        → JSON brut Cal.com (réservation créée)
+ *        → JSON brut Cal.com (réservation créée). Virement uniquement.
  *
  * <key> : "halfday-am" | "halfday-pm" | "fullday"
  *
@@ -28,11 +28,15 @@ if ($EVENT_TYPE_IDS === null) {
     sb_json(500, ["error" => "Configuration manquante ou invalide : cal-config.php (voir cal-config.example.php)"]);
 }
 
+$config = sb_chemin_config("mollie-config.php"); // paiements en cours : voir ping et book
+if ($config) require $config;
+
 $action = isset($_GET["action"]) ? $_GET["action"] : "";
 $method = $_SERVER["REQUEST_METHOD"];
 
 // ---------- Ping (détection mode prod côté front) ----------
 if ($action === "ping") {
+    if ($dossier = sb_dossier()) sb_purger($dossier);
     echo json_encode(["ok" => true]);
     exit;
 }
@@ -79,6 +83,23 @@ if ($action === "book" && $method === "POST") {
         http_response_code(400);
         echo json_encode(["error" => "Champs requis manquants (start, email, name)"]);
         exit;
+    }
+
+    // Réservation directe = virement seulement. Carte et Apple Pay passent par
+    // mollie-proxy.php, qui ne réserve qu'une fois l'argent reçu.
+    if (!is_array($input["metadata"] ?? null) || ($input["metadata"]["paymentMethod"] ?? "") !== "virement") {
+        sb_json(400, ["error" => "Réservation directe réservée au virement"]);
+    }
+    $input["metadata"]["acompte"] = "virement à vérifier";
+
+    // Ne pas prendre le créneau d'un client en train de payer par carte.
+    $dossier = sb_dossier();
+    if (defined("MOLLIE_API_KEY")) {
+        $verrou = $dossier ? sb_verrou($dossier) : null;
+        if (!$verrou) sb_json(503, ["error" => "Réservation indisponible pour le moment. Réessayez dans quelques minutes."]);
+        $tenu   = sb_creneau_tenu($dossier, $key, (string) $input["start"], (string) ($input["previous"] ?? ""));
+        if ($tenu === null) sb_json(503, ["error" => "Réservation indisponible pour le moment. Réessayez dans quelques minutes."]);
+        if ($tenu)          sb_json(409, ["error" => SB_MSG_TENU]);
     }
 
     list($code, $resp) = sb_reserver_cal($EVENT_TYPE_IDS[$key], $input);
